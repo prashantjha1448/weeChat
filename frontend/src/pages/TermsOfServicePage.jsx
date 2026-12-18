@@ -15,8 +15,9 @@ const TermsOfServicePage = () => {
             {/* Header */}
             <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-white/80 border-b border-neutral-200/80">
                 <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
-                    <div 
-                        className="flex items-center gap-2 cursor-pointer group" 
+                    <button
+                        type="button"
+                        className="flex items-center gap-2 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black rounded-lg" 
                         onClick={() => navigate('/')}
                     >
                         <img 
@@ -27,7 +28,7 @@ const TermsOfServicePage = () => {
                         <span className="text-sm font-semibold tracking-tight text-[#1D1D1F]">
                             weeChat Legal
                         </span>
-                    </div>
+                    </button>
 
                     <button
                         onClick={() => navigate('/')}
@@ -143,6 +144,32 @@ const TermsOfServicePage = () => {
                         </p>
                     </section>
 
+                    {/* Section 3B — Child Safety & CSAE Policy (Google Play Mandatory Published Standards) */}
+                    <section id="child-safety" className="bg-white p-6 sm:p-8 rounded-3xl border border-red-200/80 shadow-xs space-y-3">
+                        <h2 className="text-xl font-bold text-neutral-900 flex items-center gap-2">
+                            <ShieldAlert className="w-5 h-5 text-red-600" />
+                            <span>Child Safety &amp; CSAE Policy</span>
+                        </h2>
+                        <p>
+                            weeChat Inc. has zero tolerance for Child Sexual Abuse and Exploitation (CSAE). We prohibit any content or behavior that sexually exploits, abuses, endangers, or grooms a child. Users who violate this policy will be permanently banned and reported to the National Center for Missing &amp; Exploited Children (NCMEC) and relevant law enforcement authorities, including those in India under the POCSO Act, 2012.
+                        </p>
+                        <p>
+                            To report suspected CSAE, use the in-app <strong>Report</strong> button or email{' '}
+                            <a href="mailto:support@weechat.app" className="text-blue-700 underline font-medium">
+                                support@weechat.app
+                            </a>
+                            . Dedicated standards page:{' '}
+                            <button
+                                type="button"
+                                onClick={() => navigate('/child-safety')}
+                                className="text-blue-700 underline font-medium cursor-pointer"
+                            >
+                                Child Safety &amp; CSAE Standards
+                            </button>
+                            .
+                        </p>
+                    </section>
+
                     {/* Section 4 */}
                     <section className="bg-white p-6 sm:p-8 rounded-3xl border border-neutral-200/80 shadow-xs">
                         <h2 className="text-xl font-bold text-neutral-900 mb-4 flex items-center gap-2">
@@ -178,14 +205,29 @@ const TermsOfServicePage = () => {
                     {/* Section 6 */}
                     <section className="bg-white p-6 sm:p-8 rounded-3xl border border-neutral-200/80 shadow-xs">
                         <h2 className="text-xl font-bold text-neutral-900 mb-4 flex items-center gap-2">
-                            <span>6. Account Termination & Voluntary Departure</span>
+                            <span>6. Account Termination &amp; Voluntary Departure</span>
                         </h2>
                         <p className="mb-3">
-                            You may terminate these terms at any time by simply ceasing use of the platform or permanently deleting your account in <em>Settings → Account Security → Delete Account</em>.
+                            You may terminate these terms at any time by simply ceasing use of the platform or permanently deleting your account in <em>Settings → Account &amp; Security → Delete account</em>.
                         </p>
                         <p>
-                            weeChat reserves the right to suspend or terminate any user's access immediately and without notice if these terms are breached.
+                            weeChat reserves the right to suspend or terminate any user&apos;s access immediately and without notice if these terms are breached.
                         </p>
+                    </section>
+
+                    {/* Section 7 */}
+                    <section className="bg-white p-6 sm:p-8 rounded-3xl border border-neutral-200/80 shadow-xs space-y-3">
+                        <h2 className="text-xl font-bold text-neutral-900 mb-2 flex items-center gap-2">
+                            <span>7. Business Details &amp; Governing Law</span>
+                        </h2>
+                        <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/70 text-xs sm:text-sm text-neutral-700 space-y-1">
+                            <p><strong>Business Name:</strong> weeChat Inc.</p>
+                            <p><strong>Support Email:</strong>{' '}
+                                <a href="mailto:support@weechat.app" className="text-blue-700 underline">support@weechat.app</a>
+                            </p>
+                            <p><strong>Operating Location:</strong> New Delhi, India</p>
+                            <p><strong>Governing Law:</strong> These Terms are governed by the Laws of India (Jurisdiction: New Delhi).</p>
+                        </div>
                     </section>
 
                 </div>
@@ -193,15 +235,19 @@ const TermsOfServicePage = () => {
             </main>
 
             {/* Footer */}
-            <footer className="border-t border-neutral-200 py-10 bg-white text-center text-xs text-neutral-500">
+            <footer className="border-t border-neutral-200 py-10 bg-white text-center text-xs text-neutral-600">
                 <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <span>© {new Date().getFullYear()} weeChat Inc. All rights reserved.</span>
-                    <div className="flex gap-4">
-                        <button onClick={() => navigate('/')} className="hover:text-black cursor-pointer">Home</button>
+                    <span>© {new Date().getFullYear()} weeChat Inc. • support@weechat.app</span>
+                    <div className="flex flex-wrap justify-center gap-4">
+                        <button type="button" onClick={() => navigate('/')} className="hover:text-black cursor-pointer">Home</button>
                         <span>•</span>
-                        <button onClick={() => navigate('/privacy')} className="hover:text-black cursor-pointer font-medium text-blue-600">Privacy Policy</button>
+                        <button type="button" onClick={() => navigate('/privacy')} className="hover:text-black cursor-pointer font-medium text-blue-700">Privacy Policy</button>
                         <span>•</span>
-                        <button onClick={() => navigate('/comparison')} className="hover:text-black cursor-pointer">Why weeChat</button>
+                        <button type="button" onClick={() => navigate('/cookie-policy')} className="hover:text-black cursor-pointer">Cookie Policy</button>
+                        <span>•</span>
+                        <button type="button" onClick={() => navigate('/refund-policy')} className="hover:text-black cursor-pointer">Refund Policy</button>
+                        <span>•</span>
+                        <button type="button" onClick={() => navigate('/data-deletion')} className="hover:text-black cursor-pointer">Data Deletion</button>
                     </div>
                 </div>
             </footer>

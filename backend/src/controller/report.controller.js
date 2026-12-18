@@ -19,7 +19,7 @@ export const getMyReports = async (req, res) => {
 
 // GET /api/report/admin-all (Admin & Moderator protected)
 export const getAllReportsAdmin = async (req, res) => {
-    const { status } = req.query;
-    const reports = await getAllReportsForAdminService(status || "pending");
+    const { status, priority } = req.query;
+    const reports = await getAllReportsForAdminService(status || "pending", priority || "all");
     return res.status(200).json(new ApiResponse(200, reports, "All pending reports fetched for admin review"));
 };

@@ -34,3 +34,8 @@ export const googleAuthService = async (googleData) => {
    const response = await api.post('auth/google', googleData)
    return response.data
 }
+
+export const completeAgeConsentService = async (consentData) => {
+   const response = await api.post('auth/age-consent', consentData)
+   return response.data
+}

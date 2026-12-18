@@ -21,7 +21,7 @@ const AccountSecuritySettings = () => {
             {/* Header */}
             <div>
                 <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Account & Security</h1>
-                <p className="text-sm text-[#86868B] mt-1 font-normal">
+                <p className="text-sm text-[#52525B] mt-1 font-normal">
                     Manage sign-in credentials, active devices, and account status
                 </p>
             </div>
@@ -100,7 +100,7 @@ const AccountSecuritySettings = () => {
                 onClose={() => setIsDeleteModalOpen(false)}
                 onDeleteSuccess={() => {
                     setIsDeleteModalOpen(false);
-                    navigate('/login');
+                    navigate('/');
                 }}
             />
             <LogoutAllDevicesModal

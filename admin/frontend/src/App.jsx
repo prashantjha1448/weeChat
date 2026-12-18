@@ -27,6 +27,7 @@ import PaymentsTab from './components/PaymentsTab.jsx';
 import AdminLoginModal from './components/AdminLoginModal.jsx';
 import {
     getAdminProfile,
+    adminLogout,
     getAdminStats,
     broadcastAnnouncement,
     flushExpiredSessions
@@ -84,7 +85,10 @@ function App() {
         }
     };
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        try {
+            await adminLogout();
+        } catch (err) {}
         localStorage.removeItem('admin_token');
         localStorage.removeItem('token');
         setAdminUser(null);

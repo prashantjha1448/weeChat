@@ -26,7 +26,7 @@ const HelpLegalSettings = () => {
             {/* Header */}
             <div>
                 <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Help & Legal</h1>
-                <p className="text-sm text-[#86868B] mt-1 font-normal">
+                <p className="text-sm text-[#52525B] mt-1 font-normal">
                     Customer support center, legal terms, and app info
                 </p>
             </div>
@@ -54,9 +54,25 @@ const HelpLegalSettings = () => {
                     onClick={() => navigate('/privacy')}
                 />
                 <AppleGroupedRow
-                    label="Community Guidelines"
+                    label="Cookie Policy"
                     hasChevron
-                    onClick={() => navigate('/terms')}
+                    onClick={() => navigate('/cookie-policy')}
+                />
+                <AppleGroupedRow
+                    label="Refund Policy"
+                    hasChevron
+                    onClick={() => navigate('/refund-policy')}
+                />
+                <AppleGroupedRow
+                    label="Child Safety & CSAE Policy"
+                    hasChevron
+                    onClick={() => navigate('/child-safety')}
+                />
+                <AppleGroupedRow
+                    label="Request Data Deletion"
+                    subtitle="Public deletion request guide & email instructions"
+                    hasChevron
+                    onClick={() => navigate('/data-deletion')}
                 />
             </AppleGroupedList>
 
@@ -87,7 +103,7 @@ const HelpLegalSettings = () => {
                                 ✕
                             </button>
                         </div>
-                        <p className="text-xs text-[#86868B] leading-relaxed font-normal mb-6">
+                        <p className="text-xs text-[#52525B] leading-relaxed font-normal mb-6">
                             {legalDocs[activeLegalModal].content}
                         </p>
                         <div className="flex justify-end">

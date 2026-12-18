@@ -88,7 +88,7 @@ const UserInspectorModal = ({ userId, isOpen, onClose }) => {
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white flex items-center justify-center font-bold text-sm shadow-md">
                             {user?.avatar ? (
-                                <img src={user.avatar} alt={user.name} className="w-full h-full rounded-2xl object-cover" />
+                                <img src={user.avatar} alt={user?.name ? `${user.name}'s avatar` : 'User avatar'} className="w-full h-full rounded-2xl object-cover" />
                             ) : (
                                 user?.name?.charAt(0).toUpperCase() || 'U'
                             )}

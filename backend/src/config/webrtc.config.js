@@ -2,12 +2,16 @@ import crypto from 'crypto';
 
 /**
  * STUN / TURN Server Configuration Helper for WebRTC Production Traversal
- * Supports time-limited credentials via coturn use-auth-secret (HMAC-SHA1)
+ * Supports:
+ * - Option A (Managed TURN, e.g., Metered.ca / Twilio):
+ *   TURN_SERVER_URL (single or comma-separated URLs) + TURN_USERNAME + TURN_CREDENTIAL
+ * - Option B (Self-hosted coturn HMAC-SHA1 time-limited credentials):
+ *   TURN_SERVER_URL + TURN_AUTH_SECRET
  */
 export const getIceServersConfig = (userId = 'guest') => {
     const stunServer = process.env.STUN_SERVER_URL || 'stun:stun.l.google.com:19302';
-    const turnServer = process.env.TURN_SERVER_URL || null;
-    const turnSecret = process.env.TURN_AUTH_SECRET || null;
+    const rawTurnServers = process.env.TURN_SERVER_URL || process.env.TURN_URL || '';
+    const turnSecret = process.env.TURN_AUTH_SECRET || process.env.TURN_SECRET || '';
     const turnUsername = process.env.TURN_USERNAME || '';
     const turnCredential = process.env.TURN_CREDENTIAL || '';
 
@@ -16,23 +20,32 @@ export const getIceServersConfig = (userId = 'guest') => {
         { urls: 'stun:stun1.l.google.com:19302' }
     ];
 
-    if (turnServer) {
+    const turnUrls = rawTurnServers
+        .split(',')
+        .map((u) => u.trim())
+        .filter(Boolean);
+
+    if (turnUrls.length > 0) {
+        const urlsField = turnUrls.length === 1 ? turnUrls[0] : turnUrls;
+
         if (turnSecret) {
             // Coturn use-auth-secret: ephemeral time-limited credential (valid 24h)
             const expiry = Math.floor(Date.now() / 1000) + 86400;
             const username = `${expiry}:${userId}`;
-            const hmac = crypto.createHmac('sha1', turnSecret);
-            hmac.update(username);
-            const credential = hmac.digest('base64');
+            const credential = crypto
+                .createHmac('sha1', turnSecret)
+                .update(username)
+                .digest('base64');
 
             iceServers.push({
-                urls: turnServer,
+                urls: urlsField,
                 username,
                 credential
             });
         } else if (turnUsername && turnCredential) {
+            // Static / Managed TURN credentials (e.g., Metered.ca / Twilio)
             iceServers.push({
-                urls: turnServer,
+                urls: urlsField,
                 username: turnUsername,
                 credential: turnCredential
             });
@@ -41,4 +54,3 @@ export const getIceServersConfig = (userId = 'guest') => {
 
     return { iceServers };
 };
-

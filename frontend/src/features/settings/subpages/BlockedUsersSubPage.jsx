@@ -52,7 +52,7 @@ const BlockedUsersSubPage = () => {
             {/* Sub-page Parent Back Link */}
             <button
                 onClick={() => navigate('/home/settings/privacy')}
-                className="flex items-center gap-1.5 text-xs font-semibold text-[#86868B] hover:text-[#1D1D1F] transition-colors cursor-pointer w-fit"
+                className="flex items-center gap-1.5 text-xs font-semibold text-[#52525B] hover:text-[#1D1D1F] transition-colors cursor-pointer w-fit"
             >
                 <span>‹ Privacy & Safety</span>
             </button>
@@ -60,7 +60,7 @@ const BlockedUsersSubPage = () => {
             {/* Header */}
             <div>
                 <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Blocked Users</h1>
-                <p className="text-sm text-[#86868B] mt-1 font-normal">
+                <p className="text-sm text-[#52525B] mt-1 font-normal">
                     Users you block cannot match with you or view your profile
                 </p>
             </div>
@@ -73,7 +73,7 @@ const BlockedUsersSubPage = () => {
                 </div>
             ) : error ? (
                 <div className="bg-white rounded-2xl border border-neutral-200/70 p-8 text-center flex flex-col items-center gap-3">
-                    <p className="text-xs text-[#86868B]">Unable to load blocked users.</p>
+                    <p className="text-xs text-[#52525B]">Unable to load blocked users.</p>
                     <button
                         onClick={fetchBlocks}
                         className="px-4 py-2 rounded-full bg-neutral-900 text-white text-xs font-semibold transition-colors cursor-pointer"
@@ -82,7 +82,7 @@ const BlockedUsersSubPage = () => {
                     </button>
                 </div>
             ) : blockedList.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-neutral-200/70 p-8 text-center text-xs text-[#86868B]">
+                <div className="bg-white rounded-2xl border border-neutral-200/70 p-8 text-center text-xs text-[#52525B]">
                     You haven't blocked anyone.
                 </div>
             ) : (

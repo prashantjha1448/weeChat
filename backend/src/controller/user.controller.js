@@ -4,10 +4,12 @@ import { OAuth2Client } from 'google-auth-library';
 import ApiError from '../utils/ApiError.js'
 import ApiResponse from '../utils/ApiResponse.js'
 import UserModel from '../models/user.model.js'
+import ProfileModel from '../models/profile.model.js'
 import AuthSessionModel from '../models/authSession.model.js'
 import { generateAccessAndRefreshTokens } from '../utils/generateTokens.js'
 import { generateVerificationOtpService } from '../services/verification.service.js'
 import { env } from '../config/env.js';
+import { validateAgeAndConsent } from '../utils/ageValidation.js';
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -58,8 +60,11 @@ const googleAuthUser = async (req, res) => {
     // 2. If ID Token was not provided or failed, verify OAuth2 access token with Google endpoints
     if (!googleUser && accToken) {
         try {
-            // First verify token info with Google to validate audience & prevent token substitution
-            const tokenInfoRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accToken)}`);
+            // First verify token info with Google to validate audience & prevent token substitution (5s timeout)
+            const tokenInfoRes = await fetch(
+                `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accToken)}`,
+                { signal: AbortSignal.timeout(5000) }
+            );
             if (!tokenInfoRes.ok) {
                 throw new ApiError(401, 'Invalid or expired Google access token');
             }
@@ -70,9 +75,10 @@ const googleAuthUser = async (req, res) => {
                 throw new ApiError(401, 'Google token audience mismatch');
             }
 
-            // Fetch verified profile from userinfo
+            // Fetch verified profile from userinfo (5s timeout)
             const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${accToken}` }
+                headers: { Authorization: `Bearer ${accToken}` },
+                signal: AbortSignal.timeout(5000)
             });
 
             if (!userInfoRes.ok) {
@@ -150,16 +156,17 @@ const googleAuthUser = async (req, res) => {
     const { accessToken: accessTok, refreshToken: refreshTok } = await generateAccessAndRefreshTokens(user._id, req);
 
     const loggedInUser = await UserModel.findById(user._id).select('-password -refreshToken');
+    const needsAgeConsent = !loggedInUser.dob || !loggedInUser.ageConsentAccepted;
     const options = getCookieOptions();
 
     return res
         .status(200)
-        .cookie('accessToken', accessTok, options)
-        .cookie('refreshToken', refreshTok, options)
+        .cookie('accessToken', accessTok, { ...options, maxAge: 15 * 60 * 1000 })
+        .cookie('refreshToken', refreshTok, { ...options, maxAge: 7 * 24 * 60 * 60 * 1000 })
         .json(
             new ApiResponse(
                 200,
-                { user: loggedInUser, accessToken: accessTok, refreshToken: refreshTok },
+                { user: loggedInUser, needsAgeConsent },
                 'Google authentication successful'
             )
         );
@@ -182,9 +189,15 @@ const getCookieOptions = () => {
 
 const registerUser = async(req , res) => {
 
-   const {name , username , email , dob , mobile_Number , gender , password} = req.body;
+   const {name , username , email , dob , gender , password, ageConsentAccepted} = req.body;
 
-   if(!name || !username || !email || !dob || !password || !gender ){
+   // Enforce mandatory DOB (>= 18) and Terms/Privacy consent in strict order
+   const ageCheck = validateAgeAndConsent({ dob, ageConsentAccepted }, { requireConsent: true });
+   if (!ageCheck.valid) {
+    throw new ApiError(400, ageCheck.message);
+   }
+
+   if(!name || !username || !email || !password || !gender ){
     throw new ApiError(400 , "All required fields must be provided");
    }
 
@@ -203,8 +216,8 @@ const registerUser = async(req , res) => {
     name,
     email: email.toLowerCase(),
     username: username.toLowerCase(),
-    dob,
-    mobile_Number,
+    dob: ageCheck.parsedDob,
+    ageConsentAccepted: true,
     gender,
     password : HashPassword,
     isVerified: false
@@ -221,9 +234,13 @@ const registerUser = async(req , res) => {
 
    const options = getCookieOptions();
 
-   return res.status(201).cookie("accessToken" , accessToken , options).cookie("refreshToken", refreshToken , options).json(
-    new ApiResponse(201, { user : createdUser , accessToken , refreshToken } , "User registered successfully. Please verify your email OTP.")
-   );
+   return res
+    .status(201)
+    .cookie("accessToken", accessToken, { ...options, maxAge: 15 * 60 * 1000 })
+    .cookie("refreshToken", refreshToken, { ...options, maxAge: 7 * 24 * 60 * 60 * 1000 })
+    .json(
+        new ApiResponse(201, { user: createdUser }, "User registered successfully. Please verify your email OTP.")
+    );
 };
 
 const loginUser = async (req , res)=> {
@@ -235,11 +252,15 @@ const loginUser = async (req , res)=> {
     throw new ApiError(400 , "Invalid email or password");
   }
 
-  const User = await UserModel.findOne({ $or : [
-    {email : identifier.toLowerCase() },
-    {username : identifier.toLowerCase()} ,
-    {mobile_Number : identifier}
-  ]}).select("+password");
+  const User = await UserModel.findOne({
+    isDeleted: { $ne: true },
+    deletedAt: null,
+    $or : [
+      {email : identifier.toLowerCase() },
+      {username : identifier.toLowerCase()} ,
+      {mobile_Number : identifier}
+    ]
+  }).select("+password");
 
   if (!User) {
     // Constant time dummy compare
@@ -277,9 +298,13 @@ const loginUser = async (req , res)=> {
 
   const options = getCookieOptions();
 
-  return res.status(200).cookie("accessToken" ,accessToken , options).cookie("refreshToken", refreshToken , options).json(
-      new ApiResponse(200 ,{user : logInUser , accessToken , refreshToken}, "User logged in successfully")
-  );
+  return res
+      .status(200)
+      .cookie("accessToken", accessToken, { ...options, maxAge: 15 * 60 * 1000 })
+      .cookie("refreshToken", refreshToken, { ...options, maxAge: 7 * 24 * 60 * 60 * 1000 })
+      .json(
+          new ApiResponse(200, { user: logInUser }, "User logged in successfully")
+      );
 };
 
 const getCurrentUser = async (req , res)=>{
@@ -287,6 +312,38 @@ const getCurrentUser = async (req , res)=>{
         .status(200)
         .json(new ApiResponse(200, req.user, "Current user fetched successfully"));
 }
+
+const completeAgeConsent = async (req, res) => {
+  const { dob, ageConsentAccepted } = req.body;
+
+  const ageCheck = validateAgeAndConsent({ dob, ageConsentAccepted }, { requireConsent: true });
+  if (!ageCheck.valid) {
+    throw new ApiError(400, ageCheck.message);
+  }
+
+  const updatedUser = await UserModel.findByIdAndUpdate(
+    req.user._id,
+    {
+      dob: ageCheck.parsedDob,
+      ageConsentAccepted: true
+    },
+    { new: true }
+  ).select('-password -refreshToken');
+
+  if (!updatedUser) {
+    throw new ApiError(404, 'User not found');
+  }
+
+  // Keep linked profile DOB in sync if a profile already exists
+  await ProfileModel.findOneAndUpdate(
+    { userId: req.user._id },
+    { $set: { dob: ageCheck.parsedDob } }
+  );
+
+  return res.status(200).json(
+    new ApiResponse(200, { user: updatedUser, needsAgeConsent: false }, 'Age and consent confirmed successfully')
+  );
+};
 
 const LogoutUser = async (req , res)=>{
   if (req.user?._id) {
@@ -305,4 +362,4 @@ const LogoutUser = async (req , res)=>{
 
 
 
-export { registerUser, loginUser, getCurrentUser, LogoutUser, googleAuthUser }
+export { registerUser, loginUser, getCurrentUser, LogoutUser, googleAuthUser, completeAgeConsent }

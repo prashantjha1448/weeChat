@@ -76,7 +76,7 @@ const HistoryPage = () => {
             {/* Header */}
             <div className="mb-8">
                 <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Call History</h1>
-                <p className="text-xs text-[#86868B] mt-1 font-normal">
+                <p className="text-xs text-[#52525B] mt-1 font-normal">
                     Review your recent 1-on-1 random WebRTC video call logs from database
                 </p>
             </div>
@@ -114,7 +114,7 @@ const HistoryPage = () => {
                 {/* 2. ERROR RETRY STATE */}
                 {!loading && error && (
                     <div className="py-12 text-center flex flex-col items-center gap-3">
-                        <p className="text-xs font-medium text-[#86868B]">Unable to load call history logs from server.</p>
+                        <p className="text-xs font-medium text-[#52525B]">Unable to load call history logs from server.</p>
                         <button
                             type="button"
                             onClick={fetchCallHistory}
@@ -132,7 +132,7 @@ const HistoryPage = () => {
                             📞
                         </div>
                         <h3 className="text-sm font-semibold text-[#1D1D1F]">No Call Sessions Yet</h3>
-                        <p className="text-xs text-[#86868B] max-w-sm">
+                        <p className="text-xs text-[#52525B] max-w-sm">
                             You haven't made any 1-on-1 video calls. Start matching on the home screen to connect with partners!
                         </p>
                         <button
@@ -171,21 +171,21 @@ const HistoryPage = () => {
                                     <div className="flex items-center gap-4">
                                         <div className="w-11 h-11 rounded-full bg-black text-white font-bold text-sm flex items-center justify-center uppercase overflow-hidden border border-neutral-300 shrink-0">
                                             {avatar ? (
-                                                <img src={avatar} alt="Peer Avatar" className="w-full h-full object-cover" />
+                                                <img src={avatar} alt={peerName ? `${peerName}'s avatar` : 'Matched user avatar'} className="w-full h-full object-cover" />
                                             ) : (
                                                 <span>{peerName.charAt(0)}</span>
                                             )}
                                         </div>
                                         <div>
                                             <h4 className="text-sm font-semibold text-[#1D1D1F]">{peerName}</h4>
-                                            <p className="text-xs text-[#86868B] mt-0.5">
+                                            <p className="text-xs text-[#52525B] mt-0.5">
                                                 @{username} • {formatDate(item.startedAt || item.createdAt)}
                                             </p>
                                         </div>
                                     </div>
 
                                     <div className="flex items-center gap-3 text-xs font-medium text-neutral-600 self-end sm:self-center">
-                                        <span className="text-[#86868B] font-semibold">{formatDuration(item.duration)}</span>
+                                        <span className="text-[#52525B] font-semibold">{formatDuration(item.duration)}</span>
                                         <span
                                             className={`px-3 py-1 rounded-full text-xs font-semibold ${
                                                 isSkipped

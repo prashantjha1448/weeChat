@@ -66,7 +66,7 @@ const NotificationsSettings = () => {
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Notifications</h1>
-                    <p className="text-sm text-[#86868B] mt-1 font-normal">
+                    <p className="text-sm text-[#52525B] mt-1 font-normal">
                         Manage email and real-time in-app notification alerts
                     </p>
                 </div>

@@ -1,4 +1,5 @@
 import ApiError from '../utils/ApiError.js';
+import { validateAgeAndConsent } from '../utils/ageValidation.js';
 
 /**
  * Profile Input Validation — Pure JS Human-Readable Validation Layer
@@ -6,7 +7,14 @@ import ApiError from '../utils/ApiError.js';
  */
 export const updateProfileSchema = {
     parse: (data) => {
-        const { displayName, gender, heightCm, bio, languages } = data;
+        const { displayName, gender, heightCm, bio, languages, dob } = data;
+
+        if (dob !== undefined && dob !== null && dob !== '') {
+            const ageCheck = validateAgeAndConsent({ dob }, { requireConsent: false });
+            if (!ageCheck.valid) {
+                throw new ApiError(400, ageCheck.message);
+            }
+        }
 
         if (displayName && (displayName.length < 3 || displayName.length > 50)) {
             throw new ApiError(400, "Display name must be between 3 and 50 characters");

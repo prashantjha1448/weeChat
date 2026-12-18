@@ -42,6 +42,10 @@ const UserSchema = new mongoose.Schema({
     dob: {
         type: Date
     },
+    ageConsentAccepted: {
+        type: Boolean,
+        default: false
+    },
     password: {
         type: String,
         minlength: [6, "Password must be at least 6 characters"],
@@ -71,6 +75,10 @@ const UserSchema = new mongoose.Schema({
     deletedAt: {
         type: Date,
         default: null
+    },
+    isDeleted: {
+        type: Boolean,
+        default: false
     },
     failedLoginAttempts: {
         type: Number,

@@ -109,7 +109,7 @@ const CallSettingsSettings = () => {
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Call Settings</h1>
-                    <p className="text-sm text-[#86868B] mt-1 font-normal">
+                    <p className="text-sm text-[#52525B] mt-1 font-normal">
                         Camera, microphone hardware inputs and video stream options
                     </p>
                 </div>
@@ -130,7 +130,7 @@ const CallSettingsSettings = () => {
                         </div>
                         <div>
                             <p className="text-sm font-normal text-[#1D1D1F]">Camera</p>
-                            <p className="text-xs text-[#86868B]">Select video input device</p>
+                            <p className="text-xs text-[#52525B]">Select video input device</p>
                         </div>
                     </div>
                     <select
@@ -158,7 +158,7 @@ const CallSettingsSettings = () => {
                         </div>
                         <div>
                             <p className="text-sm font-normal text-[#1D1D1F]">Microphone</p>
-                            <p className="text-xs text-[#86868B]">Select audio input device</p>
+                            <p className="text-xs text-[#52525B]">Select audio input device</p>
                         </div>
                     </div>
                     <select
@@ -184,7 +184,7 @@ const CallSettingsSettings = () => {
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <Video className="w-4 h-4 text-[#1D1D1F]" />
-                        <span className="text-xs font-medium tracking-wide text-[#86868B] uppercase">CAMERA PREVIEW</span>
+                        <span className="text-xs font-medium tracking-wide text-[#52525B] uppercase">CAMERA PREVIEW</span>
                     </div>
                     {previewState === 'live' && (
                         <button
@@ -251,14 +251,14 @@ const CallSettingsSettings = () => {
                 {/* Mic Volume Meter Bar */}
                 {previewState === 'live' && (
                     <div className="flex items-center gap-3 pt-2">
-                        <Volume2 className="w-4 h-4 text-[#86868B]" />
+                        <Volume2 className="w-4 h-4 text-[#52525B]" />
                         <div className="flex-1 h-2 bg-neutral-100 rounded-full overflow-hidden">
                             <div
                                 className="h-full bg-black transition-all duration-75 rounded-full"
                                 style={{ width: `${micVolume}%` }}
                             />
                         </div>
-                        <span className="text-xs text-[#86868B] font-medium w-8 text-right">{micVolume}%</span>
+                        <span className="text-xs text-[#52525B] font-medium w-8 text-right">{micVolume}%</span>
                     </div>
                 )}
             </div>

@@ -5,12 +5,14 @@ import {
     logoutUserService, 
     verifyEmailOtpService, 
     resendOtpService, 
-    googleAuthService 
+    googleAuthService,
+    completeAgeConsentService
 } from '../services/auth.services.js';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { useDispatch } from 'react-redux';
 import { login_user, logout_user } from '../states/authSlice.js';
+import { needsUserAgeConsent } from '../utils/ageValidation.js';
 import { toast } from 'sonner';
 
 const useAuthentication = () => {
@@ -22,10 +24,7 @@ const useAuthentication = () => {
     const onRegisterSubmit = async (data) => {
         try {
             const response = await registerUserService(data);
-            console.log("Success Response:", response);
-            if (response.data?.accessToken) {
-                localStorage.setItem('token', response.data.accessToken);
-            }
+            localStorage.removeItem('token');
             toast.success("Account Created", {
                 description: "Please enter the OTP sent to your email to verify."
             });
@@ -89,9 +88,7 @@ const useAuthentication = () => {
     const onLogInSubmit = async (loginData) => {
         try {
             const response = await loginUserService(loginData);
-            if (response.data?.accessToken) {
-                localStorage.setItem('token', response.data.accessToken);
-            }
+            localStorage.removeItem('token');
             toast.success("Welcome Back! ", {
                 description: response.message || "Signed in successfully."
             });
@@ -112,19 +109,43 @@ const useAuthentication = () => {
                 : { accessToken: googleResponse.access_token };
 
             const response = await googleAuthService(payload);
-            if (response.data?.accessToken) {
-                localStorage.setItem('token', response.data.accessToken);
+            localStorage.removeItem('token');
+            const authedUser = response.data?.user;
+            dispatch(login_user(authedUser));
+
+            if (response.data?.needsAgeConsent || needsUserAgeConsent(authedUser)) {
+                return response.data;
             }
+
             toast.success("Google Sign-In Successful", {
                 description: response.message || "Welcome to weeChat!"
             });
-            dispatch(login_user(response.data.user));
             handlePostAuthRedirect();
         } catch (error) {
             const errorMessage = error.response?.data?.message || "Google Authentication failed";
             toast.error("Google Sign-In Failed", {
                 description: errorMessage
             });
+        }
+    };
+
+    const submitAgeConsent = async ({ dob, ageConsentAccepted }) => {
+        try {
+            const response = await completeAgeConsentService({ dob, ageConsentAccepted });
+            if (response.data?.user) {
+                dispatch(login_user(response.data.user));
+            }
+            toast.success("Age & Consent Confirmed", {
+                description: "Welcome to weeChat!"
+            });
+            handlePostAuthRedirect();
+            return response.data;
+        } catch (error) {
+            const errorMessage = error.response?.data?.message || "Failed to save age confirmation";
+            toast.error("Verification Failed", {
+                description: errorMessage
+            });
+            throw error;
         }
     };
 
@@ -168,6 +189,7 @@ const useAuthentication = () => {
         onRegisterSubmit, 
         onLogInSubmit, 
         onGoogleAuthSubmit,
+        submitAgeConsent,
         Navigate, 
         getCurrentUserStatus, 
         onLogoutSubmit,

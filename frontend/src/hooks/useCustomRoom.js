@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { io } from 'socket.io-client';
 import { toast } from 'sonner';
+import { getIceServers } from '../services/iceServers.service';
 
 const getSocketUrl = () => {
     if (import.meta.env.VITE_SOCKET_URL) return import.meta.env.VITE_SOCKET_URL;
@@ -23,6 +24,17 @@ export const useCustomRoom = (roomId, currentUser) => {
     const localStreamRef = useRef(null);
     const screenStreamRef = useRef(null);
     const peerConnections = useRef(new Map());
+    const iceConfigRef = useRef({ iceServers });
+
+    useEffect(() => {
+        getIceServers()
+            .then((cfg) => {
+                if (cfg && Array.isArray(cfg.iceServers) && cfg.iceServers.length > 0) {
+                    iceConfigRef.current = cfg;
+                }
+            })
+            .catch(() => {});
+    }, []);
 
     const [participants, setParticipants] = useState([]);
     const [remoteStreams, setRemoteStreams] = useState(new Map());
@@ -76,7 +88,7 @@ export const useCustomRoom = (roomId, currentUser) => {
             return peerConnections.current.get(targetSocketId);
         }
 
-        const pc = new RTCPeerConnection({ iceServers });
+        const pc = new RTCPeerConnection(iceConfigRef.current || { iceServers });
 
         // Add local tracks to PC
         const activeStream = screenStreamRef.current || localStreamRef.current;
@@ -115,9 +127,7 @@ export const useCustomRoom = (roomId, currentUser) => {
     useEffect(() => {
         if (!roomId) return;
 
-        const token = localStorage.getItem('token');
         const socket = io(SOCKET_SERVER_URL, {
-            auth: { token },
             withCredentials: true,
             transports: ['websocket', 'polling']
         });

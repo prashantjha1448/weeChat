@@ -1,6 +1,12 @@
+import mongoose from 'mongoose';
 import SupportTicketModel from '../models/supportTicket.model.js';
 import ReportModel from '../models/report.model.js';
 import UserModel from '../models/user.model.js';
+import AuthSessionModel from '../models/authSession.model.js';
+import CallSessionModel from '../models/callSession.model.js';
+import AdminLogModel from '../models/adminLog.model.js';
+
+const SEVERE_REASONS = ['Nudity or sexual content', 'Underage user'];
 
 /**
  * Client Queries & Support Helpdesk Controller ("aur client ki querry resolve kreyga")
@@ -218,20 +224,343 @@ export const updateQueryStatus = async (req, res) => {
     }
 };
 
-// GET /api/reports (Abuse complaints)
+// GET /api/queries/reports (Abuse complaints with status & severe/underage filter + priority sorting)
 export const getAbuseReports = async (req, res) => {
     try {
-        const reports = await ReportModel.find()
-            .populate('reporter', 'name email username')
-            .populate('reportedUser', 'name email username isBanned')
-            .sort({ createdAt: -1 })
-            .limit(50);
+        const { status = 'all', priority = 'all' } = req.query;
+        const filter = {};
+        if (status && status !== 'all') {
+            filter.status = status;
+        }
+        if (priority === 'underage') {
+            filter.reason = 'Underage user';
+        } else if (priority === 'severe') {
+            filter.$or = [
+                { isHighPriority: true },
+                { reason: { $in: SEVERE_REASONS } }
+            ];
+        }
+
+        const [rawReports, summaryAgg, severeCount, underageCount, escalatedCount] = await Promise.all([
+            ReportModel.find(filter)
+                .populate('reporter', 'name email username isDeleted deletedAt')
+                .populate('reportedUser', 'name email username isBanned isDeleted deletedAt')
+                .sort({ priorityScore: -1, createdAt: -1 })
+                .limit(100)
+                .lean(),
+            ReportModel.aggregate([
+                { $group: { _id: '$status', count: { $sum: 1 } } }
+            ]),
+            ReportModel.countDocuments({
+                $or: [
+                    { isHighPriority: true },
+                    { reason: { $in: SEVERE_REASONS } }
+                ]
+            }),
+            ReportModel.countDocuments({ reason: 'Underage user' }),
+            ReportModel.countDocuments({ reportedToAuthorities: true })
+        ]);
+
+        // Hydrate linked CallSession metadata so admins retain timing/endReason evidence even if user deleted account
+        const sessionIds = rawReports
+            .map((r) => r.callSessionId)
+            .filter((id) => id && mongoose.Types.ObjectId.isValid(String(id)));
+        const sessionDocs = sessionIds.length > 0
+            ? await CallSessionModel.find({ _id: { $in: sessionIds } }).lean()
+            : [];
+        const sessionMap = new Map(sessionDocs.map((s) => [String(s._id), s]));
+
+        // Ensure "Underage user" always stays on top even for older docs without priorityScore
+        const reports = rawReports
+            .map((r) => {
+                const liveSession = r.callSessionId ? sessionMap.get(String(r.callSessionId)) : null;
+                return {
+                    ...r,
+                    sessionMetadata: r.sessionMetadataSnapshot || (liveSession ? {
+                        sessionId: String(liveSession._id),
+                        startedAt: liveSession.startedAt,
+                        endedAt: liveSession.endedAt || null,
+                        duration: liveSession.duration || 0,
+                        endReason: liveSession.endReason || null
+                    } : null)
+                };
+            })
+            .sort((a, b) => {
+                const scoreOf = (r) => {
+                    if (r.reason === 'Underage user') return 2;
+                    if (r.reason === 'Nudity or sexual content') return 1;
+                    return r.priorityScore || 0;
+                };
+                const diff = scoreOf(b) - scoreOf(a);
+                if (diff !== 0) return diff;
+                return new Date(b.createdAt) - new Date(a.createdAt);
+            });
+
+        const summary = {
+            total: 0,
+            pending: 0,
+            reviewed: 0,
+            action_taken: 0,
+            severe: severeCount,
+            underage: underageCount,
+            reportedToAuthorities: escalatedCount
+        };
+        summaryAgg.forEach((item) => {
+            summary.total += item.count;
+            if (item._id === 'pending') summary.pending = item.count;
+            else if (item._id === 'reviewed') summary.reviewed = item.count;
+            else if (item._id === 'action_taken' || item._id === 'actioned') summary.action_taken += item.count;
+        });
 
         return res.status(200).json({
             success: true,
             statusCode: 200,
-            data: reports,
+            data: { reports, summary },
             message: "Abuse reports fetched"
+        });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            statusCode: 500,
+            message: err.message
+        });
+    }
+};
+
+// GET /api/queries/reports/:reportId (Fetch full report + CallSession metadata + append Admin View Access Log)
+export const getAbuseReportDetail = async (req, res) => {
+    try {
+        const { reportId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(reportId)) {
+            return res.status(400).json({ success: false, statusCode: 400, message: "Invalid report ID" });
+        }
+
+        const accessEntry = {
+            adminId: req.user?._id || null,
+            adminEmail: req.user?.email || 'admin@weechat.io',
+            adminName: req.user?.name || 'Admin',
+            action: 'VIEW_REPORT',
+            accessedAt: new Date()
+        };
+
+        const report = await ReportModel.findByIdAndUpdate(
+            reportId,
+            { $push: { accessLogs: { $each: [accessEntry], $slice: -100 } } },
+            { new: true }
+        )
+            .populate('reporter', 'name email username isDeleted deletedAt')
+            .populate('reportedUser', 'name email username isBanned isDeleted deletedAt')
+            .lean();
+
+        if (!report) {
+            return res.status(404).json({ success: false, statusCode: 404, message: "Report not found" });
+        }
+
+        let sessionMetadata = report.sessionMetadataSnapshot || null;
+        if (!sessionMetadata && report.callSessionId && mongoose.Types.ObjectId.isValid(String(report.callSessionId))) {
+            const liveSession = await CallSessionModel.findById(report.callSessionId).lean();
+            if (liveSession) {
+                sessionMetadata = {
+                    sessionId: String(liveSession._id),
+                    startedAt: liveSession.startedAt,
+                    endedAt: liveSession.endedAt || null,
+                    duration: liveSession.duration || 0,
+                    endReason: liveSession.endReason || null
+                };
+            }
+        }
+
+        try {
+            await AdminLogModel.create({
+                adminId: req.user?._id,
+                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminName: req.user?.name || 'Admin',
+                action: 'VIEW_REPORT',
+                target: String(report._id),
+                details: {
+                    reason: report.reason,
+                    isHighPriority: Boolean(report.isHighPriority),
+                    reportedUser: String(report.reportedUser?._id || report.reportedUser || '')
+                }
+            });
+        } catch (e) {}
+
+        return res.status(200).json({
+            success: true,
+            statusCode: 200,
+            data: { ...report, sessionMetadata },
+            message: "Report details & access log recorded"
+        });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            statusCode: 500,
+            message: err.message
+        });
+    }
+};
+
+// PATCH /api/queries/reports/:reportId/status
+export const updateAbuseReportStatus = async (req, res) => {
+    try {
+        const { reportId } = req.params;
+        const { status, banUser } = req.body;
+
+        if (status && !['pending', 'reviewed', 'action_taken'].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                statusCode: 400,
+                message: "Invalid report status"
+            });
+        }
+
+        const report = await ReportModel.findById(reportId);
+        if (!report) {
+            return res.status(404).json({
+                success: false,
+                statusCode: 404,
+                message: "Report not found"
+            });
+        }
+
+        if (status) {
+            report.status = status;
+        }
+        if (banUser === true && report.reportedUser) {
+            await UserModel.findByIdAndUpdate(report.reportedUser, { isBanned: true });
+            await AuthSessionModel.updateMany({ userId: report.reportedUser }, { revokedAt: new Date() });
+            report.status = 'action_taken';
+        } else if (banUser === false && report.reportedUser) {
+            await UserModel.findByIdAndUpdate(report.reportedUser, { isBanned: false });
+        }
+
+        const auditAction = banUser === true
+            ? 'BAN_REPORTED_USER'
+            : (banUser === false ? 'UNBAN_REPORTED_USER' : 'UPDATE_REPORT_STATUS');
+
+        report.accessLogs = [
+            ...(report.accessLogs || []).slice(-99),
+            {
+                adminId: req.user?._id || null,
+                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminName: req.user?.name || 'Admin',
+                action: auditAction,
+                accessedAt: new Date()
+            }
+        ];
+
+        await report.save();
+
+        try {
+            await AdminLogModel.create({
+                adminId: req.user?._id,
+                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminName: req.user?.name || 'Admin',
+                action: auditAction,
+                target: String(report._id),
+                details: { status: report.status, banUser: Boolean(banUser), reportedUser: String(report.reportedUser) }
+            });
+        } catch (e) {}
+
+        const updated = await ReportModel.findById(reportId)
+            .populate('reporter', 'name email username isDeleted deletedAt')
+            .populate('reportedUser', 'name email username isBanned isDeleted deletedAt');
+
+        return res.status(200).json({
+            success: true,
+            statusCode: 200,
+            data: updated,
+            message: banUser ? "User banned and report marked Action Taken" : "Report status updated"
+        });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            statusCode: 500,
+            message: err.message
+        });
+    }
+};
+
+// PATCH /api/queries/reports/:reportId/escalation ("Reported to authorities" manual legal escalation marker)
+export const updateReportEscalation = async (req, res) => {
+    try {
+        const { reportId } = req.params;
+        const { reportedToAuthorities, reportedToAuthoritiesAt, authorityReferenceNote = '' } = req.body;
+
+        if (typeof reportedToAuthorities !== 'boolean') {
+            return res.status(400).json({
+                success: false,
+                statusCode: 400,
+                message: "reportedToAuthorities boolean is required"
+            });
+        }
+
+        const report = await ReportModel.findById(reportId);
+        if (!report) {
+            return res.status(404).json({
+                success: false,
+                statusCode: 404,
+                message: "Report not found"
+            });
+        }
+
+        report.reportedToAuthorities = reportedToAuthorities;
+        if (reportedToAuthorities) {
+            const parsedDate = reportedToAuthoritiesAt ? new Date(reportedToAuthoritiesAt) : new Date();
+            report.reportedToAuthoritiesAt = isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+            report.reportedToAuthoritiesBy = req.user?.email || 'admin@weechat.io';
+            report.authorityReferenceNote = typeof authorityReferenceNote === 'string'
+                ? authorityReferenceNote.trim().slice(0, 500)
+                : '';
+            report.evidenceRetained = true;
+        } else {
+            report.reportedToAuthoritiesAt = null;
+            report.reportedToAuthoritiesBy = null;
+            report.authorityReferenceNote = typeof authorityReferenceNote === 'string'
+                ? authorityReferenceNote.trim().slice(0, 500)
+                : '';
+        }
+
+        report.accessLogs = [
+            ...(report.accessLogs || []).slice(-99),
+            {
+                adminId: req.user?._id || null,
+                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminName: req.user?.name || 'Admin',
+                action: reportedToAuthorities ? 'ESCALATE_AUTHORITIES_YES' : 'ESCALATE_AUTHORITIES_NO',
+                accessedAt: new Date()
+            }
+        ];
+
+        await report.save();
+
+        try {
+            await AdminLogModel.create({
+                adminId: req.user?._id,
+                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminName: req.user?.name || 'Admin',
+                action: 'ESCALATE_REPORT_AUTHORITIES',
+                target: String(report._id),
+                details: {
+                    reportedToAuthorities,
+                    reportedToAuthoritiesAt: report.reportedToAuthoritiesAt,
+                    authorityReferenceNote: report.authorityReferenceNote
+                }
+            });
+        } catch (e) {}
+
+        const updated = await ReportModel.findById(reportId)
+            .populate('reporter', 'name email username isDeleted deletedAt')
+            .populate('reportedUser', 'name email username isBanned isDeleted deletedAt')
+            .lean();
+
+        return res.status(200).json({
+            success: true,
+            statusCode: 200,
+            data: updated,
+            message: reportedToAuthorities
+                ? "Marked as Reported to Authorities"
+                : "Authority escalation marker cleared"
         });
     } catch (err) {
         return res.status(500).json({

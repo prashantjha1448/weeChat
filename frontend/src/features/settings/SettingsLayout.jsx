@@ -39,18 +39,18 @@ const SettingsLayout = () => {
                                     className={`w-full text-left px-3 py-2.5 rounded-xl transition-all duration-150 cursor-pointer flex items-center gap-3 ${
                                         isActive
                                             ? 'bg-neutral-200/60 text-[#1D1D1F] font-semibold'
-                                            : 'text-[#86868B] hover:text-[#1D1D1F] hover:bg-neutral-100/60 font-normal'
+                                            : 'text-[#52525B] hover:text-[#1D1D1F] hover:bg-neutral-100/60 font-normal'
                                     }`}
                                 >
                                     <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                                        isActive ? 'bg-[#1D1D1F] text-white' : 'bg-neutral-100 text-[#86868B]'
+                                        isActive ? 'bg-[#1D1D1F] text-white' : 'bg-neutral-100 text-[#52525B]'
                                     }`}>
                                         <IconComponent className="w-3.5 h-3.5" />
                                     </div>
 
                                     <div className="flex flex-col min-w-0 pr-1">
                                         <span className="text-xs tracking-tight truncate">{item.label}</span>
-                                        <span className="text-[10px] text-[#86868B] font-normal truncate mt-0.5">
+                                        <span className="text-[10px] text-[#52525B] font-normal truncate mt-0.5">
                                             {item.desc}
                                         </span>
                                     </div>
@@ -67,7 +67,7 @@ const SettingsLayout = () => {
                         <div className="w-full flex flex-col gap-5 md:hidden">
                             <div className="mb-1">
                                 <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Settings</h1>
-                                <p className="text-sm text-[#86868B] mt-1 font-normal">Select a category to manage settings</p>
+                                <p className="text-sm text-[#52525B] mt-1 font-normal">Select a category to manage settings</p>
                             </div>
 
                             <div className="bg-white rounded-2xl border border-neutral-200/70 shadow-[0_1px_2px_rgba(0,0,0,0.04)] divide-y divide-neutral-100 overflow-hidden">
@@ -86,7 +86,7 @@ const SettingsLayout = () => {
                                                 </div>
                                                 <div>
                                                     <p className="text-sm font-normal text-[#1D1D1F]">{item.label}</p>
-                                                    <p className="text-xs text-[#86868B]">{item.desc}</p>
+                                                    <p className="text-xs text-[#52525B]">{item.desc}</p>
                                                 </div>
                                             </div>
                                             <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />

@@ -179,7 +179,7 @@ const CustomRoomView = () => {
                             <div className="flex flex-col items-center justify-center gap-3">
                                 <div className="w-16 h-16 rounded-full bg-neutral-800 border border-neutral-700 flex items-center justify-center text-xl font-bold text-white uppercase shadow-inner">
                                     {user?.avatar ? (
-                                        <img src={user.avatar} alt={user.name} className="w-full h-full rounded-full object-cover" />
+                                        <img src={user.avatar} alt={user?.name ? `${user.name}'s avatar` : 'User avatar'} className="w-full h-full rounded-full object-cover" />
                                     ) : (
                                         user?.name?.charAt(0) || 'U'
                                     )}
@@ -211,7 +211,7 @@ const CustomRoomView = () => {
                                     <div className="flex flex-col items-center justify-center gap-3">
                                         <div className="w-16 h-16 rounded-full bg-neutral-800 border border-neutral-700 flex items-center justify-center text-xl font-bold text-white uppercase shadow-inner">
                                             {peer.avatar ? (
-                                                <img src={peer.avatar} alt={peer.name} className="w-full h-full rounded-full object-cover" />
+                                                <img src={peer.avatar} alt={peer?.name ? `${peer.name}'s avatar` : 'Participant avatar'} className="w-full h-full rounded-full object-cover" />
                                             ) : (
                                                 peer.name?.charAt(0) || 'P'
                                             )}
@@ -384,7 +384,7 @@ const CustomRoomView = () => {
                                 <div className="flex items-center gap-2.5 min-w-0">
                                     <div className="w-8 h-8 rounded-full bg-neutral-700 flex items-center justify-center font-bold text-xs text-white uppercase shrink-0 overflow-hidden">
                                         {peer.avatar ? (
-                                            <img src={peer.avatar} alt={peer.name} className="w-full h-full object-cover" />
+                                            <img src={peer.avatar} alt={peer?.name ? `${peer.name}'s avatar` : 'Participant avatar'} className="w-full h-full object-cover" />
                                         ) : (
                                             peer.name?.charAt(0) || 'P'
                                         )}

@@ -1,8 +1,21 @@
 import mongoose from 'mongoose';
 
+export const REPORT_REASONS = [
+    'Nudity or sexual content',
+    'Harassment or abusive behavior',
+    'Hate speech or discrimination',
+    'Underage user',
+    'Spam or scam',
+    'Something else',
+    'inappropriate_content',
+    'harassment',
+    'spam',
+    'fake_profile',
+    'other'
+];
+
 /**
  * Report Schema — User Abuse & Moderation Complaints
- * Human-Readable & Modular Schema Definition
  */
 const ReportSchema = new mongoose.Schema({
     reporter: {
@@ -18,26 +31,88 @@ const ReportSchema = new mongoose.Schema({
         index: true
     },
     callSessionId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'call_sessions'
+        type: String,
+        default: null,
+        index: true
     },
     reason: {
         type: String,
-        enum: ["inappropriate_content", "harassment", "spam", "fake_profile", "other"],
+        enum: REPORT_REASONS,
         required: [true, "Report reason is required"]
     },
     details: {
         type: String,
         default: "",
         trim: true,
-        maxlength: [500, "Details cannot exceed 500 characters"]
+        maxlength: [1000, "Details cannot exceed 1000 characters"]
+    },
+    isHighPriority: {
+        type: Boolean,
+        default: false,
+        index: true
+    },
+    priorityScore: {
+        type: Number,
+        default: 0,
+        index: true
     },
     status: {
         type: String,
-        enum: ["pending", "reviewed", "actioned", "dismissed"],
+        enum: ["pending", "reviewed", "action_taken", "actioned", "dismissed"],
         default: "pending",
         index: true
-    }
+    },
+    evidenceRetained: {
+        type: Boolean,
+        default: true
+    },
+    sessionMetadataSnapshot: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null
+    },
+    reportedToAuthorities: {
+        type: Boolean,
+        default: false,
+        index: true
+    },
+    reportedToAuthoritiesAt: {
+        type: Date,
+        default: null
+    },
+    reportedToAuthoritiesBy: {
+        type: String,
+        default: null
+    },
+    authorityReferenceNote: {
+        type: String,
+        default: "",
+        trim: true,
+        maxlength: [500, "Authority note cannot exceed 500 characters"]
+    },
+    accessLogs: [
+        {
+            adminId: {
+                type: mongoose.Schema.Types.ObjectId,
+                default: null
+            },
+            adminEmail: {
+                type: String,
+                default: 'admin'
+            },
+            adminName: {
+                type: String,
+                default: 'Admin'
+            },
+            action: {
+                type: String,
+                default: 'VIEW_REPORT'
+            },
+            accessedAt: {
+                type: Date,
+                default: Date.now
+            }
+        }
+    ]
 }, {
     timestamps: true
 });

@@ -68,7 +68,7 @@ const PrivacySafetySettings = () => {
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Privacy & Safety</h1>
-                    <p className="text-sm text-[#86868B] mt-1 font-normal">
+                    <p className="text-sm text-[#52525B] mt-1 font-normal">
                         Control public profile visibility badges and safety controls
                     </p>
                 </div>

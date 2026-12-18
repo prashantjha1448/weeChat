@@ -20,28 +20,44 @@ export const apiLimiter = rateLimit({
 });
 
 /**
- * Phase 1 Auth Rate Limiter (Brute-Force & Lockout Protection)
- * 10 failed attempts / 15 min per IP + email key
- * skipSuccessfulRequests: true
+ * Phase 1 Auth Rate Limiter (Brute-Force & Credential Stuffing Protection)
+ * Strict 5 attempts / 15 min per IP
  */
 export const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 10,
-    skipSuccessfulRequests: true,
+    max: 5,
+    skipSuccessfulRequests: false,
     standardHeaders: true,
     legacyHeaders: false,
     validate: false,
-    keyGenerator: (req) => {
-        const rawEmail = req.body?.email || req.body?.usernameOrEmail || req.body?.username || '';
-        const emailStr = typeof rawEmail === 'string' ? rawEmail : '';
-        return `${req.ip}_${emailStr.toLowerCase().trim()}`;
-    },
+    keyGenerator: (req) => `${req.ip}`,
     message: (req, res) => {
         res.setHeader('Retry-After', Math.ceil(15 * 60));
         return {
             status: 429,
             success: false,
-            message: 'Too many failed authentication attempts. Please try again after 15 minutes.'
+            message: 'Too many authentication attempts from this IP. Please try again after 15 minutes.'
+        };
+    }
+});
+
+/**
+ * Dedicated OTP / Verification Endpoint Rate Limiter
+ * 5 attempts / 15 min per IP
+ */
+export const otpLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: false,
+    keyGenerator: (req) => `${req.ip}`,
+    message: (req, res) => {
+        res.setHeader('Retry-After', Math.ceil(15 * 60));
+        return {
+            status: 429,
+            success: false,
+            message: 'Too many OTP or verification attempts. Please wait 15 minutes before retrying.'
         };
     }
 });

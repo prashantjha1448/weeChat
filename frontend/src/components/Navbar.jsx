@@ -28,15 +28,16 @@ const Navbar = () => {
         <nav className="sticky top-0 z-50 flex items-center justify-between px-6 h-14 bg-[#F5F5F7]/90 backdrop-blur-md font-sans text-neutral-900 selection:bg-black selection:text-white">
             
             {/* Apple Light Minimalist Logo */}
-            <div 
+            <button
+                type="button"
                 onClick={() => navigate('/home')} 
-                className="flex items-center gap-2 cursor-pointer group"
+                className="flex items-center gap-2 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black rounded-lg"
             >
                 <img src="/weechat-logo.png" alt="weeChat Logo" className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" />
                 <span className="text-sm font-semibold tracking-tight text-neutral-900 group-hover:text-black transition-colors">
                     weeChat
                 </span>
-            </div>
+            </button>
 
             {/* Right Action Controls: Rooms, Messages, NotificationBell, User Menu */}
             <div className="flex items-center gap-2 sm:gap-3">
@@ -79,7 +80,7 @@ const Navbar = () => {
                 >
                     <div className="w-7 h-7 rounded-full bg-neutral-200 text-neutral-900 font-bold text-xs flex items-center justify-center uppercase group-hover:bg-neutral-300 transition-all overflow-hidden border border-neutral-300">
                         {profile?.avatar ? (
-                            <img src={profile.avatar} alt="Profile" className="w-full h-full object-cover" />
+                            <img src={profile.avatar} alt={user?.name ? `${user.name}'s avatar` : 'User avatar'} className="w-full h-full object-cover" />
                         ) : (
                             user?.name ? user.name.charAt(0) : 'U'
                         )}

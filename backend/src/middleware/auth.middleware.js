@@ -33,8 +33,8 @@ const authMiddleware = async (req, res, next) => {
 
         const user = await UserModel.findById(decoded?._id).select("-password -refreshToken");
 
-        if (!user) {
-            throw new ApiError(401, "Invalid Access Token - User not found");
+        if (!user || user.isDeleted || user.deletedAt) {
+            throw new ApiError(401, "Invalid Access Token - Account not found or deleted");
         }
 
         if (user.isBanned) {

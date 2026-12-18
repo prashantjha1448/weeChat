@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import VideoCallScreen from '../components/VideoCallScreen';
+import ReportModal from '../components/ReportModal';
+import api from '../api/axios';
+import { toast } from 'sonner';
 import { useSelector } from 'react-redux';
 import { useMatchmaking } from '../hooks/useMatchmaking';
 import { prewarmMedia } from '../hooks/useWebRTC';
@@ -9,6 +12,7 @@ import { GlassCard, GlassButton } from '../components/glass';
 const Home = () => {
     const { user } = useSelector((state) => state.auth);
     const [previewStream, setPreviewStream] = useState(null);
+    const [reportTarget, setReportTarget] = useState(null); // { peer, roomId }
     const previewVideoRef = useRef(null);
 
     const {
@@ -51,6 +55,27 @@ const Home = () => {
         joinQueue();
     };
 
+    // Report clicked: Call is already disconnected by VideoCallScreen; open Report modal calmly over lobby
+    const handleReportFromCall = (peer, roomId) => {
+        leaveQueue();
+        setReportTarget({ peer, roomId });
+    };
+
+    // Block clicked: Call is already disconnected; save block and show exact confirmation
+    const handleBlockFromCall = async (peer) => {
+        leaveQueue();
+        if (!peer?.userId) {
+            toast.error('Unable to identify user to block.');
+            return;
+        }
+        try {
+            await api.post('blocks/', { blockedUserId: peer.userId });
+            toast.success("This user has been blocked. You won't be matched with them again.");
+        } catch (err) {
+            toast.error(err?.response?.data?.message || 'Failed to block user.');
+        }
+    };
+
     return (
         <div className="w-full min-h-[calc(100dvh-4rem)] text-neutral-900 dark:text-neutral-100 font-sans antialiased flex flex-col items-center justify-center selection:bg-black selection:text-white px-4 py-6 relative overflow-hidden">
             
@@ -63,6 +88,8 @@ const Home = () => {
                     matchScore={matchScore}
                     onSkip={handleNextSkip}
                     onEnd={leaveQueue}
+                    onReport={handleReportFromCall}
+                    onBlock={handleBlockFromCall}
                 />
             ) : (
                 /* 2. Matchmaking Lobby View */
@@ -148,6 +175,15 @@ const Home = () => {
                     )}
 
                 </div>
+            )}
+
+            {/* Post-Disconnect Safety Report Modal */}
+            {reportTarget && (
+                <ReportModal
+                    reportedUser={reportTarget.peer}
+                    callSessionId={reportTarget.roomId}
+                    onClose={() => setReportTarget(null)}
+                />
             )}
 
         </div>

@@ -2,20 +2,52 @@ import {
     addToMatchQueue,
     removeFromMatchQueue,
     tryImmediateMatch,
-    getMatchQueueSize
+    getMatchQueueSize,
+    syncUserBlocksToCache
 } from '../services/matchmaking.service.js';
 
+// Per-user rapid-fire skip/queue cooldown tracker (anti-spam / abuse prevention)
+const userQueueThrottle = new Map();
+const SKIP_COOLDOWN_MS = 1500;
+const SKIP_WINDOW_MS = 60 * 1000;
+const MAX_JOINS_PER_WINDOW = 20;
+
+const checkMatchmakingRateLimit = (userId) => {
+    const key = String(userId);
+    const now = Date.now();
+    const record = userQueueThrottle.get(key) || { lastJoinAt: 0, timestamps: [] };
+
+    if (now - record.lastJoinAt < SKIP_COOLDOWN_MS) {
+        return { allowed: false, message: 'Slow down — please wait a moment before skipping or rejoining.' };
+    }
+
+    const recent = record.timestamps.filter((ts) => now - ts < SKIP_WINDOW_MS);
+    if (recent.length >= MAX_JOINS_PER_WINDOW) {
+        return { allowed: false, message: 'Too many matchmaking requests in a short time. Please wait a minute.' };
+    }
+
+    recent.push(now);
+    userQueueThrottle.set(key, { lastJoinAt: now, timestamps: recent });
+    return { allowed: true };
+};
+
 /**
- * Matchmaking Socket Handler — High-Speed Instant Shuffle (<100ms)
+ * Matchmaking Socket Handler — High-Speed Instant Shuffle (<100ms) with Skip Rate-Limiting
  * Events: queue:join, queue:leave, match:found
  */
 export const registerMatchmakingHandlers = (io, socket) => {
     const user = socket.user;
 
-    // 1. Join Queue Event (Start Random Video Chat)
-    socket.on('queue:join', () => {
+    // 1. Join Queue Event (Start / Skip Random Video Chat)
+    socket.on('queue:join', async () => {
         try {
+            const rateCheck = checkMatchmakingRateLimit(user._id);
+            if (!rateCheck.allowed) {
+                return socket.emit('queue:error', { message: rateCheck.message });
+            }
+
             console.log(`📡 [QUEUE:JOIN] ${user.name} (@${user.username}) joined matchmaking (Socket: ${socket.id})`);
+            await syncUserBlocksToCache(user?._id);
             addToMatchQueue(user, socket.id);
 
             socket.emit('queue:status', {

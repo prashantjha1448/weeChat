@@ -375,7 +375,7 @@ const AdsTab = () => {
                                                     {currentAd.imageUrl ? (
                                                         <img
                                                             src={currentAd.imageUrl}
-                                                            alt={currentAd.title}
+                                                            alt={currentAd.title ? `${currentAd.title} advertisement` : 'Sponsored advertisement'}
                                                             className="w-14 h-14 rounded-xl object-cover shrink-0"
                                                         />
                                                     ) : (

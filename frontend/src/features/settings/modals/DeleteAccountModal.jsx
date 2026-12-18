@@ -1,14 +1,22 @@
 import React, { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'sonner';
 import { deleteAccountApi } from '../settings.api';
+import { logout_user } from '../../../states/authSlice';
 
 const DeleteAccountModal = ({ isOpen, onClose, onDeleteSuccess }) => {
-    const [step, setStep] = useState(1); // 1: Info summary, 2: Re-authenticate & confirm, 3: Success
+    const dispatch = useDispatch();
+    const { user } = useSelector((state) => state.auth);
+
+    const [step, setStep] = useState(1); // 1: Warning summary, 2: Re-authenticate & confirm, 3: Success
     const [password, setPassword] = useState('');
     const [confirmInput, setConfirmInput] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
 
     if (!isOpen) return null;
+
+    const requiresPassword = !user?.googleId;
 
     const handleClose = () => {
         setStep(1);
@@ -19,7 +27,8 @@ const DeleteAccountModal = ({ isOpen, onClose, onDeleteSuccess }) => {
         onClose();
     };
 
-    const isStep2Valid = password.length >= 6 && confirmInput.trim() === 'DELETE';
+    const isStep2Valid =
+        confirmInput.trim() === 'DELETE' && (!requiresPassword || password.length >= 6);
 
     const handleConfirmDelete = async (e) => {
         e.preventDefault();
@@ -29,59 +38,58 @@ const DeleteAccountModal = ({ isOpen, onClose, onDeleteSuccess }) => {
         setErrorMsg('');
 
         try {
-            await deleteAccountApi();
+            await deleteAccountApi(requiresPassword ? password : '');
+            localStorage.removeItem('token');
+            dispatch(logout_user());
+            toast.success('Your account has been deleted.');
             setStep(3);
             setTimeout(() => {
                 handleClose();
                 if (onDeleteSuccess) onDeleteSuccess();
             }, 1500);
         } catch (err) {
-            // If backend endpoint missing or returns error
-            if (err?.response?.status === 404) {
-                // Endpoint missing expectation
-                setErrorMsg('Backend account deletion endpoint (/api/profile DELETE) not available yet.');
-            } else {
-                setErrorMsg(err?.response?.data?.message || 'Failed to delete account. Please check your password.');
-            }
+            setErrorMsg(
+                err?.response?.data?.message ||
+                    'Failed to delete account. Please verify your credentials and try again.'
+            );
         } finally {
             setIsSubmitting(false);
         }
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="w-full max-w-md bg-white border border-neutral-200/70 rounded-2xl p-6 shadow-2xl animate-in zoom-in-95 duration-200 text-left">
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-account-modal-title"
+        >
+            <div className="w-full max-w-md bg-white border border-neutral-200/80 rounded-2xl p-6 shadow-2xl animate-in zoom-in-95 duration-200 text-left text-[#1D1D1F]">
                 {step === 1 && (
                     <div className="flex flex-col gap-4">
                         <div>
-                            <h3 className="text-xl font-semibold tracking-tight text-[#1D1D1F]">Delete your account?</h3>
-                            <p className="text-xs text-[#86868B] mt-1 font-normal">
-                                Deleting your account will immediately remove:
+                            <h3 id="delete-account-modal-title" className="text-xl font-semibold tracking-tight text-[#1D1D1F]">
+                                Delete your account?
+                            </h3>
+                            <p className="text-xs sm:text-sm text-neutral-600 mt-1.5 leading-relaxed">
+                                This will permanently delete your profile, chat history, and all associated data. This action cannot be undone.
                             </p>
                         </div>
 
-                        <div className="p-4 bg-neutral-50 rounded-xl border border-neutral-200/60 text-xs text-[#1D1D1F] space-y-2">
+                        <div className="p-4 bg-neutral-50 rounded-xl border border-neutral-200/70 text-xs text-[#1D1D1F] space-y-2">
                             <p className="flex items-center gap-2 font-medium">
-                                <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
-                                Your public profile & profile photos
+                                <span className="w-1.5 h-1.5 rounded-full bg-neutral-500" aria-hidden="true" />
+                                Your public profile, preferences &amp; uploaded media
                             </p>
                             <p className="flex items-center gap-2 font-medium">
-                                <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
-                                Your match algorithm preferences
+                                <span className="w-1.5 h-1.5 rounded-full bg-neutral-500" aria-hidden="true" />
+                                Your chat history &amp; active sessions (revoked immediately)
                             </p>
                             <p className="flex items-center gap-2 font-medium">
-                                <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
-                                Your 1-on-1 call history
-                            </p>
-                            <p className="flex items-center gap-2 font-medium">
-                                <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
-                                Blocked users and reports you submitted
+                                <span className="w-1.5 h-1.5 rounded-full bg-neutral-500" aria-hidden="true" />
+                                Moderation reports remain anonymized for safety audit compliance
                             </p>
                         </div>
-
-                        <p className="text-xs text-[#86868B]">
-                            You can recover your account within 30 days by signing back in. After 30 days, your data is permanently deleted.
-                        </p>
 
                         <div className="pt-2 flex gap-3 justify-end">
                             <button
@@ -94,7 +102,7 @@ const DeleteAccountModal = ({ isOpen, onClose, onDeleteSuccess }) => {
                             <button
                                 type="button"
                                 onClick={() => setStep(2)}
-                                className="px-6 py-2.5 rounded-full bg-black text-white font-semibold text-xs hover:bg-neutral-800 transition-all cursor-pointer"
+                                className="px-6 py-2.5 rounded-full bg-red-600 text-white font-semibold text-xs hover:bg-red-700 transition-all cursor-pointer"
                             >
                                 Continue
                             </button>
@@ -105,51 +113,59 @@ const DeleteAccountModal = ({ isOpen, onClose, onDeleteSuccess }) => {
                 {step === 2 && (
                     <form onSubmit={handleConfirmDelete} className="flex flex-col gap-4">
                         <div>
-                            <h3 className="text-xl font-semibold tracking-tight text-[#1D1D1F]">Confirm Deletion</h3>
-                            <p className="text-xs text-[#86868B] mt-1 font-normal">
-                                Re-authenticate to finalize account removal
+                            <h3 id="delete-account-modal-title" className="text-xl font-semibold tracking-tight text-[#1D1D1F]">
+                                Delete your account?
+                            </h3>
+                            <p className="text-xs sm:text-sm text-neutral-600 mt-1 leading-relaxed">
+                                This will permanently delete your profile, chat history, and all associated data. This action cannot be undone.
                             </p>
                         </div>
 
                         {errorMsg && (
-                            <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl text-xs font-medium">
+                            <div role="alert" className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs font-medium">
                                 {errorMsg}
                             </div>
                         )}
 
-                        <div>
-                            <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">Current Password</label>
-                            <input
-                                type="password"
-                                required
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="Enter current password"
-                                className="w-full px-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-black transition-all"
-                            />
-                        </div>
+                        {requiresPassword && (
+                            <div>
+                                <label htmlFor="delete-current-password" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                                    Current Password
+                                </label>
+                                <input
+                                    id="delete-current-password"
+                                    type="password"
+                                    required
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    placeholder="Enter current password"
+                                    className="w-full px-4 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-black transition-all"
+                                />
+                            </div>
+                        )}
 
                         <div>
-                            <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                            <label htmlFor="delete-confirm-word" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
                                 Type <span className="font-bold text-red-600">DELETE</span> to confirm
                             </label>
                             <input
+                                id="delete-confirm-word"
                                 type="text"
                                 required
                                 value={confirmInput}
                                 onChange={(e) => setConfirmInput(e.target.value)}
                                 placeholder="DELETE"
-                                className="w-full px-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-semibold tracking-wider text-[#1D1D1F] focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500 transition-all"
+                                className="w-full px-4 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-xs font-semibold tracking-wider text-[#1D1D1F] focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500 transition-all"
                             />
                         </div>
 
                         <div className="pt-2 flex gap-3 justify-end">
                             <button
                                 type="button"
-                                onClick={() => setStep(1)}
+                                onClick={handleClose}
                                 className="px-5 py-2.5 rounded-full bg-neutral-100 text-neutral-800 font-semibold text-xs hover:bg-neutral-200 transition-all cursor-pointer"
                             >
-                                Back
+                                Cancel
                             </button>
                             <button
                                 type="submit"
@@ -157,10 +173,10 @@ const DeleteAccountModal = ({ isOpen, onClose, onDeleteSuccess }) => {
                                 className={`px-6 py-2.5 rounded-full text-xs font-semibold transition-all ${
                                     isStep2Valid && !isSubmitting
                                         ? 'bg-red-600 text-white hover:bg-red-700 shadow-md cursor-pointer active:scale-95'
-                                        : 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
+                                        : 'bg-neutral-200 text-neutral-500 cursor-not-allowed'
                                 }`}
                             >
-                                {isSubmitting ? 'Deleting...' : 'Delete account'}
+                                {isSubmitting ? 'Deleting...' : 'Yes, delete my account'}
                             </button>
                         </div>
                     </form>
@@ -171,8 +187,8 @@ const DeleteAccountModal = ({ isOpen, onClose, onDeleteSuccess }) => {
                         <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg">
                             ✓
                         </div>
-                        <h3 className="text-lg font-semibold text-[#1D1D1F]">Account Deleted</h3>
-                        <p className="text-xs text-[#86868B]">Redirecting to home page...</p>
+                        <h3 className="text-lg font-semibold text-[#1D1D1F]">Your account has been deleted.</h3>
+                        <p className="text-xs text-neutral-600">Redirecting to home page...</p>
                     </div>
                 )}
             </div>

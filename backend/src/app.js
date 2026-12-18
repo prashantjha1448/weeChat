@@ -11,7 +11,7 @@ import { helmetSecurity } from './middleware/security.middleware.js';
 import { sanitizeInput } from './middleware/sanitizer.middleware.js';
 import { csrfProtection } from './middleware/csrf.middleware.js';
 import { checkBanned } from './middleware/checkBanned.middleware.js';
-import { apiLimiter, authLimiter, uploadLimiter } from './middleware/rateLimiter.middleware.js';
+import { apiLimiter, authLimiter, otpLimiter, uploadLimiter } from './middleware/rateLimiter.middleware.js';
 
 // Route Imports
 import healthRoutes from './routes/health.routes.js';
@@ -34,6 +34,7 @@ import { getActivePublicAds, trackAdEvent } from './controller/adminAds.controll
 import uploadRoutes from './routes/upload.routes.js';
 import customRoomRoutes from './routes/customRoom.routes.js';
 import publicStatsRoutes from './routes/publicStats.routes.js';
+import { requestPublicDataDeletion } from './controller/profile.controller.js';
 
 import { connectDB } from './config/db.js';
 
@@ -90,11 +91,19 @@ app.use('/api/', csrfProtection);
 app.use('/api/', checkBanned);
 app.use('/api/', apiLimiter);
 
-// Specific Auth & Upload Rate Limiters
+// Specific Auth, OTP & Upload Rate Limiters (both /api/* and /* aliases)
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
-app.use('/api/auth/verify-email', authLimiter);
-app.use('/api/auth/resend-otp', authLimiter);
+app.use('/api/auth/google', authLimiter);
+app.use('/auth/login', authLimiter);
+app.use('/auth/register', authLimiter);
+app.use('/auth/google', authLimiter);
+app.use('/api/auth/verify-email', otpLimiter);
+app.use('/api/auth/resend-otp', otpLimiter);
+app.use('/auth/verify-email', otpLimiter);
+app.use('/auth/resend-otp', otpLimiter);
+app.use('/api/data-deletion', authLimiter);
+app.use('/api/public/data-deletion', authLimiter);
 app.use('/api/upload/', uploadLimiter);
 
 // 8. API Endpoint Registrations
@@ -115,6 +124,8 @@ app.use('/api/notifications/', notificationRoutes);
 app.use('/api/support/', supportRoutes);
 app.use('/api/stats/', publicStatsRoutes);
 app.use('/api/public/stats/', publicStatsRoutes);
+app.post('/api/data-deletion', requestPublicDataDeletion);
+app.post('/api/public/data-deletion', requestPublicDataDeletion);
 app.use('/api/admin/', adminUserRoutes);
 app.use('/api/admin/', adminAnalyticsRoutes);
 app.use('/api/admin/', adminConfigRoutes);

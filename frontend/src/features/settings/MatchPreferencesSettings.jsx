@@ -282,7 +282,7 @@ const MatchPreferencesSettings = () => {
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Match Preferences</h1>
-                    <p className="text-sm text-[#86868B] mt-1 font-normal">
+                    <p className="text-sm text-[#52525B] mt-1 font-normal">
                         Configure candidate filtering for 1-on-1 random video queueing
                     </p>
                 </div>
@@ -298,7 +298,7 @@ const MatchPreferencesSettings = () => {
                 <div className="p-4 sm:p-5 flex flex-col gap-5">
                     {/* Interested In Dropdown */}
                     <div>
-                        <label className="text-xs font-medium text-[#86868B] mb-1.5 block">
+                        <label className="text-xs font-medium text-[#52525B] mb-1.5 block">
                             Interested In
                         </label>
                         <select
@@ -318,7 +318,7 @@ const MatchPreferencesSettings = () => {
                     {/* Age Range UI */}
                     <div className="pt-3 border-t border-neutral-100">
                         <div className="flex justify-between items-center mb-2.5">
-                            <span className="text-xs font-medium text-[#86868B]">Age Range</span>
+                            <span className="text-xs font-medium text-[#52525B]">Age Range</span>
                             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-neutral-900 text-white">
                                 {minAge} – {maxAge} years
                             </span>
@@ -326,7 +326,7 @@ const MatchPreferencesSettings = () => {
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-200/80">
-                                <span className="block text-[11px] font-medium text-[#86868B] mb-1">Min Age</span>
+                                <span className="block text-[11px] font-medium text-[#52525B] mb-1">Min Age</span>
                                 <input
                                     type="number"
                                     min="18"
@@ -337,7 +337,7 @@ const MatchPreferencesSettings = () => {
                                 />
                             </div>
                             <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-200/80">
-                                <span className="block text-[11px] font-medium text-[#86868B] mb-1">Max Age</span>
+                                <span className="block text-[11px] font-medium text-[#52525B] mb-1">Max Age</span>
                                 <input
                                     type="number"
                                     min={minAge}
@@ -375,7 +375,7 @@ const MatchPreferencesSettings = () => {
                         <div className="flex flex-col gap-3 pt-2">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-[11px] font-medium text-[#86868B] mb-1">
+                                    <label className="block text-[11px] font-medium text-[#52525B] mb-1">
                                         City Name or Area
                                     </label>
                                     <input
@@ -387,7 +387,7 @@ const MatchPreferencesSettings = () => {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-[11px] font-medium text-[#86868B] mb-1">
+                                    <label className="block text-[11px] font-medium text-[#52525B] mb-1">
                                         Pincode (Optional)
                                     </label>
                                     <input
@@ -433,7 +433,7 @@ const MatchPreferencesSettings = () => {
 
                     {/* Saved Location Status Badge */}
                     {savedLocationText && (
-                        <div className="flex items-center gap-2 text-xs text-[#86868B] bg-neutral-100 px-3 py-1.5 rounded-lg w-fit">
+                        <div className="flex items-center gap-2 text-xs text-[#52525B] bg-neutral-100 px-3 py-1.5 rounded-lg w-fit">
                             <MapPin className="w-3.5 h-3.5 text-neutral-600" />
                             <span>Saved Location: <strong className="text-[#1D1D1F] font-semibold">{savedLocationText}</strong></span>
                         </div>
@@ -480,7 +480,7 @@ const MatchPreferencesSettings = () => {
                     {/* Selected Custom Tag Chips */}
                     <div className="flex flex-col gap-2">
                         <div className="flex justify-between items-center">
-                            <span className="text-[11px] font-medium text-[#86868B]">
+                            <span className="text-[11px] font-medium text-[#52525B]">
                                 Active Filter Tags ({selectedInterests.length}/5)
                             </span>
                             {selectedInterests.length > 0 && (
@@ -505,7 +505,7 @@ const MatchPreferencesSettings = () => {
                         </div>
 
                         {selectedInterests.length === 0 ? (
-                            <p className="text-xs text-[#86868B] italic bg-neutral-50 p-2.5 rounded-lg border border-dashed border-neutral-200">
+                            <p className="text-xs text-[#52525B] italic bg-neutral-50 p-2.5 rounded-lg border border-dashed border-neutral-200">
                                 Default: Matching with anyone (no interest filter active).
                             </p>
                         ) : (
@@ -532,7 +532,7 @@ const MatchPreferencesSettings = () => {
                     {/* Suggested Tag Quick Selection */}
                     {availableInterests.length > 0 && (
                         <div className="pt-3 border-t border-neutral-100">
-                            <span className="block text-[11px] font-medium text-[#86868B] mb-2">
+                            <span className="block text-[11px] font-medium text-[#52525B] mb-2">
                                 Popular Tag Suggestions:
                             </span>
                             <div className="flex flex-wrap gap-2">

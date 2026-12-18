@@ -16,8 +16,12 @@ const envSchema = z.object({
     SENTRY_DSN: z.string().optional(),
     GOOGLE_CLIENT_ID: z.string().optional().default(process.env.GOOGLE_CLIENT_ID || ''),
     TURN_URL: z.string().optional(),
+    TURN_SERVER_URL: z.string().optional(),
     TURN_SECRET: z.string().optional(),
-    TURN_USERNAME: z.string().optional()
+    TURN_AUTH_SECRET: z.string().optional(),
+    TURN_USERNAME: z.string().optional(),
+    TURN_CREDENTIAL: z.string().optional(),
+    STUN_SERVER_URL: z.string().optional()
 });
 
 let parsedEnv;

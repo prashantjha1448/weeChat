@@ -19,9 +19,9 @@ const AdminLoginModal = ({ isOpen, onLoginSuccess }) => {
         try {
             setLoading(true);
             const res = await adminLogin(email.trim(), password);
-            if (res && res.accessToken) {
-                localStorage.setItem('admin_token', res.accessToken);
-                localStorage.setItem('token', res.accessToken);
+            if (res && res.user) {
+                localStorage.removeItem('admin_token');
+                localStorage.removeItem('token');
                 toast.success(`Welcome Admin: ${res.user?.name || 'Administrator'}`);
                 onLoginSuccess(res.user);
             }

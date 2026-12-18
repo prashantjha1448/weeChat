@@ -13,7 +13,7 @@ export const SegmentedControl = ({ options, value, onChange, className = '' }) =
                         className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold tracking-tight transition-all duration-200 cursor-pointer text-center select-none ${
                             isActive
                                 ? 'bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.1)] font-bold scale-[1.01]'
-                                : 'text-[#86868B] hover:text-[#1D1D1F] hover:bg-white/40'
+                                : 'text-[#52525B] hover:text-[#1D1D1F] hover:bg-white/40'
                         }`}
                     >
                         {opt.label}

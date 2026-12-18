@@ -49,14 +49,11 @@ export const getIceServers = async () => {
         }
     }
 
-    // 2. Attempt retrieval via REST endpoint fallback
+    // 2. Attempt retrieval via REST endpoint fallback using httpOnly cookie session
     try {
-        const token = localStorage.getItem('token');
         const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3002/api';
-        const res = await fetch(`${apiUrl.replace(/\/$/, '')}/call/ice-servers`, {
-            headers: {
-                ...(token ? { Authorization: `Bearer ${token}` } : {})
-            }
+        const res = await fetch(`${apiUrl.replace(/\/$/, '')}/calls/ice-servers`, {
+            credentials: 'include'
         });
 
         if (res.ok) {

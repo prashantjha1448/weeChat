@@ -15,6 +15,11 @@ export const adminLogin = async (email, password) => {
     return res.data?.data;
 };
 
+export const adminLogout = async () => {
+    const res = await api.post('/auth/logout');
+    return res.data;
+};
+
 export const getAdminAuditLogs = async (params = {}) => {
     const res = await api.get('/auth/logs', { params });
     return res.data?.data;
@@ -91,6 +96,21 @@ export const updateQueryStatus = async (ticketId, status) => {
 
 export const getAbuseReports = async (params = {}) => {
     const res = await api.get('/queries/reports', { params });
+    return res.data?.data;
+};
+
+export const getAbuseReportDetail = async (reportId) => {
+    const res = await api.get(`/queries/reports/${reportId}`);
+    return res.data?.data;
+};
+
+export const updateAbuseReportStatus = async (reportId, status, banUser = undefined) => {
+    const res = await api.patch(`/queries/reports/${reportId}/status`, { status, banUser });
+    return res.data?.data;
+};
+
+export const updateReportEscalation = async (reportId, payload) => {
+    const res = await api.patch(`/queries/reports/${reportId}/escalation`, payload);
     return res.data?.data;
 };
 

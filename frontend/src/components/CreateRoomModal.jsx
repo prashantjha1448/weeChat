@@ -126,23 +126,25 @@ const CreateRoomModal = ({ isOpen, onClose, onRoomCreated }) => {
                                 const Icon = type.icon;
                                 const isSelected = roomType === type.id;
                                 return (
-                                    <div
+                                    <button
                                         key={type.id}
+                                        type="button"
                                         onClick={() => setRoomType(type.id)}
-                                        className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col gap-1 ${
+                                        aria-pressed={isSelected}
+                                        className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col gap-1 text-left ${
                                             isSelected
                                                 ? 'bg-neutral-900 text-white border-neutral-900 shadow-md'
                                                 : 'bg-neutral-50 border-neutral-200 text-neutral-800 hover:bg-neutral-100'
                                         }`}
                                     >
                                         <div className="flex items-center gap-2">
-                                            <Icon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-neutral-600'}`} />
+                                            <Icon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-neutral-600'}`} aria-hidden="true" />
                                             <span className="text-xs font-bold">{type.label}</span>
                                         </div>
-                                        <span className={`text-[10px] ${isSelected ? 'text-neutral-300' : 'text-neutral-500'}`}>
+                                        <span className={`text-[10px] ${isSelected ? 'text-neutral-300' : 'text-neutral-600'}`}>
                                             {type.desc}
                                         </span>
-                                    </div>
+                                    </button>
                                 );
                             })}
                         </div>

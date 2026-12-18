@@ -438,7 +438,7 @@ const OverviewTab = ({ stats, loading, onNavigateTab, onTriggerBroadcast, onTrig
                                                 </span>
                                             </div>
                                             <p className="text-[11px] text-neutral-500 truncate max-w-[280px]">
-                                                Flagged by @{rep.reporter?.username || rep.reporterId?.username || 'user'} • "{rep.description || 'Behavior report'}"
+                                                Flagged by @{rep.reporter?.username || rep.reporterId?.username || 'user'} • &quot;{rep.details || rep.description || 'Behavior report'}&quot;
                                             </p>
                                         </div>
 
@@ -457,7 +457,7 @@ const OverviewTab = ({ stats, loading, onNavigateTab, onTriggerBroadcast, onTrig
                     <div className="pt-3 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-xs">
                         <span className="text-neutral-500">Automated WebRTC abuse prevention active</span>
                         <button
-                            onClick={() => onNavigateTab('users')}
+                            onClick={() => onNavigateTab('queries')}
                             className="font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1 hover:underline cursor-pointer"
                         >
                             Open User Moderation <ArrowUpRight className="w-3.5 h-3.5" />

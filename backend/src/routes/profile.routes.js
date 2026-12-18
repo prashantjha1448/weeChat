@@ -6,6 +6,7 @@ import { updatePreferenceSchema } from '../validations/preference.validation.js'
 import {
     getProfile,
     updateProfile,
+    deleteAccount,
     getPreference,
     updatePreference,
     getInterests
@@ -19,6 +20,7 @@ router.get('/interests', getInterests);
 // Protected Profile Endpoints (Step 4 & 5)
 router.get('/profile', authMiddleware, getProfile);
 router.put('/profile', authMiddleware, validate(updateProfileSchema), updateProfile);
+router.delete('/profile', authMiddleware, deleteAccount);
 
 // Protected Match Preference Endpoints (Step 4 & 5)
 router.get('/preferences', authMiddleware, getPreference);

@@ -338,7 +338,7 @@ export const getUserDeepDiveAdmin = async (req, res) => {
             CustomRoomModel.countDocuments({ hostId: userId }),
             CustomRoomModel.countDocuments({ 'participants.userId': userId }),
             ChatMessageModel.countDocuments({ sender: userId }),
-            ReportModel.countDocuments({ reportedUserId: userId })
+            ReportModel.countDocuments({ reportedUser: userId })
         ]);
 
         const totalCallSeconds = callDurationAgg[0]?.totalSeconds || 0;

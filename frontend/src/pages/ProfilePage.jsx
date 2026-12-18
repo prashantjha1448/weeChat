@@ -199,7 +199,7 @@ const ProfilePage = () => {
                         >
                             <div className="w-24 h-24 rounded-full bg-neutral-900 text-white font-bold text-3xl flex items-center justify-center uppercase shadow-lg overflow-hidden border-2 border-white relative cursor-pointer">
                                 {avatar ? (
-                                    <img src={avatar} alt="Profile" className="w-full h-full object-cover" />
+                                    <img src={avatar} alt={user?.name ? `${user.name}'s avatar` : 'User avatar'} className="w-full h-full object-cover" />
                                 ) : (
                                     <span>{user?.name ? user.name.charAt(0) : 'U'}</span>
                                 )}
@@ -518,7 +518,7 @@ const ProfilePage = () => {
                             </button>
                         </div>
                         <div className="w-72 h-72 rounded-2xl overflow-hidden shadow-inner bg-neutral-100 flex items-center justify-center">
-                            <img src={avatar} alt="Full Profile" className="w-full h-full object-cover" />
+                            <img src={avatar} alt={user?.name ? `${user.name}'s full profile avatar` : 'User full profile avatar'} className="w-full h-full object-cover" />
                         </div>
                     </div>
                 </div>
@@ -542,7 +542,7 @@ const ProfilePage = () => {
                         <div className="w-64 h-64 rounded-full overflow-hidden border-4 border-neutral-200 shadow-inner bg-neutral-900 flex items-center justify-center relative mb-6">
                             <img
                                 src={avatar}
-                                alt="Crop Preview"
+                                alt={user?.name ? `${user.name}'s avatar crop preview` : 'Avatar crop preview'}
                                 style={{
                                     transform: `scale(${zoom}) rotate(${rotation}deg)`,
                                     transition: 'transform 0.1s ease-out'

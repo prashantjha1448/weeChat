@@ -4,7 +4,7 @@ export const AppleGroupedList = ({ header, footer, children, className = '' }) =
     return (
         <div className={`flex flex-col text-left mb-6 ${className}`}>
             {header && (
-                <div className="px-1 mb-2 text-xs font-medium tracking-wide text-[#86868B] uppercase">
+                <div className="px-1 mb-2 text-xs font-medium tracking-wide text-[#52525B] uppercase">
                     {header}
                 </div>
             )}
@@ -12,7 +12,7 @@ export const AppleGroupedList = ({ header, footer, children, className = '' }) =
                 {children}
             </div>
             {footer && (
-                <div className="px-1 mt-2 text-[13px] text-[#86868B] font-normal leading-relaxed">
+                <div className="px-1 mt-2 text-[13px] text-[#52525B] font-normal leading-relaxed">
                     {footer}
                 </div>
             )}
@@ -44,7 +44,7 @@ export const AppleGroupedRow = ({
                     {label}
                 </span>
                 {subtitle && (
-                    <span className="text-xs text-[#86868B] mt-0.5 font-normal truncate">
+                    <span className="text-xs text-[#52525B] mt-0.5 font-normal truncate">
                         {subtitle}
                     </span>
                 )}

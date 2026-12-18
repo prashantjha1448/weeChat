@@ -17,13 +17,19 @@ import {
     Tag,
     AlertTriangle,
     Mail,
-    LifeBuoy
+    LifeBuoy,
+    Scale,
+    History,
+    Database
 } from 'lucide-react';
 import {
     getSupportQueries,
     resolveSupportQuery,
     updateQueryStatus,
-    getAbuseReports
+    getAbuseReports,
+    getAbuseReportDetail,
+    updateAbuseReportStatus,
+    updateReportEscalation
 } from '../api/admin.api.js';
 import UserInspectorModal from './UserInspectorModal.jsx';
 import { toast } from 'sonner';
@@ -43,6 +49,9 @@ const QueriesTab = () => {
     // Filters
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
+    const [reportStatusFilter, setReportStatusFilter] = useState('all');
+    const [reportPriorityFilter, setReportPriorityFilter] = useState('all');
+    const [reportSummary, setReportSummary] = useState({ total: 0, pending: 0, reviewed: 0, action_taken: 0, severe: 0, underage: 0, reportedToAuthorities: 0 });
     const [categoryFilter, setCategoryFilter] = useState('all');
     const [priorityFilter, setPriorityFilter] = useState('all');
 
@@ -51,6 +60,14 @@ const QueriesTab = () => {
     const [resolutionText, setResolutionText] = useState('');
     const [resolutionStatus, setResolutionStatus] = useState('resolved');
     const [submittingResolution, setSubmittingResolution] = useState(false);
+
+    // Report Detail, Access Log & Authority Escalation Modal
+    const [selectedReport, setSelectedReport] = useState(null);
+    const [loadingReportDetail, setLoadingReportDetail] = useState(false);
+    const [escalationFlag, setEscalationFlag] = useState(false);
+    const [escalationDate, setEscalationDate] = useState('');
+    const [escalationNote, setEscalationNote] = useState('');
+    const [savingEscalation, setSavingEscalation] = useState(false);
 
     // User Deep Dive Modal trigger
     const [selectedUserId, setSelectedUserId] = useState(null);
@@ -62,7 +79,7 @@ const QueriesTab = () => {
         } else {
             fetchReports();
         }
-    }, [pagination.page, statusFilter, categoryFilter, priorityFilter, activeSection]);
+    }, [pagination.page, statusFilter, reportStatusFilter, reportPriorityFilter, categoryFilter, priorityFilter, activeSection]);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -111,9 +128,15 @@ const QueriesTab = () => {
     const fetchReports = async () => {
         try {
             setLoading(true);
-            const res = await getAbuseReports();
-            if (res) {
+            const res = await getAbuseReports({
+                status: reportStatusFilter,
+                priority: reportPriorityFilter
+            });
+            if (Array.isArray(res)) {
+                setReports(res);
+            } else if (res) {
                 setReports(res.reports || []);
+                if (res.summary) setReportSummary(res.summary);
             }
         } catch (err) {
             console.error(err);
@@ -122,6 +145,74 @@ const QueriesTab = () => {
             });
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleOpenReportDetail = async (report) => {
+        setSelectedReport(report);
+        setEscalationFlag(Boolean(report.reportedToAuthorities));
+        setEscalationDate(
+            report.reportedToAuthoritiesAt
+                ? new Date(report.reportedToAuthoritiesAt).toISOString().split('T')[0]
+                : new Date().toISOString().split('T')[0]
+        );
+        setEscalationNote(report.authorityReferenceNote || '');
+        try {
+            setLoadingReportDetail(true);
+            const detail = await getAbuseReportDetail(report._id);
+            if (detail) {
+                setSelectedReport(detail);
+                setEscalationFlag(Boolean(detail.reportedToAuthorities));
+                setEscalationDate(
+                    detail.reportedToAuthoritiesAt
+                        ? new Date(detail.reportedToAuthoritiesAt).toISOString().split('T')[0]
+                        : new Date().toISOString().split('T')[0]
+                );
+                setEscalationNote(detail.authorityReferenceNote || '');
+            }
+        } catch (err) {
+            toast.error("Could not load full report access log", {
+                description: err.response?.data?.message || err.message
+            });
+        } finally {
+            setLoadingReportDetail(false);
+        }
+    };
+
+    const handleSaveEscalation = async (e) => {
+        e.preventDefault();
+        if (!selectedReport) return;
+        try {
+            setSavingEscalation(true);
+            const updated = await updateReportEscalation(selectedReport._id, {
+                reportedToAuthorities: escalationFlag,
+                reportedToAuthoritiesAt: escalationFlag ? escalationDate : null,
+                authorityReferenceNote: escalationNote
+            });
+            setSelectedReport((prev) => ({ ...(prev || {}), ...(updated || {}) }));
+            toast.success(escalationFlag ? "Report marked as Reported to Authorities" : "Authority escalation cleared");
+            fetchReports();
+        } catch (err) {
+            toast.error("Failed to save escalation status", {
+                description: err.response?.data?.message || err.message
+            });
+        } finally {
+            setSavingEscalation(false);
+        }
+    };
+
+    const handleReportAction = async (reportId, status, banUser = undefined) => {
+        try {
+            const updated = await updateAbuseReportStatus(reportId, status, banUser);
+            if (selectedReport?._id === reportId && updated) {
+                setSelectedReport((prev) => ({ ...(prev || {}), ...updated }));
+            }
+            toast.success(banUser === true ? "Reported user banned & marked Action Taken" : banUser === false ? "User unbanned" : `Report marked as ${status}`);
+            fetchReports();
+        } catch (err) {
+            toast.error("Report action failed", {
+                description: err.response?.data?.message || err.message
+            });
         }
     };
 
@@ -581,6 +672,82 @@ const QueriesTab = () => {
             {/* If SECTION is ABUSE & SAFETY REPORTS */}
             {activeSection === 'reports' && (
                 <div className="space-y-4">
+                    {/* Report Status & Severe/Underage Priority Filter Bar */}
+                    <div className="flex flex-col gap-3 p-4 rounded-2xl bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl border border-neutral-200/80 dark:border-neutral-800 shadow-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                                {[
+                                    { id: 'all', label: 'All Statuses' },
+                                    { id: 'pending', label: `Pending (${reportSummary.pending || 0})` },
+                                    { id: 'reviewed', label: `Reviewed (${reportSummary.reviewed || 0})` },
+                                    { id: 'action_taken', label: `Action Taken (${reportSummary.action_taken || 0})` }
+                                ].map((opt) => (
+                                    <button
+                                        key={opt.id}
+                                        type="button"
+                                        onClick={() => setReportStatusFilter(opt.id)}
+                                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                            reportStatusFilter === opt.id
+                                                ? 'bg-black text-white dark:bg-white dark:text-black shadow-xs'
+                                                : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <span className="text-[11px] font-semibold text-neutral-500">
+                                Priority Sort: Underage &amp; Severe Flags First
+                            </span>
+                        </div>
+
+                        {/* Dedicated Severe / Underage Filter Row */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mr-1">
+                                    Severity View:
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setReportPriorityFilter('all')}
+                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                        reportPriorityFilter === 'all'
+                                            ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-black'
+                                            : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+                                    }`}
+                                >
+                                    All Severities
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setReportPriorityFilter('severe')}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                        reportPriorityFilter === 'severe'
+                                            ? 'bg-rose-600 text-white shadow-xs'
+                                            : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-900 hover:bg-rose-100'
+                                    }`}
+                                >
+                                    <AlertTriangle className="w-3.5 h-3.5" />
+                                    Severe / Underage ({reportSummary.severe || 0})
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setReportPriorityFilter('underage')}
+                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                        reportPriorityFilter === 'underage'
+                                            ? 'bg-red-700 text-white shadow-xs'
+                                            : 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200/70 dark:border-red-900 hover:bg-red-100'
+                                    }`}
+                                >
+                                    Underage Only ({reportSummary.underage || 0})
+                                </button>
+                            </div>
+                            <span className="text-[11px] font-semibold text-neutral-500">
+                                Escalated to Authorities: {reportSummary.reportedToAuthorities || 0}
+                            </span>
+                        </div>
+                    </div>
+
                     {loading ? (
                         <div className="p-12 text-center rounded-3xl bg-white/70 dark:bg-neutral-900/70 backdrop-blur-xl border border-neutral-200/80 dark:border-neutral-800">
                             <RefreshCw className="w-8 h-8 text-neutral-400 animate-spin mx-auto mb-3" />
@@ -592,7 +759,7 @@ const QueriesTab = () => {
                         <div className="p-12 text-center rounded-3xl bg-white/70 dark:bg-neutral-900/70 backdrop-blur-xl border border-neutral-200/80 dark:border-neutral-800">
                             <ShieldAlert className="w-10 h-10 text-neutral-300 dark:text-neutral-700 mx-auto mb-3" />
                             <h3 className="text-sm font-bold text-neutral-800 dark:text-neutral-200">
-                                Clean Radar — No Pending Abuse Reports
+                                Clean Radar — No Matching Abuse Reports
                             </h3>
                             <p className="text-xs text-neutral-500 mt-1 max-w-sm mx-auto">
                                 All user interactions comply with platform community safety standards.
@@ -600,64 +767,174 @@ const QueriesTab = () => {
                         </div>
                     ) : (
                         <div className="space-y-3">
-                            {reports.map((report) => (
-                                <div
-                                    key={report._id}
-                                    className="p-5 rounded-2xl bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl border border-neutral-200/80 dark:border-neutral-800 shadow-sm space-y-3"
-                                >
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <AlertTriangle className="w-4 h-4 text-rose-500" />
-                                            <span className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                                                Reason: {report.reason}
-                                            </span>
-                                        </div>
-                                        <span className="text-xs text-neutral-400">
-                                            {new Date(report.createdAt).toLocaleString()}
-                                        </span>
-                                    </div>
+                            {reports.map((report) => {
+                                const offender = report.reportedUser || report.reportedUserId;
+                                const filer = report.reporter || report.reporterId;
+                                const isUnderage = report.reason === 'Underage user';
+                                const isHighPriority = report.isHighPriority || isUnderage || report.reason === 'Nudity or sexual content';
 
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-950/40">
-                                            <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-1">
-                                                Reported User (Offender)
-                                            </span>
-                                            <div className="font-bold text-neutral-900 dark:text-neutral-100">
-                                                {report.reportedUserId?.name || 'Unknown User'}
+                                return (
+                                    <div
+                                        key={report._id}
+                                        className={`p-5 rounded-2xl bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl border shadow-sm space-y-3 ${
+                                            isUnderage
+                                                ? 'border-red-400 dark:border-red-800 ring-1 ring-red-500/20'
+                                                : isHighPriority
+                                                ? 'border-amber-300 dark:border-amber-800'
+                                                : 'border-neutral-200/80 dark:border-neutral-800'
+                                        }`}
+                                    >
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <AlertTriangle className={`w-4 h-4 ${isUnderage ? 'text-red-600' : 'text-rose-500'}`} />
+                                                <span className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                                                    Reason: {report.reason}
+                                                </span>
+                                                {isUnderage && (
+                                                    <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                                                        CRITICAL • UNDERAGE FLAG
+                                                    </span>
+                                                )}
+                                                {!isUnderage && isHighPriority && (
+                                                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 text-[10px] font-bold uppercase">
+                                                        HIGH PRIORITY
+                                                    </span>
+                                                )}
+                                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                                    report.status === 'action_taken' || report.status === 'actioned'
+                                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                                                        : report.status === 'reviewed'
+                                                        ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
+                                                        : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
+                                                }`}>
+                                                    {report.status || 'pending'}
+                                                </span>
+                                                {report.reportedToAuthorities && (
+                                                    <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300 text-[10px] font-bold uppercase flex items-center gap-1">
+                                                        <Scale className="w-3 h-3" />
+                                                        Reported to Authorities
+                                                        {report.reportedToAuthoritiesAt ? ` • ${new Date(report.reportedToAuthoritiesAt).toLocaleDateString()}` : ''}
+                                                    </span>
+                                                )}
+                                                {(report.evidenceRetained || report.sessionMetadata) && (
+                                                    <span className="px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-[10px] font-semibold flex items-center gap-1">
+                                                        <Database className="w-3 h-3 text-emerald-600" />
+                                                        Evidence Retained
+                                                    </span>
+                                                )}
                                             </div>
-                                            <div className="text-neutral-500 text-[11px]">
-                                                {report.reportedUserId?.email || report.reportedUserId?._id}
+                                            <div className="flex items-center gap-2 text-xs text-neutral-400">
+                                                {report.callSessionId && (
+                                                    <span className="font-mono text-[10px] bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded">
+                                                        Session: {String(report.callSessionId).slice(0, 18)}
+                                                        {report.sessionMetadata?.duration ? ` (${report.sessionMetadata.duration}s)` : ''}
+                                                    </span>
+                                                )}
+                                                <span>{new Date(report.createdAt).toLocaleString()}</span>
                                             </div>
-                                            {report.reportedUserId?._id && (
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                            <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-950/40">
+                                                <div className="flex items-center justify-between mb-1">
+                                                    <span className="text-[10px] uppercase font-bold text-neutral-400">
+                                                        Reported User (Offender)
+                                                    </span>
+                                                    {offender?.isBanned && (
+                                                        <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 text-[9px] font-bold uppercase">
+                                                            SUSPENDED / BANNED
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="font-bold text-neutral-900 dark:text-neutral-100">
+                                                    {offender?.name || 'Unknown User'} {offender?.username ? `(@${offender.username})` : ''}
+                                                </div>
+                                                <div className="text-neutral-500 text-[11px]">
+                                                    {offender?.email || offender?._id}
+                                                </div>
+                                                {offender?._id && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleInspectUser(offender._id)}
+                                                        className="mt-2 text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
+                                                    >
+                                                        Inspect Offender Session &amp; History &rarr;
+                                                    </button>
+                                                )}
+                                            </div>
+
+                                            <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-950/40">
+                                                <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-1">
+                                                    Report Filed By
+                                                </span>
+                                                <div className="font-bold text-neutral-900 dark:text-neutral-100">
+                                                    {filer?.name || 'Anonymous Peer'} {filer?.username ? `(@${filer.username})` : ''}
+                                                </div>
+                                                <div className="text-neutral-500 text-[11px]">
+                                                    {filer?.email || filer?._id}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {report.details && (
+                                            <p className="text-xs text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800/40 p-2.5 rounded-lg">
+                                                <span className="font-bold">Incident Notes:</span> {report.details}
+                                            </p>
+                                        )}
+
+                                        {/* Admin Moderation Actions */}
+                                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleOpenReportDetail(report)}
+                                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-900 dark:bg-neutral-100 text-white dark:text-black text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                                            >
+                                                <Eye className="w-3.5 h-3.5" />
+                                                Details, Access Log &amp; Escalation
+                                            </button>
+
+                                            <div className="flex flex-wrap items-center gap-2">
+                                            {report.status !== 'reviewed' && (
                                                 <button
-                                                    onClick={() => handleInspectUser(report.reportedUserId._id)}
-                                                    className="mt-2 text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
+                                                    type="button"
+                                                    onClick={() => handleReportAction(report._id, 'reviewed')}
+                                                    className="px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-100 transition-colors cursor-pointer"
                                                 >
-                                                    Inspect Offender Session & History &rarr;
+                                                    Mark Reviewed
                                                 </button>
                                             )}
-                                        </div>
-
-                                        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-950/40">
-                                            <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-1">
-                                                Report Filed By
-                                            </span>
-                                            <div className="font-bold text-neutral-900 dark:text-neutral-100">
-                                                {report.reporterId?.name || 'Anonymous Peer'}
-                                            </div>
-                                            <div className="text-neutral-500 text-[11px]">
-                                                {report.reporterId?.email || report.reporterId?._id}
+                                            {report.status !== 'action_taken' && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleReportAction(report._id, 'action_taken')}
+                                                    className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100 transition-colors cursor-pointer"
+                                                >
+                                                    Action Taken
+                                                </button>
+                                            )}
+                                            {offender?._id && !offender?.isBanned && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleReportAction(report._id, 'action_taken', true)}
+                                                    className="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition-colors cursor-pointer shadow-xs"
+                                                >
+                                                    Ban / Suspend User
+                                                </button>
+                                            )}
+                                            {offender?._id && offender?.isBanned && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleReportAction(report._id, 'reviewed', false)}
+                                                    className="px-3 py-1.5 rounded-xl border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 text-xs font-bold hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                                                >
+                                                    Lift Suspension
+                                                </button>
+                                            )}
                                             </div>
                                         </div>
                                     </div>
-
-                                    {report.details && (
-                                        <p className="text-xs text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800/40 p-2.5 rounded-lg">
-                                            <span className="font-bold">Incident Notes:</span> {report.details}
-                                        </p>
-                                    )}
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     )}
                 </div>
@@ -745,6 +1022,181 @@ const QueriesTab = () => {
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Report Inspection, Access Log & Manual Legal Escalation Modal */}
+            {selectedReport && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl p-6 text-left space-y-5">
+                        <div className="flex items-start justify-between gap-4">
+                            <div>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+                                        Report Compliance &amp; Audit Record
+                                    </h3>
+                                    <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 text-[10px] font-bold uppercase">
+                                        {selectedReport.reason}
+                                    </span>
+                                </div>
+                                <p className="text-xs text-neutral-500 mt-0.5 font-mono">
+                                    Report ID: {selectedReport._id} • Filed {new Date(selectedReport.createdAt).toLocaleString()}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedReport(null)}
+                                aria-label="Close report detail"
+                                className="p-2 rounded-xl text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        {/* Preserved Call Session Evidence Metadata */}
+                        <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-950/50 border border-neutral-200/80 dark:border-neutral-800 space-y-2">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5">
+                                    <Database className="w-3.5 h-3.5 text-emerald-600" />
+                                    Preserved Call Session &amp; Evidence Metadata
+                                </span>
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 text-[10px] font-bold">
+                                    Evidence Retained Until Review
+                                </span>
+                            </div>
+                            {selectedReport.sessionMetadata ? (
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-neutral-600 dark:text-neutral-300 pt-1">
+                                    <div>
+                                        <span className="block text-neutral-400 text-[10px] uppercase font-bold">Session ID</span>
+                                        <span className="font-mono">{String(selectedReport.sessionMetadata.sessionId || selectedReport.callSessionId).slice(0, 14)}</span>
+                                    </div>
+                                    <div>
+                                        <span className="block text-neutral-400 text-[10px] uppercase font-bold">Started</span>
+                                        <span>{selectedReport.sessionMetadata.startedAt ? new Date(selectedReport.sessionMetadata.startedAt).toLocaleString() : 'N/A'}</span>
+                                    </div>
+                                    <div>
+                                        <span className="block text-neutral-400 text-[10px] uppercase font-bold">Duration</span>
+                                        <span>{selectedReport.sessionMetadata.duration ?? 0}s</span>
+                                    </div>
+                                    <div>
+                                        <span className="block text-neutral-400 text-[10px] uppercase font-bold">End Reason</span>
+                                        <span className="font-semibold">{selectedReport.sessionMetadata.endReason || 'reported'}</span>
+                                    </div>
+                                </div>
+                            ) : (
+                                <p className="text-xs text-neutral-500">
+                                    Session Reference: <span className="font-mono">{selectedReport.callSessionId || 'Not captured (non-session report)'}</span>
+                                </p>
+                            )}
+                            {(selectedReport.reportedUser?.isDeleted || selectedReport.reporter?.isDeleted) && (
+                                <p className="text-[11px] text-amber-700 dark:text-amber-300 font-medium pt-1">
+                                    One or more linked accounts were deleted by user — PII was anonymized while preserving this report and session metadata for compliance.
+                                </p>
+                            )}
+                        </div>
+
+                        {/* Manual Authority Escalation Form */}
+                        <form onSubmit={handleSaveEscalation} className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/20 border border-purple-200/80 dark:border-purple-900/60 space-y-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold text-purple-900 dark:text-purple-200 flex items-center gap-1.5">
+                                    <Scale className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                                    Manual Legal Escalation Marker
+                                </span>
+                                {selectedReport.reportedToAuthorities && selectedReport.reportedToAuthoritiesBy && (
+                                    <span className="text-[10px] font-semibold text-purple-700 dark:text-purple-300">
+                                        Marked by {selectedReport.reportedToAuthoritiesBy}
+                                    </span>
+                                )}
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={escalationFlag}
+                                        onChange={(e) => setEscalationFlag(e.target.checked)}
+                                        className="w-4 h-4 rounded accent-purple-600"
+                                    />
+                                    <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
+                                        Reported to authorities (Yes / No)
+                                    </span>
+                                </label>
+
+                                <div>
+                                    <label htmlFor="escalation-date" className="block text-[10px] font-bold uppercase text-neutral-500 mb-1">
+                                        Date Reported
+                                    </label>
+                                    <input
+                                        id="escalation-date"
+                                        type="date"
+                                        value={escalationDate}
+                                        disabled={!escalationFlag}
+                                        onChange={(e) => setEscalationDate(e.target.value)}
+                                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs text-neutral-900 dark:text-neutral-100 disabled:opacity-50"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label htmlFor="escalation-note" className="block text-[10px] font-bold uppercase text-neutral-500 mb-1">
+                                    Authority Reference / Case Note (Optional)
+                                </label>
+                                <input
+                                    id="escalation-note"
+                                    type="text"
+                                    value={escalationNote}
+                                    onChange={(e) => setEscalationNote(e.target.value)}
+                                    placeholder="e.g., CyberCrime Portal acknowledgement #, legal counsel ref..."
+                                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs text-neutral-900 dark:text-neutral-100"
+                                />
+                            </div>
+
+                            <div className="flex justify-end">
+                                <button
+                                    type="submit"
+                                    disabled={savingEscalation}
+                                    className="px-4 py-2 rounded-xl bg-purple-700 text-white text-xs font-bold hover:bg-purple-800 transition-colors cursor-pointer disabled:opacity-50"
+                                >
+                                    {savingEscalation ? 'Saving...' : 'Save Escalation Status'}
+                                </button>
+                            </div>
+                        </form>
+
+                        {/* Admin Access Accountability Log */}
+                        <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                                <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5">
+                                    <History className="w-3.5 h-3.5 text-neutral-500" />
+                                    Report Access &amp; Moderation Log
+                                </h4>
+                                {loadingReportDetail && (
+                                    <span className="text-[11px] text-neutral-400">Recording view...</span>
+                                )}
+                            </div>
+                            <div className="max-h-44 overflow-y-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 divide-y divide-neutral-100 dark:divide-neutral-800 bg-neutral-50/50 dark:bg-neutral-950/30">
+                                {(!selectedReport.accessLogs || selectedReport.accessLogs.length === 0) ? (
+                                    <p className="p-3 text-xs text-neutral-500">No access entries recorded yet.</p>
+                                ) : (
+                                    [...selectedReport.accessLogs].reverse().map((log, idx) => (
+                                        <div key={idx} className="px-3.5 py-2 flex items-center justify-between text-[11px] gap-2">
+                                            <div>
+                                                <span className="font-bold text-neutral-900 dark:text-neutral-100">
+                                                    {log.adminName || 'Admin'}
+                                                </span>{' '}
+                                                <span className="text-neutral-500">({log.adminEmail})</span>
+                                                <span className="ml-2 px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-800 font-mono text-[10px] text-neutral-700 dark:text-neutral-300">
+                                                    {log.action}
+                                                </span>
+                                            </div>
+                                            <span className="text-neutral-400 shrink-0">
+                                                {log.accessedAt ? new Date(log.accessedAt).toLocaleString() : ''}
+                                            </span>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}

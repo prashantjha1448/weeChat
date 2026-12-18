@@ -93,7 +93,7 @@ const UserMenu = () => {
             >
                 <div className="w-7 h-7 rounded-full bg-neutral-200 text-neutral-900 font-bold text-xs flex items-center justify-center uppercase group-hover:bg-neutral-300 transition-all overflow-hidden border border-neutral-300">
                     {profile?.avatar ? (
-                        <img src={profile.avatar} alt="Profile" className="w-full h-full object-cover" />
+                        <img src={profile.avatar} alt={user?.name ? `${user.name}'s avatar` : 'User avatar'} className="w-full h-full object-cover" />
                     ) : (
                         user?.name ? user.name.charAt(0) : 'U'
                     )}
@@ -124,7 +124,7 @@ const UserMenu = () => {
                     <div className="px-3 py-2 border-b border-neutral-200/80 mb-1 flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-neutral-900 text-white font-bold text-xs flex items-center justify-center uppercase overflow-hidden">
                             {profile?.avatar ? (
-                                <img src={profile.avatar} alt="Profile" className="w-full h-full object-cover" />
+                                <img src={profile.avatar} alt={user?.name ? `${user.name}'s avatar` : 'User avatar'} className="w-full h-full object-cover" />
                             ) : (
                                 user?.name ? user.name.charAt(0) : 'U'
                             )}

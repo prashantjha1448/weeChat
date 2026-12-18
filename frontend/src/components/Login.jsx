@@ -90,14 +90,15 @@ const Login = () => {
                 <GoogleAuthButton label="Sign in with Google" />
 
                 {/* Sign Up Redirect */}
-                <p className="text-xs sm:text-sm text-neutral-500 text-center mt-2">
-                    Don't have an account?{' '}
-                    <span
+                <p className="text-xs sm:text-sm text-neutral-600 text-center mt-2">
+                    Don&apos;t have an account?{' '}
+                    <button
+                        type="button"
                         onClick={() => Navigate('/register')}
-                        className="text-black font-semibold cursor-pointer hover:underline"
+                        className="text-black font-semibold cursor-pointer hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black rounded"
                     >
                         Create one now
-                    </span>
+                    </button>
                 </p>
 
             </form>

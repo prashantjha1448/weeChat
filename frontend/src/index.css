@@ -9,8 +9,8 @@
   /* Core Base Colors */
   --bg-app: #f5f5f7;
   --text-primary: #1d1d1f;
-  --text-secondary: #86868b;
-  --text-tertiary: #a1a1a6;
+  --text-secondary: #52525b;
+  --text-tertiary: #636369;
 
   /* Accent Colors (Contrast Ratio >= 4.5:1 against light glass) */
   --accent: #0071e3;            /* iOS System Blue */

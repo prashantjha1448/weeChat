@@ -1,7 +1,13 @@
 import ApiResponse from '../utils/ApiResponse.js';
-import { getUserProfileService, createOrUpdateProfileService } from '../services/profile.service.js';
+import {
+    getUserProfileService,
+    createOrUpdateProfileService,
+    deleteUserAccountService,
+    createPublicDataDeletionRequestService
+} from '../services/profile.service.js';
 import { getUserPreferenceService, createOrUpdatePreferenceService } from '../services/preference.service.js';
 import InterestModel from '../models/interest.model.js';
+import { env } from '../config/env.js';
 
 /**
  * Profile & Preference Controllers — Step 4: Controllers + Routes
@@ -35,4 +41,39 @@ export const updatePreference = async (req, res) => {
 export const getInterests = async (req, res) => {
     const interests = await InterestModel.find({ isActive: true }).select('type name code');
     return res.status(200).json(new ApiResponse(200, interests, "Active tags fetched successfully"));
+};
+
+// DELETE /api/profile
+export const deleteAccount = async (req, res) => {
+    const { password } = req.body || {};
+    await deleteUserAccountService(req.user._id, { password });
+
+    const isProd = env.NODE_ENV === "production";
+    const clearOpts = {
+        httpOnly: true,
+        secure: isProd,
+        sameSite: isProd ? "none" : (env.COOKIE_SAMESITE || "lax"),
+        path: "/"
+    };
+    if (env.COOKIE_DOMAIN) clearOpts.domain = env.COOKIE_DOMAIN;
+
+    return res
+        .status(200)
+        .clearCookie("accessToken", clearOpts)
+        .clearCookie("refreshToken", clearOpts)
+        .json(new ApiResponse(200, { deleted: true }, "Your account has been deleted."));
+};
+
+// POST /api/data-deletion (Public logged-out request)
+export const requestPublicDataDeletion = async (req, res) => {
+    const { email, reason } = req.body || {};
+    const requestDoc = await createPublicDataDeletionRequestService({
+        email,
+        reason,
+        ip: req.ip || ''
+    });
+
+    return res.status(201).json(
+        new ApiResponse(201, { requestId: requestDoc._id }, "Data deletion request received. We will process your request within 30 days.")
+    );
 };

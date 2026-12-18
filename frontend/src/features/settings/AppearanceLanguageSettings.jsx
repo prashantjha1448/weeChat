@@ -41,7 +41,7 @@ const AppearanceLanguageSettings = () => {
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Appearance & Language</h1>
-                    <p className="text-sm text-[#86868B] mt-1 font-normal">
+                    <p className="text-sm text-[#52525B] mt-1 font-normal">
                         Customize application visual style theme and display language
                     </p>
                 </div>
@@ -72,7 +72,7 @@ const AppearanceLanguageSettings = () => {
                 <div className="min-h-[56px] px-4 sm:px-5 py-3.5 flex items-center justify-between">
                     <div>
                         <p className="text-sm font-normal text-[#1D1D1F]">App Language</p>
-                        <p className="text-xs text-[#86868B]">Select interface display language</p>
+                        <p className="text-xs text-[#52525B]">Select interface display language</p>
                     </div>
 
                     <select

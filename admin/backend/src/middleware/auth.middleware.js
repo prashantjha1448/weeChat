@@ -3,7 +3,7 @@ import AdminModel from '../models/admin.model.js';
 
 export const adminAuthMiddleware = async (req, res, next) => {
     try {
-        let token = req.cookies?.accessToken || req.cookies?.admin_token;
+        let token = req.cookies?.admin_token || req.cookies?.accessToken;
 
         const authHeader = req.headers.authorization;
         if (authHeader && authHeader.startsWith('Bearer ')) {

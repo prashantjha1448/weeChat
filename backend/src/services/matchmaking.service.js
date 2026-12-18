@@ -1,3 +1,5 @@
+import BlockModel from '../models/block.model.js';
+
 /**
  * Matchmaking Service — Ultra-Fast In-Memory Random Matching & Shuffling Engine
  * Pure in-memory (Zero Redis dependency, 100% reliable, <100ms instant pairing)
@@ -8,6 +10,62 @@ const waitingQueuePool = new Map();
 
 // Recent Partner Map to prioritize new strangers on Next/Shuffle (Key: socketId/userId -> { partnerId, matchedAt })
 const lastPartnerMap = new Map();
+
+// In-Memory Bidirectional Block Cache (Key: userId -> Set of blocked/blocker userIds)
+const blockedPeersCache = new Map();
+
+const ensureSet = (id) => {
+    const key = id.toString();
+    if (!blockedPeersCache.has(key)) {
+        blockedPeersCache.set(key, new Set());
+    }
+    return blockedPeersCache.get(key);
+};
+
+export const addBlockedPairToCache = (userAId, userBId) => {
+    if (!userAId || !userBId) return;
+    ensureSet(userAId).add(userBId.toString());
+    ensureSet(userBId).add(userAId.toString());
+};
+
+export const removeBlockedPairFromCache = (userAId, userBId) => {
+    if (!userAId || !userBId) return;
+    blockedPeersCache.get(userAId.toString())?.delete(userBId.toString());
+    blockedPeersCache.get(userBId.toString())?.delete(userAId.toString());
+};
+
+export const isBlockedPair = (userAId, userBId) => {
+    if (!userAId || !userBId) return false;
+    const a = userAId.toString();
+    const b = userBId.toString();
+    return Boolean(blockedPeersCache.get(a)?.has(b) || blockedPeersCache.get(b)?.has(a));
+};
+
+export const syncUserBlocksToCache = async (userId) => {
+    if (!userId) return;
+    try {
+        const uid = userId.toString();
+        const blocks = await BlockModel.find({
+            $or: [{ blocker: userId }, { blockedUser: userId }]
+        }).select('blocker blockedUser');
+
+        const nextSet = new Set();
+        for (const b of blocks) {
+            const blockerStr = b.blocker?.toString();
+            const blockedStr = b.blockedUser?.toString();
+            if (blockerStr === uid && blockedStr) {
+                nextSet.add(blockedStr);
+                ensureSet(blockedStr).add(uid);
+            } else if (blockedStr === uid && blockerStr) {
+                nextSet.add(blockerStr);
+                ensureSet(blockerStr).add(uid);
+            }
+        }
+        blockedPeersCache.set(uid, nextSet);
+    } catch (err) {
+        console.warn('[MATCHMAKING BLOCK SYNC WARN]', err.message);
+    }
+};
 
 export const getMatchQueueSize = () => waitingQueuePool.size;
 export const getMatchQueueCandidateIds = () => Array.from(waitingQueuePool.keys());
@@ -128,10 +186,11 @@ export const tryImmediateMatch = (io, currentSocketId) => {
     const currentCandidate = waitingQueuePool.get(currentSocketId);
     if (!currentCandidate) return false;
 
-    // Collect all other eligible waiting candidates
+    // Collect all other eligible waiting candidates (skip anyone in a bidirectional block)
     const available = [];
     for (const [sId, opp] of waitingQueuePool.entries()) {
         if (sId === currentSocketId) continue;
+        if (isBlockedPair(currentCandidate.userId, opp.userId)) continue;
         available.push(opp);
     }
 
@@ -198,10 +257,14 @@ export const startMatchmakingTicker = (io) => {
             while (candidates.length >= 2) {
                 const candA = candidates.pop();
 
-                // Find candidate with different userId if possible, otherwise different socketId
-                let partnerIdx = candidates.findIndex(c => c.userId !== candA.userId);
+                // Find candidate with different userId if possible (excluding blocked pairs), otherwise different socketId
+                let partnerIdx = candidates.findIndex(
+                    c => c.userId !== candA.userId && !isBlockedPair(candA.userId, c.userId)
+                );
                 if (partnerIdx === -1) {
-                    partnerIdx = candidates.findIndex(c => c.socketId !== candA.socketId);
+                    partnerIdx = candidates.findIndex(
+                        c => c.socketId !== candA.socketId && !isBlockedPair(candA.userId, c.userId)
+                    );
                 }
 
                 if (partnerIdx !== -1) {

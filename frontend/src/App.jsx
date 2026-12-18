@@ -1,48 +1,52 @@
+import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router";
 
-// Layouts
+// Layouts (eager for instant shell transitions)
 import PublicLayouts from "./layouts/PublicLayouts";
 import ProtectedLayouts from "./layouts/ProtectedLayouts";
 import AppLayout from "./layouts/AppLayout";
 import CallLayout from "./layouts/CallLayout";
 import AuthLayout from "./layouts/AuthLayout";
 import AdminLayout from "./layouts/AdminLayout";
-
-// Pages & Components
-import Publicpage from "./pages/Publicpage";
-import Home from "./pages/HomePage";
-import ProfilePage from "./pages/ProfilePage";
-import SettingsPage from "./pages/SettingsPage";
-import HistoryPage from "./pages/HistoryPage";
-import NotificationsPage from "./pages/NotificationsPage";
-import SupportPage from "./pages/SupportPage";
-import AdminPage from "./pages/AdminPage";
-import VideoCallScreen from "./components/VideoCallScreen";
-import Register from "./components/Register";
-import Login from "./components/Login";
-import RoomsDashboardPage from "./pages/RoomsDashboardPage";
-import CustomRoomView from "./components/CustomRoomView";
-import MultiSlotPage from "./pages/MultiSlotPage";
-import NotFoundPage from "./pages/NotFoundPage";
-
-
-// Settings Features & Sub-pages
-import AccountSecuritySettings from "./features/settings/AccountSecuritySettings";
-import MatchPreferencesSettings from "./features/settings/MatchPreferencesSettings";
-import CallSettingsSettings from "./features/settings/CallSettingsSettings";
-import PrivacySafetySettings from "./features/settings/PrivacySafetySettings";
-import NotificationsSettings from "./features/settings/NotificationsSettings";
-import AppearanceLanguageSettings from "./features/settings/AppearanceLanguageSettings";
-import HelpLegalSettings from "./features/settings/HelpLegalSettings";
-
-import ActiveDevicesSubPage from "./features/settings/subpages/ActiveDevicesSubPage";
-import BlockedUsersSubPage from "./features/settings/subpages/BlockedUsersSubPage";
-import MyReportsSubPage from "./features/settings/subpages/MyReportsSubPage";
-import SupportTicketsSubPage from "./features/settings/subpages/SupportTicketsSubPage";
 import JoinRoomRedirect from "./components/JoinRoomRedirect";
-import ComparisonPage from "./pages/ComparisonPage";
-import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
-import TermsOfServicePage from "./pages/TermsOfServicePage";
+
+// Code-Split Route Components (React.lazy for faster initial load)
+const Publicpage = lazy(() => import("./pages/Publicpage"));
+const Home = lazy(() => import("./pages/HomePage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const HistoryPage = lazy(() => import("./pages/HistoryPage"));
+const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
+const SupportPage = lazy(() => import("./pages/SupportPage"));
+const AdminPage = lazy(() => import("./pages/AdminPage"));
+const VideoCallScreen = lazy(() => import("./components/VideoCallScreen"));
+const Register = lazy(() => import("./components/Register"));
+const Login = lazy(() => import("./components/Login"));
+const RoomsDashboardPage = lazy(() => import("./pages/RoomsDashboardPage"));
+const CustomRoomView = lazy(() => import("./components/CustomRoomView"));
+const MultiSlotPage = lazy(() => import("./pages/MultiSlotPage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+
+// Settings Features & Sub-pages (lazy)
+const AccountSecuritySettings = lazy(() => import("./features/settings/AccountSecuritySettings"));
+const MatchPreferencesSettings = lazy(() => import("./features/settings/MatchPreferencesSettings"));
+const CallSettingsSettings = lazy(() => import("./features/settings/CallSettingsSettings"));
+const PrivacySafetySettings = lazy(() => import("./features/settings/PrivacySafetySettings"));
+const NotificationsSettings = lazy(() => import("./features/settings/NotificationsSettings"));
+const AppearanceLanguageSettings = lazy(() => import("./features/settings/AppearanceLanguageSettings"));
+const HelpLegalSettings = lazy(() => import("./features/settings/HelpLegalSettings"));
+
+const ActiveDevicesSubPage = lazy(() => import("./features/settings/subpages/ActiveDevicesSubPage"));
+const BlockedUsersSubPage = lazy(() => import("./features/settings/subpages/BlockedUsersSubPage"));
+const MyReportsSubPage = lazy(() => import("./features/settings/subpages/MyReportsSubPage"));
+const SupportTicketsSubPage = lazy(() => import("./features/settings/subpages/SupportTicketsSubPage"));
+const ComparisonPage = lazy(() => import("./pages/ComparisonPage"));
+const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
+const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
+const CookiePolicyPage = lazy(() => import("./pages/CookiePolicyPage"));
+const RefundPolicyPage = lazy(() => import("./pages/RefundPolicyPage"));
+const DataDeletionPage = lazy(() => import("./pages/DataDeletionPage"));
+const ChildSafetyPage = lazy(() => import("./pages/ChildSafetyPage"));
 
 const Routes = createBrowserRouter([
     // 1. Public Landing & Join Routes
@@ -87,6 +91,36 @@ const Routes = createBrowserRouter([
                 element: <JoinRoomRedirect />
             }
         ]
+    },
+
+    // 1.5 Always-Accessible Public Legal & Data Deletion Routes (logged in or logged out)
+    {
+        path: '/cookie-policy',
+        element: <CookiePolicyPage />
+    },
+    {
+        path: '/cookies',
+        element: <CookiePolicyPage />
+    },
+    {
+        path: '/refund-policy',
+        element: <RefundPolicyPage />
+    },
+    {
+        path: '/refunds',
+        element: <RefundPolicyPage />
+    },
+    {
+        path: '/data-deletion',
+        element: <DataDeletionPage />
+    },
+    {
+        path: '/child-safety',
+        element: <ChildSafetyPage />
+    },
+    {
+        path: '/csae-policy',
+        element: <ChildSafetyPage />
     },
 
     // 2. Auth Routes (Logo only top bar via AuthLayout)

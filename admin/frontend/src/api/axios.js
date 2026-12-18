@@ -37,10 +37,6 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
     config.headers['X-Requested-With'] = 'weechat-admin';
     config.headers['X-Admin-Client'] = 'weeChat-Admin-Web';
-    const token = typeof window !== 'undefined' ? (localStorage.getItem('admin_token') || localStorage.getItem('token')) : null;
-    if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-    }
     return config;
 });
 

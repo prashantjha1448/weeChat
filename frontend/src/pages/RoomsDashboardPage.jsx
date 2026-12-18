@@ -316,7 +316,7 @@ const RoomsDashboardPage = () => {
                                     <div className="flex items-center gap-2 min-w-0">
                                         <div className="w-7 h-7 rounded-full bg-neutral-200 text-neutral-800 font-bold text-xs flex items-center justify-center uppercase overflow-hidden shrink-0">
                                             {room.host?.avatar ? (
-                                                <img src={room.host.avatar} alt={room.host.name} className="w-full h-full object-cover" />
+                                                <img src={room.host.avatar} alt={room.host?.name ? `${room.host.name}'s avatar` : 'Host avatar'} className="w-full h-full object-cover" />
                                             ) : (
                                                 room.host?.name?.charAt(0) || 'H'
                                             )}

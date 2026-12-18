@@ -122,19 +122,21 @@ export const adminLogin = async (req, res) => {
         delete adminObj.password;
 
         const isProd = process.env.NODE_ENV === 'production';
-        res.cookie('accessToken', token, {
+        const cookieOpts = {
             httpOnly: true,
             secure: isProd,
             sameSite: isProd ? 'none' : 'lax',
+            path: '/',
             maxAge: 7 * 24 * 60 * 60 * 1000
-        });
+        };
+        res.cookie('admin_token', token, cookieOpts);
+        res.cookie('accessToken', token, cookieOpts);
 
         return res.status(200).json({
             success: true,
             statusCode: 200,
             data: {
-                user: adminObj,
-                accessToken: token
+                user: adminObj
             },
             message: "Admin authenticated successfully"
         });
@@ -146,6 +148,24 @@ export const adminLogin = async (req, res) => {
             message: err.message || "Internal server error during admin login"
         });
     }
+};
+
+export const adminLogout = async (req, res) => {
+    const isProd = process.env.NODE_ENV === 'production';
+    const clearOpts = {
+        httpOnly: true,
+        secure: isProd,
+        sameSite: isProd ? 'none' : 'lax',
+        path: '/'
+    };
+    res.clearCookie('admin_token', clearOpts);
+    res.clearCookie('accessToken', clearOpts);
+    return res.status(200).json({
+        success: true,
+        statusCode: 200,
+        data: null,
+        message: "Admin logged out successfully"
+    });
 };
 
 export const getAdminProfile = async (req, res) => {

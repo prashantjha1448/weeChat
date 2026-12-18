@@ -2,6 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuthentication } from '../hooks/auth.hooks';
 import { Mail, CheckCircle2, RefreshCw, ArrowRight, ShieldCheck } from 'lucide-react';
 import GoogleAuthButton from './GoogleAuthButton';
+import {
+    AGE_CONSENT_ERRORS,
+    calculateAgeFromDob,
+    getTodayDateString,
+    validateAgeAndConsent
+} from '../utils/ageValidation';
 
 
 const Register = () => {
@@ -40,8 +46,17 @@ const Register = () => {
     }, [step, timer]);
 
     const handleFormSubmit = async (formData) => {
+        const check = validateAgeAndConsent({
+            dob: formData.dob,
+            ageConsentAccepted: formData.ageConsentAccepted
+        });
+        if (!check.valid) return;
+
         try {
-            const resData = await onRegisterSubmit(formData);
+            const resData = await onRegisterSubmit({
+                ...formData,
+                ageConsentAccepted: true
+            });
             if (resData) {
                 setRegisteredEmail(formData.email);
                 if (resData.otp) {
@@ -54,6 +69,8 @@ const Register = () => {
             console.error(err);
         }
     };
+
+    const todayStr = getTodayDateString();
 
     const handleOtpChange = (index, value) => {
         if (value.length > 1) {
@@ -128,48 +145,58 @@ const Register = () => {
             {step === 'register' ? (
                 <>
                     <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-neutral-900 text-center">Create Account</h2>
-                    <p className="text-xs sm:text-sm uppercase tracking-widest text-neutral-400 text-center mt-2 mb-8 font-semibold">
+                    <p className="text-xs sm:text-sm uppercase tracking-widest text-neutral-600 text-center mt-2 mb-8 font-semibold">
                         Join the next-generation chat platform
                     </p>
 
-                    <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col gap-5">
+                    <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="flex flex-col gap-5">
 
                         {/* 1. Full Name */}
                         <div>
-                            <label className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Full Name</label>
+                            <label htmlFor="register-name" className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Full Name</label>
                             <input
+                                id="register-name"
                                 {...register('name', { 
                                     required: "Name is required", 
                                     minLength: { value: 3, message: "Min 3 characters" } 
                                 })}
                                 type="text"
+                                autoComplete="name"
                                 placeholder="Full Name"
+                                aria-invalid={Boolean(errors.name)}
                                 className="w-full px-4 sm:px-5 py-3.5 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm sm:text-base text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-neutral-900 focus:ring-2 focus:ring-black/10 transition-all"
                             />
-                            {errors.name && <p className="text-xs sm:text-sm text-red-500 mt-1.5 font-medium">{errors.name.message}</p>}
+                            {errors.name && <p role="alert" className="text-xs sm:text-sm text-red-600 mt-1.5 font-medium">{errors.name.message}</p>}
                         </div>
 
                         {/* Grid: Username & Email */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {/* 2. Username */}
                             <div>
-                                <label className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Username</label>
+                                <label htmlFor="register-username" className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Username</label>
                                 <input
+                                    id="register-username"
                                     {...register('username', { 
                                         required: "Username is required",
                                         minLength: { value: 3, message: "Min 3 characters" } 
                                     })}
                                     type="text"
+                                    autoComplete="username"
+                                    autoCorrect="off"
+                                    autoCapitalize="none"
+                                    spellCheck={false}
                                     placeholder="Username"
+                                    aria-invalid={Boolean(errors.username)}
                                     className="w-full px-4 sm:px-5 py-3.5 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm sm:text-base text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-neutral-900 focus:ring-2 focus:ring-black/10 transition-all"
                                 />
-                                {errors.username && <p className="text-xs sm:text-sm text-red-500 mt-1.5 font-medium">{errors.username.message}</p>}
+                                {errors.username && <p role="alert" className="text-xs sm:text-sm text-red-600 mt-1.5 font-medium">{errors.username.message}</p>}
                             </div>
 
                             {/* 3. Email */}
                             <div>
-                                <label className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Email Address</label>
+                                <label htmlFor="register-email" className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Email Address</label>
                                 <input
+                                    id="register-email"
                                     {...register('email', { 
                                         required: "Email is required", 
                                         pattern: { 
@@ -178,50 +205,51 @@ const Register = () => {
                                         } 
                                     })}
                                     type="email"
+                                    inputMode="email"
+                                    autoComplete="email"
+                                    autoCorrect="off"
+                                    autoCapitalize="none"
+                                    spellCheck={false}
                                     placeholder="Email Address"
+                                    aria-invalid={Boolean(errors.email)}
                                     className="w-full px-4 sm:px-5 py-3.5 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm sm:text-base text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-neutral-900 focus:ring-2 focus:ring-black/10 transition-all"
                                 />
-                                {errors.email && <p className="text-xs sm:text-sm text-red-500 mt-1.5 font-medium">{errors.email.message}</p>}
+                                {errors.email && <p role="alert" className="text-xs sm:text-sm text-red-600 mt-1.5 font-medium">{errors.email.message}</p>}
                             </div>
                         </div>
 
-                        {/* Grid: DOB & Mobile Number */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            {/* 4. Date of Birth */}
-                            <div>
-                                <label className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Date of Birth</label>
-                                <input
-                                    {...register('dob', { required: "Date of Birth is required" })}
-                                    type="date"
-                                    className="w-full px-4 sm:px-5 py-3.5 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm sm:text-base text-neutral-900 focus:outline-none focus:bg-white focus:border-neutral-900 focus:ring-2 focus:ring-black/10 transition-all"
-                                />
-                                {errors.dob && <p className="text-xs sm:text-sm text-red-500 mt-1.5 font-medium">{errors.dob.message}</p>}
-                            </div>
-
-                            {/* 5. Mobile Number */}
-                            <div>
-                                <label className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Mobile Number</label>
-                                <input
-                                    {...register('mobile_Number', { 
-                                        pattern: { 
-                                            value: /^[6-9]\d{9}$/, 
-                                            message: "Enter valid 10-digit phone number" 
-                                        } 
-                                    })}
-                                    type="text"
-                                    placeholder="Mobile Number"
-                                    className="w-full px-4 sm:px-5 py-3.5 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm sm:text-base text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-neutral-900 focus:ring-2 focus:ring-black/10 transition-all"
-                                />
-                                {errors.mobile_Number && <p className="text-xs sm:text-sm text-red-500 mt-1.5 font-medium">{errors.mobile_Number.message}</p>}
-                            </div>
+                        {/* 4. Date of Birth */}
+                        <div>
+                            <label htmlFor="register-dob" className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Date of Birth</label>
+                            <input
+                                id="register-dob"
+                                {...register('dob', {
+                                    required: AGE_CONSENT_ERRORS.DOB_REQUIRED,
+                                    validate: (val) => {
+                                        const ageRes = calculateAgeFromDob(val);
+                                        if (!ageRes || ageRes.isFuture || ageRes.age < 18 || ageRes.age > 120) {
+                                            return AGE_CONSENT_ERRORS.UNDER_18;
+                                        }
+                                        return true;
+                                    }
+                                })}
+                                type="date"
+                                max={todayStr}
+                                autoComplete="bday"
+                                aria-invalid={Boolean(errors.dob)}
+                                aria-describedby={errors.dob ? 'register-dob-error' : undefined}
+                                className="w-full px-4 sm:px-5 py-3.5 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm sm:text-base text-neutral-900 focus:outline-none focus:bg-white focus:border-neutral-900 focus:ring-2 focus:ring-black/10 transition-all"
+                            />
+                            {errors.dob && <p id="register-dob-error" role="alert" className="text-xs sm:text-sm text-red-600 mt-1.5 font-medium">{errors.dob.message}</p>}
                         </div>
 
                         {/* Grid: Gender & Password */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {/* 6. Gender */}
                             <div>
-                                <label className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Gender</label>
+                                <label htmlFor="register-gender" className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Gender</label>
                                 <select
+                                    id="register-gender"
                                     {...register('gender', { required: "Gender is required" })}
                                     className="w-full px-4 sm:px-5 py-3.5 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm sm:text-base text-neutral-900 focus:outline-none focus:bg-white focus:border-neutral-900 focus:ring-2 focus:ring-black/10 transition-all"
                                 >
@@ -229,32 +257,80 @@ const Register = () => {
                                     <option value="female">Female</option>
                                     <option value="other">Other</option>
                                 </select>
-                                {errors.gender && <p className="text-xs sm:text-sm text-red-500 mt-1.5 font-medium">{errors.gender.message}</p>}
+                                {errors.gender && <p role="alert" className="text-xs sm:text-sm text-red-600 mt-1.5 font-medium">{errors.gender.message}</p>}
                             </div>
 
                             {/* 7. Password */}
                             <div>
-                                <label className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Password</label>
+                                <label htmlFor="register-password" className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Password</label>
                                 <input
+                                    id="register-password"
                                     {...register('password', { 
                                         required: "Password is required", 
                                         minLength: { value: 6, message: "Password must be at least 6 characters" } 
                                     })}
                                     type="password"
+                                    autoComplete="new-password"
                                     placeholder="Password"
+                                    aria-invalid={Boolean(errors.password)}
                                     className="w-full px-4 sm:px-5 py-3.5 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm sm:text-base text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-neutral-900 focus:ring-2 focus:ring-black/10 transition-all"
                                 />
-                                {errors.password && <p className="text-xs sm:text-sm text-red-500 mt-1.5 font-medium">{errors.password.message}</p>}
+                                {errors.password && <p role="alert" className="text-xs sm:text-sm text-red-600 mt-1.5 font-medium">{errors.password.message}</p>}
                             </div>
+                        </div>
+
+                        {/* 8. 18+ Age & Terms/Privacy Consent Checkbox */}
+                        <div>
+                            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200">
+                                <input
+                                    id="register-age-consent"
+                                    type="checkbox"
+                                    {...register('ageConsentAccepted', {
+                                        validate: (val) => val === true || AGE_CONSENT_ERRORS.CONSENT_REQUIRED
+                                    })}
+                                    aria-invalid={Boolean(errors.ageConsentAccepted)}
+                                    aria-describedby={errors.ageConsentAccepted ? 'register-consent-error' : undefined}
+                                    className="mt-0.5 w-5 h-5 rounded border-neutral-400 accent-black shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                                />
+                                <label
+                                    htmlFor="register-age-consent"
+                                    className="text-xs sm:text-sm text-neutral-700 leading-relaxed cursor-pointer select-none text-left"
+                                >
+                                    I confirm I am 18 years or older and I accept the{' '}
+                                    <a
+                                        href="/terms"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="font-semibold text-neutral-900 underline hover:text-black"
+                                    >
+                                        Terms &amp; Conditions
+                                    </a>{' '}
+                                    and{' '}
+                                    <a
+                                        href="/privacy"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="font-semibold text-neutral-900 underline hover:text-black"
+                                    >
+                                        Privacy Policy
+                                    </a>
+                                    .
+                                </label>
+                            </div>
+                            {errors.ageConsentAccepted && (
+                                <p id="register-consent-error" role="alert" className="text-xs sm:text-sm text-red-600 mt-1.5 font-medium text-left">
+                                    {errors.ageConsentAccepted.message}
+                                </p>
+                            )}
                         </div>
 
                         {/* Apple Style Pill Button */}
                         <button
                             type="submit"
-                            disabled={isSubmitting || !isValid}
-                            className={`w-full py-4 rounded-full text-sm sm:text-base font-semibold transition-all mt-4 cursor-pointer flex items-center justify-center gap-2 ${
-                                isSubmitting || !isValid 
-                                    ? 'bg-neutral-200 text-neutral-400 cursor-not-allowed' 
+                            disabled={isSubmitting}
+                            className={`w-full py-4 rounded-full text-sm sm:text-base font-semibold transition-all mt-2 cursor-pointer flex items-center justify-center gap-2 ${
+                                isSubmitting
+                                    ? 'bg-neutral-300 text-neutral-600 cursor-not-allowed'
                                     : 'bg-black text-white hover:bg-neutral-800 active:scale-[0.98] shadow-lg shadow-black/10'
                             }`}
                         >
@@ -264,7 +340,7 @@ const Register = () => {
                         {/* Divider */}
                         <div className="relative flex items-center my-1">
                             <div className="flex-grow border-t border-neutral-200"></div>
-                            <span className="flex-shrink mx-4 text-xs uppercase tracking-widest text-neutral-400 font-semibold">Or continue with</span>
+                            <span className="flex-shrink mx-4 text-xs uppercase tracking-widest text-neutral-500 font-semibold">Or continue with</span>
                             <div className="flex-grow border-t border-neutral-200"></div>
                         </div>
 
@@ -272,14 +348,15 @@ const Register = () => {
                         <GoogleAuthButton label="Sign up with Google" />
 
                         {/* Login Redirect */}
-                        <p className="text-xs sm:text-sm text-neutral-500 text-center mt-2">
+                        <p className="text-xs sm:text-sm text-neutral-600 text-center mt-2">
                             Already have an account?{' '}
-                            <span
+                            <button
+                                type="button"
                                 onClick={() => Navigate('/login')}
-                                className="text-black font-semibold cursor-pointer hover:underline"
+                                className="text-black font-semibold cursor-pointer hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black rounded"
                             >
                                 Sign in
-                            </span>
+                            </button>
                         </p>
 
                     </form>

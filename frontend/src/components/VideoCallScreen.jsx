@@ -1,16 +1,14 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useWebRTC } from '../hooks/useWebRTC';
-import { Mic, MicOff, Video, VideoOff, FastForward, PhoneOff, ShieldAlert, MessageSquare } from 'lucide-react';
+import { Mic, MicOff, Video, VideoOff, FastForward, PhoneOff, ShieldAlert, Ban, MessageSquare } from 'lucide-react';
 import InCallChat from './InCallChat';
-import ReportModal from './ReportModal';
 
 /**
  * VideoCallScreen — Modern 1-on-1 Instant Video Chat (Omegle-Style)
  */
-const VideoCallScreen = ({ roomId, isCaller, matchedPeer, matchScore, onSkip, onEnd }) => {
+const VideoCallScreen = ({ roomId, isCaller, matchedPeer, matchScore, onSkip, onEnd, onReport, onBlock }) => {
     const localVideoRef = useRef(null);
     const remoteVideoRef = useRef(null);
-    const [showReportModal, setShowReportModal] = useState(false);
     const [isChatOpen, setIsChatOpen] = useState(false);
     const [unreadCount, setUnreadCount] = useState(0);
 
@@ -65,6 +63,17 @@ const VideoCallScreen = ({ roomId, isCaller, matchedPeer, matchScore, onSkip, on
         if (onEnd) onEnd();
     };
 
+    // Safety Rule: Immediately disconnect call as soon as Report or Block is pressed
+    const handleReportClick = () => {
+        stopAllTracks();
+        if (onReport) onReport(matchedPeer, roomId);
+    };
+
+    const handleBlockClick = () => {
+        stopAllTracks();
+        if (onBlock) onBlock(matchedPeer);
+    };
+
     const handleNewMessage = useCallback(() => {
         setIsChatOpen((open) => {
             if (!open) {
@@ -102,16 +111,24 @@ const VideoCallScreen = ({ roomId, isCaller, matchedPeer, matchScore, onSkip, on
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span className="hidden sm:inline-flex text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                         {matchScore || 92}% Match
                     </span>
                     <button
                         type="button"
-                        onClick={() => setShowReportModal(true)}
-                        className="text-xs text-neutral-400 hover:text-red-400 transition-colors p-1.5 rounded-lg hover:bg-neutral-800 cursor-pointer"
-                        title="Report User"
+                        onClick={handleReportClick}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-300 hover:text-white bg-red-500/15 hover:bg-red-600 border border-red-500/30 transition-colors px-3 py-1.5 rounded-full cursor-pointer"
                     >
-                        <ShieldAlert className="w-4 h-4" />
+                        <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Report</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleBlockClick}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-300 hover:text-white bg-neutral-800/80 hover:bg-neutral-700 border border-neutral-700 transition-colors px-3 py-1.5 rounded-full cursor-pointer"
+                    >
+                        <Ban className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Block</span>
                     </button>
                 </div>
             </div>
@@ -239,15 +256,6 @@ const VideoCallScreen = ({ roomId, isCaller, matchedPeer, matchScore, onSkip, on
                 </button>
 
             </div>
-
-            {/* Report Modal */}
-            {showReportModal && (
-                <ReportModal
-                    reportedUser={matchedPeer}
-                    roomId={roomId}
-                    onClose={() => setShowReportModal(false)}
-                />
-            )}
 
         </div>
     );

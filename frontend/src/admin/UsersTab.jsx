@@ -225,7 +225,7 @@ const UsersTab = () => {
                                             <div className="flex items-center gap-3">
                                                 <div className="w-9 h-9 rounded-2xl bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center font-bold text-xs text-neutral-700 dark:text-neutral-300 shrink-0 overflow-hidden shadow-inner">
                                                     {u.avatar ? (
-                                                        <img src={u.avatar} alt={u.name} className="w-full h-full object-cover" />
+                                                        <img src={u.avatar} alt={u?.name ? `${u.name}'s avatar` : 'User avatar'} className="w-full h-full object-cover" />
                                                     ) : (
                                                         u.name?.charAt(0).toUpperCase() || 'U'
                                                     )}

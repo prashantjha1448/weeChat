@@ -77,7 +77,7 @@ export const getPlatformStats = async (req, res) => {
             ReportModel.find({ status: "pending" })
                 .populate({ path: 'reporter', select: 'name username', strictPopulate: false })
                 .populate({ path: 'reportedUser', select: 'name username avatar isBanned', strictPopulate: false })
-                .sort({ createdAt: -1 })
+                .sort({ priorityScore: -1, createdAt: -1 })
                 .limit(5),
             ProfileModel.find({ city: { $exists: true, $ne: '' } }).select('city state country').limit(50)
         ]);

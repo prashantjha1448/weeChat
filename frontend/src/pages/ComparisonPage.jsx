@@ -18,8 +18,9 @@ const ComparisonPage = () => {
             {/* Header */}
             <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-white/80 border-b border-neutral-200/80">
                 <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
-                    <div 
-                        className="flex items-center gap-2 cursor-pointer group" 
+                    <button
+                        type="button"
+                        className="flex items-center gap-2 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black rounded-lg"
                         onClick={() => navigate('/')}
                     >
                         <img 
@@ -30,7 +31,7 @@ const ComparisonPage = () => {
                         <span className="text-sm font-semibold tracking-tight text-[#1D1D1F]">
                             weeChat
                         </span>
-                    </div>
+                    </button>
 
                     <div className="flex items-center gap-4">
                         <button
@@ -74,10 +75,10 @@ const ComparisonPage = () => {
                     <div className="p-6 sm:p-8 border-b border-neutral-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                         <div>
                             <h2 className="text-xl font-bold text-neutral-900">Feature Breakdown</h2>
-                            <p className="text-xs text-neutral-500 mt-0.5">Updated for 2026 performance benchmarks</p>
+                            <p className="text-xs text-neutral-600 mt-0.5">Feature-by-feature architecture overview</p>
                         </div>
-                        <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-bold">
-                            Verified Benchmarks
+                        <span className="px-3 py-1 bg-neutral-100 text-neutral-800 border border-neutral-200 rounded-full text-xs font-bold">
+                            Feature Overview
                         </span>
                     </div>
 
@@ -86,94 +87,94 @@ const ComparisonPage = () => {
                             <thead>
                                 <tr className="border-b border-neutral-200 bg-neutral-50/70">
                                     <th className="p-4 sm:p-5 font-bold text-neutral-900 w-1/4">Feature</th>
-                                    <th className="p-4 sm:p-5 font-bold text-blue-600 w-1/4 bg-blue-50/30">weeChat</th>
-                                    <th className="p-4 sm:p-5 font-bold text-neutral-500 w-1/4">Old Omegle</th>
-                                    <th className="p-4 sm:p-5 font-bold text-neutral-500 w-1/4">Other Alternatives</th>
+                                    <th className="p-4 sm:p-5 font-bold text-blue-700 w-1/4 bg-blue-50/30">weeChat</th>
+                                    <th className="p-4 sm:p-5 font-bold text-neutral-700 w-1/4">Old Omegle (Discontinued)</th>
+                                    <th className="p-4 sm:p-5 font-bold text-neutral-700 w-1/4">Other Alternatives</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-neutral-100">
                                 <tr>
                                     <td className="p-4 sm:p-5 font-semibold text-neutral-900">
-                                        Matching Speed
-                                        <span className="block text-[11px] text-neutral-400 font-normal">Time to pair with a stranger</span>
+                                        Matching Architecture
+                                        <span className="block text-[11px] text-neutral-600 font-normal">How pairs connect</span>
                                     </td>
-                                    <td className="p-4 sm:p-5 text-emerald-600 font-bold bg-blue-50/30">
-                                        ⚡ Instant &lt;150ms
+                                    <td className="p-4 sm:p-5 text-emerald-700 font-bold bg-blue-50/30">
+                                        Direct WebRTC P2P
                                     </td>
-                                    <td className="p-4 sm:p-5 text-neutral-500">2–5 seconds</td>
-                                    <td className="p-4 sm:p-5 text-neutral-500">Variable / Laggy</td>
+                                    <td className="p-4 sm:p-5 text-neutral-600">Discontinued (Shut down 2023)</td>
+                                    <td className="p-4 sm:p-5 text-neutral-600">Varies by provider</td>
                                 </tr>
 
                                 <tr>
                                     <td className="p-4 sm:p-5 font-semibold text-neutral-900">
-                                        Video Resolution
-                                        <span className="block text-[11px] text-neutral-400 font-normal">Camera stream quality</span>
+                                        Video Transport
+                                        <span className="block text-[11px] text-neutral-600 font-normal">Media streaming protocol</span>
                                     </td>
-                                    <td className="p-4 sm:p-5 text-emerald-600 font-bold bg-blue-50/30">
-                                        1080p HD WebRTC
+                                    <td className="p-4 sm:p-5 text-emerald-700 font-bold bg-blue-50/30">
+                                        Adaptive WebRTC Video
                                     </td>
-                                    <td className="p-4 sm:p-5 text-neutral-500">360p Low Bitrate</td>
-                                    <td className="p-4 sm:p-5 text-neutral-500">480p standard</td>
+                                    <td className="p-4 sm:p-5 text-neutral-600">Legacy browser video</td>
+                                    <td className="p-4 sm:p-5 text-neutral-600">Varies by platform</td>
                                 </tr>
 
                                 <tr>
                                     <td className="p-4 sm:p-5 font-semibold text-neutral-900">
                                         Group Video Lounges
-                                        <span className="block text-[11px] text-neutral-400 font-normal">Multi-participant rooms</span>
+                                        <span className="block text-[11px] text-neutral-600 font-normal">Multi-participant rooms</span>
                                     </td>
-                                    <td className="p-4 sm:p-5 text-emerald-600 font-bold bg-blue-50/30">
+                                    <td className="p-4 sm:p-5 text-emerald-700 font-bold bg-blue-50/30">
                                         Yes (Up to 100 people)
                                     </td>
-                                    <td className="p-4 sm:p-5 text-red-500 font-medium">No (1-on-1 only)</td>
-                                    <td className="p-4 sm:p-5 text-red-500 font-medium">Paid add-on / None</td>
+                                    <td className="p-4 sm:p-5 text-red-600 font-medium">No (1-on-1 only)</td>
+                                    <td className="p-4 sm:p-5 text-neutral-600">Varies by service</td>
                                 </tr>
 
                                 <tr>
                                     <td className="p-4 sm:p-5 font-semibold text-neutral-900">
                                         Screen Sharing
-                                        <span className="block text-[11px] text-neutral-400 font-normal">Presenting screen to others</span>
+                                        <span className="block text-[11px] text-neutral-600 font-normal">Presenting screen to others</span>
                                     </td>
-                                    <td className="p-4 sm:p-5 text-emerald-600 font-bold bg-blue-50/30">
+                                    <td className="p-4 sm:p-5 text-emerald-700 font-bold bg-blue-50/30">
                                         Built-in (Free)
                                     </td>
-                                    <td className="p-4 sm:p-5 text-red-500 font-medium">Not supported</td>
-                                    <td className="p-4 sm:p-5 text-neutral-500">Requires third-party app</td>
+                                    <td className="p-4 sm:p-5 text-red-600 font-medium">Not supported</td>
+                                    <td className="p-4 sm:p-5 text-neutral-600">Varies by platform</td>
                                 </tr>
 
                                 <tr>
                                     <td className="p-4 sm:p-5 font-semibold text-neutral-900">
                                         Mobile Web Experience
-                                        <span className="block text-[11px] text-neutral-400 font-normal">iOS Safari & Android Chrome</span>
+                                        <span className="block text-[11px] text-neutral-600 font-normal">iOS Safari &amp; Android Chrome</span>
                                     </td>
-                                    <td className="p-4 sm:p-5 text-emerald-600 font-bold bg-blue-50/30">
-                                        Native in any browser
+                                    <td className="p-4 sm:p-5 text-emerald-700 font-bold bg-blue-50/30">
+                                        Works in mobile browsers
                                     </td>
-                                    <td className="p-4 sm:p-5 text-neutral-500">Clunky desktop view</td>
-                                    <td className="p-4 sm:p-5 text-neutral-500">Forced App Store install</td>
+                                    <td className="p-4 sm:p-5 text-neutral-600">No longer available</td>
+                                    <td className="p-4 sm:p-5 text-neutral-600">Often requires app install</td>
                                 </tr>
 
                                 <tr>
                                     <td className="p-4 sm:p-5 font-semibold text-neutral-900">
-                                        Safety & Moderation
-                                        <span className="block text-[11px] text-neutral-400 font-normal">Abuse prevention and reporting</span>
+                                        Safety &amp; Moderation
+                                        <span className="block text-[11px] text-neutral-600 font-normal">Abuse prevention and reporting</span>
                                     </td>
-                                    <td className="p-4 sm:p-5 text-emerald-600 font-bold bg-blue-50/30">
-                                        Active Shield Reporting
+                                    <td className="p-4 sm:p-5 text-emerald-700 font-bold bg-blue-50/30">
+                                        In-call Report &amp; Block + Auto-Disconnect
                                     </td>
-                                    <td className="p-4 sm:p-5 text-red-500 font-medium">Unmoderated bots</td>
-                                    <td className="p-4 sm:p-5 text-neutral-500">Basic captcha only</td>
+                                    <td className="p-4 sm:p-5 text-neutral-600">No longer available</td>
+                                    <td className="p-4 sm:p-5 text-neutral-600">Varies by platform</td>
                                 </tr>
 
                                 <tr>
                                     <td className="p-4 sm:p-5 font-semibold text-neutral-900">
                                         Cost / Subscriptions
-                                        <span className="block text-[11px] text-neutral-400 font-normal">Pricing tier</span>
+                                        <span className="block text-[11px] text-neutral-600 font-normal">Pricing tier</span>
                                     </td>
-                                    <td className="p-4 sm:p-5 text-emerald-600 font-bold bg-blue-50/30">
-                                        100% Free Forever
+                                    <td className="p-4 sm:p-5 text-emerald-700 font-bold bg-blue-50/30">
+                                        Currently Free (No payments)
                                     </td>
-                                    <td className="p-4 sm:p-5 text-neutral-500">Free (Ad supported)</td>
-                                    <td className="p-4 sm:p-5 text-neutral-500">Coins / Paywalls</td>
+                                    <td className="p-4 sm:p-5 text-neutral-600">N/A</td>
+                                    <td className="p-4 sm:p-5 text-neutral-600">Often uses coins or paywalls</td>
                                 </tr>
 
                                 <tr>
@@ -198,9 +199,9 @@ const ComparisonPage = () => {
                         <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
                             <Zap className="w-5 h-5" />
                         </div>
-                        <h3 className="text-lg font-bold text-neutral-900 mb-2">Sub-150ms Connection Speed</h3>
+                        <h3 className="text-lg font-bold text-neutral-900 mb-2">Direct WebRTC P2P Connections</h3>
                         <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                            While legacy random chat sites relied on centralized relay servers that buffered video and introduced 2–5 second delays, weeChat connects you directly via WebRTC peer-to-peer tunnels. Signaling offers and ICE candidates are buffered in memory to ensure you connect immediately.
+                            weeChat establishes peer-to-peer WebRTC connections directly between participants after exchanging signaling offers and ICE candidates.
                         </p>
                     </div>
 
@@ -238,10 +239,10 @@ const ComparisonPage = () => {
                 {/* Bottom Call to Action Card */}
                 <div className="p-10 sm:p-14 rounded-3xl bg-[#1D1D1F] text-white text-center flex flex-col items-center justify-center gap-6 shadow-2xl">
                     <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight max-w-xl">
-                        Experience the Difference for Yourself
+                        Experience weeChat in Your Browser
                     </h2>
-                    <p className="text-sm text-neutral-400 max-w-md">
-                        Join thousands of people chatting in real time. It takes less than 5 seconds to start.
+                    <p className="text-sm text-neutral-300 max-w-md">
+                        Create a free account in seconds and connect through 1-on-1 video chat or custom group rooms.
                     </p>
                     <button
                         onClick={() => navigate('/register')}

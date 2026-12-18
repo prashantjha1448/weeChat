@@ -15,8 +15,9 @@ const PrivacyPolicyPage = () => {
             {/* Header */}
             <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-white/80 border-b border-neutral-200/80">
                 <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
-                    <div 
-                        className="flex items-center gap-2 cursor-pointer group" 
+                    <button
+                        type="button"
+                        className="flex items-center gap-2 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black rounded-lg" 
                         onClick={() => navigate('/')}
                     >
                         <img 
@@ -27,7 +28,7 @@ const PrivacyPolicyPage = () => {
                         <span className="text-sm font-semibold tracking-tight text-[#1D1D1F]">
                             weeChat Legal
                         </span>
-                    </div>
+                    </button>
 
                     <button
                         onClick={() => navigate('/')}
@@ -185,6 +186,9 @@ const PrivacyPolicyPage = () => {
                         </p>
                         <ul className="list-disc pl-5 space-y-2 text-neutral-700">
                             <li><strong>Google OAuth:</strong> Allows one-click authentication. We only receive your verified email address and public display name.</li>
+                            <li><strong>Cloudinary:</strong> Hosts and delivers optional profile avatar images uploaded by users. Deleted automatically upon account deletion.</li>
+                            <li><strong>Unsplash:</strong> Provides optional default promotional banner imagery displayed in announcement and placement cards.</li>
+                            <li><strong>MongoDB Atlas:</strong> Encrypted cloud database infrastructure storing user profiles, matchmaking preferences, and safety moderation logs.</li>
                             <li><strong>Google STUN Servers:</strong> Public STUN nodes (stun.l.google.com:19302) are utilized strictly for resolving NAT public IP mappings to establish WebRTC peer-to-peer tunnels.</li>
                             <li><strong>Render / Cloudflare / Vercel:</strong> Cloud edge infrastructure providers that host our static web assets and secure backend services.</li>
                         </ul>
@@ -193,26 +197,38 @@ const PrivacyPolicyPage = () => {
                     {/* Section 6 */}
                     <section className="bg-white p-6 sm:p-8 rounded-3xl border border-neutral-200/80 shadow-xs">
                         <h2 className="text-xl font-bold text-neutral-900 mb-4 flex items-center gap-2">
-                            <span>6. Your Rights & Account Deletion (GDPR & CCPA)</span>
+                            <span>6. Your Rights &amp; Account Deletion (GDPR &amp; CCPA)</span>
                         </h2>
                         <p className="mb-3">
                             Regardless of where you reside, you maintain full sovereignty over your personal data:
                         </p>
                         <ul className="list-disc pl-5 space-y-2 text-neutral-700">
-                            <li><strong>Right of Access & Modification:</strong> You can review, update, or edit your username, avatar, and match preferences directly in your Settings page at any time.</li>
-                            <li><strong>Right to Erasure (Delete Account):</strong> You can permanently delete your account via <em>Settings → Account Security → Delete Account</em>. This permanently deletes your credentials, profile, and preferences from our active databases.</li>
-                            <li><strong>Right to Block & Report:</strong> You can instantly block any user or report inappropriate behavior during or after a video call.</li>
+                            <li><strong>Right of Access &amp; Modification:</strong> You can review, update, or edit your username, avatar, and match preferences directly in your Settings page at any time.</li>
+                            <li><strong>Right to Erasure (Delete Account):</strong> You can permanently delete your account via <em>Settings → Account &amp; Security → Delete account</em>, or submit an offline request via our{' '}
+                                <button type="button" onClick={() => navigate('/data-deletion')} className="text-blue-700 underline font-medium cursor-pointer">
+                                    Request Data Deletion
+                                </button>{' '}page.
+                            </li>
+                            <li><strong>Right to Block &amp; Report:</strong> You can instantly block any user or report inappropriate behavior during or after a video call.</li>
                         </ul>
                     </section>
 
                     {/* Section 7 */}
-                    <section className="bg-white p-6 sm:p-8 rounded-3xl border border-neutral-200/80 shadow-xs">
-                        <h2 className="text-xl font-bold text-neutral-900 mb-4 flex items-center gap-2">
-                            <span>7. Contact Our Privacy Team</span>
+                    <section className="bg-white p-6 sm:p-8 rounded-3xl border border-neutral-200/80 shadow-xs space-y-3">
+                        <h2 className="text-xl font-bold text-neutral-900 mb-2 flex items-center gap-2">
+                            <span>7. Business Details &amp; Contact Our Privacy Team</span>
                         </h2>
                         <p>
-                            If you have questions, inquiries, or formal data protection requests regarding this Privacy Policy, please contact our privacy compliance team via our Support Center in Settings or by submitting a ticket at <a href="/home/settings/help/tickets" className="text-blue-600 underline font-medium">Support Tickets</a>.
+                            If you have questions, inquiries, or formal data protection requests regarding this Privacy Policy, email us at{' '}
+                            <a href="mailto:support@weechat.app" className="text-blue-700 underline font-medium">support@weechat.app</a>{' '}
+                            or submit a ticket via <a href="/home/settings/help/tickets" className="text-blue-700 underline font-medium">Support Tickets</a>.
                         </p>
+                        <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/70 text-xs text-neutral-700 space-y-1">
+                            <p><strong>Operator:</strong> weeChat Inc.</p>
+                            <p><strong>Support Email:</strong> support@weechat.app</p>
+                            <p><strong>Location:</strong> New Delhi, India</p>
+                            <p><strong>Governing Law:</strong> Laws of India (Jurisdiction: New Delhi)</p>
+                        </div>
                     </section>
 
                 </div>
@@ -220,15 +236,19 @@ const PrivacyPolicyPage = () => {
             </main>
 
             {/* Footer */}
-            <footer className="border-t border-neutral-200 py-10 bg-white text-center text-xs text-neutral-500">
+            <footer className="border-t border-neutral-200 py-10 bg-white text-center text-xs text-neutral-600">
                 <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <span>© {new Date().getFullYear()} weeChat Inc. All rights reserved.</span>
-                    <div className="flex gap-4">
-                        <button onClick={() => navigate('/')} className="hover:text-black cursor-pointer">Home</button>
+                    <span>© {new Date().getFullYear()} weeChat Inc. • support@weechat.app</span>
+                    <div className="flex flex-wrap justify-center gap-4">
+                        <button type="button" onClick={() => navigate('/')} className="hover:text-black cursor-pointer">Home</button>
                         <span>•</span>
-                        <button onClick={() => navigate('/terms')} className="hover:text-black cursor-pointer font-medium text-blue-600">Terms of Service</button>
+                        <button type="button" onClick={() => navigate('/terms')} className="hover:text-black cursor-pointer font-medium text-blue-700">Terms of Service</button>
                         <span>•</span>
-                        <button onClick={() => navigate('/comparison')} className="hover:text-black cursor-pointer">Why weeChat</button>
+                        <button type="button" onClick={() => navigate('/cookie-policy')} className="hover:text-black cursor-pointer">Cookie Policy</button>
+                        <span>•</span>
+                        <button type="button" onClick={() => navigate('/refund-policy')} className="hover:text-black cursor-pointer">Refund Policy</button>
+                        <span>•</span>
+                        <button type="button" onClick={() => navigate('/data-deletion')} className="hover:text-black cursor-pointer">Data Deletion</button>
                     </div>
                 </div>
             </footer>

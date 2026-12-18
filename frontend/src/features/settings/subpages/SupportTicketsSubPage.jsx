@@ -81,7 +81,7 @@ const SupportTicketsSubPage = () => {
             {/* Sub-page Parent Back Link */}
             <button
                 onClick={() => navigate('/home/settings/help')}
-                className="flex items-center gap-1.5 text-xs font-semibold text-[#86868B] hover:text-[#1D1D1F] transition-colors cursor-pointer w-fit"
+                className="flex items-center gap-1.5 text-xs font-semibold text-[#52525B] hover:text-[#1D1D1F] transition-colors cursor-pointer w-fit"
             >
                 <span>‹ Help & Legal</span>
             </button>
@@ -90,7 +90,7 @@ const SupportTicketsSubPage = () => {
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Support Tickets</h1>
-                    <p className="text-sm text-[#86868B] mt-1 font-normal">
+                    <p className="text-sm text-[#52525B] mt-1 font-normal">
                         Submit support requests and track help ticket updates
                     </p>
                 </div>
@@ -187,7 +187,7 @@ const SupportTicketsSubPage = () => {
                     </div>
                 ) : error ? (
                     <div className="bg-white rounded-2xl border border-neutral-200/70 p-8 text-center flex flex-col items-center gap-3">
-                        <p className="text-xs text-[#86868B]">Unable to load support tickets.</p>
+                        <p className="text-xs text-[#52525B]">Unable to load support tickets.</p>
                         <button
                             onClick={fetchTickets}
                             className="px-4 py-2 rounded-full bg-neutral-900 text-white text-xs font-semibold transition-colors cursor-pointer"
@@ -196,7 +196,7 @@ const SupportTicketsSubPage = () => {
                         </button>
                     </div>
                 ) : tickets.length === 0 ? (
-                    <div className="bg-white rounded-2xl border border-neutral-200/70 p-8 text-center text-xs text-[#86868B]">
+                    <div className="bg-white rounded-2xl border border-neutral-200/70 p-8 text-center text-xs text-[#52525B]">
                         You haven't submitted any support tickets.
                     </div>
                 ) : (

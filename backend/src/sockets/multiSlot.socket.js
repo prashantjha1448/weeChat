@@ -4,6 +4,11 @@ import { getIceServersConfig } from '../config/webrtc.config.js';
 
 // Global map tracking active user socket IDs: userId -> socketId
 const connectedUserSockets = new Map();
+// Per-user cooldown tracking for multi-slot rapid-fire skip prevention
+const multiSlotNextThrottle = new Map();
+const SLOT_SKIP_COOLDOWN_MS = 1200;
+const SLOT_SKIP_WINDOW_MS = 60 * 1000;
+const MAX_SLOT_SKIPS_PER_WINDOW = 25;
 
 /**
  * Multi-Slot Video Chat Socket.IO Handlers (Slots 1..3)
@@ -191,12 +196,25 @@ export const registerMultiSlotHandlers = (io, socket) => {
         }
     });
 
-    // 5. Next (Close connection on slot and re-enter matching for that slot only)
+    // 5. Next (Close connection on slot and re-enter matching for that slot only, rate-limited)
     socket.on('next', async (data) => {
         const slotNum = Number(data?.slot);
         if (![1, 2, 3].includes(slotNum)) {
             return socket.emit('slot-error', { slot: data?.slot, message: 'Invalid slot. Must be 1, 2, or 3.' });
         }
+
+        const now = Date.now();
+        const throttleKey = `${userId}:${slotNum}`;
+        const prev = multiSlotNextThrottle.get(throttleKey) || { lastAt: 0, hits: [] };
+        if (now - prev.lastAt < SLOT_SKIP_COOLDOWN_MS) {
+            return socket.emit('slot-error', { slot: slotNum, message: 'Please wait a moment before skipping again.' });
+        }
+        const recent = prev.hits.filter((ts) => now - ts < SLOT_SKIP_WINDOW_MS);
+        if (recent.length >= MAX_SLOT_SKIPS_PER_WINDOW) {
+            return socket.emit('slot-error', { slot: slotNum, message: 'Skip rate limit exceeded. Please slow down.' });
+        }
+        recent.push(now);
+        multiSlotNextThrottle.set(throttleKey, { lastAt: now, hits: recent });
 
         await handleLeaveSlot(slotNum);
         await handleFindMatch(slotNum);

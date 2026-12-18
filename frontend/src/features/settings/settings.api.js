@@ -53,8 +53,10 @@ export const updateProfileVisibilityApi = async (visibilityData) => {
     }
 };
 
-export const deleteAccountApi = async () => {
-    const res = await api.delete('/profile');
+export const deleteAccountApi = async (password) => {
+    const res = await api.delete('/profile', {
+        data: password ? { password } : {}
+    });
     return res.data;
 };
 

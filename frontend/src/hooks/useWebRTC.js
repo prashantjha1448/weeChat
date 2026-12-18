@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { getSocket } from '../services/socket.service';
+import { getIceServers } from '../services/iceServers.service';
 
 const ICE_SERVERS = {
     iceServers: [
@@ -96,8 +97,18 @@ export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
                 }
                 setLocalStream(stream);
 
-                // 2. Create RTCPeerConnection with Google STUN
-                const pc = new RTCPeerConnection(ICE_SERVERS);
+                // 2. Fetch authenticated STUN/TURN ICE config (with fallback to default STUN)
+                let iceConfig = ICE_SERVERS;
+                try {
+                    const dynamicIce = await getIceServers();
+                    if (dynamicIce && Array.isArray(dynamicIce.iceServers) && dynamicIce.iceServers.length > 0) {
+                        iceConfig = dynamicIce;
+                    }
+                } catch (iceErr) {
+                    console.warn('[WEBRTC] Using default STUN fallback:', iceErr?.message);
+                }
+
+                const pc = new RTCPeerConnection(iceConfig);
                 peerConnectionRef.current = pc;
 
                 // Monitor ICE Connection State

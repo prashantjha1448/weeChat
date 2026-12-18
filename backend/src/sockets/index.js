@@ -1,6 +1,6 @@
 import { Server } from 'socket.io';
 import { env } from '../config/env.js';
-import { initRedis } from '../config/redis.js';
+import { initRedis, redis } from '../config/redis.js';
 import { startMatchmakingTicker } from '../services/matchmaking.service.js';
 import { socketAuth } from '../middleware/socketAuth.middleware.js';
 import { registerMatchmakingHandlers } from './matchmaking.socket.js';
@@ -57,6 +57,22 @@ export const initSocketServer = (httpServer) => {
             credentials: true
         }
     });
+
+    // Attach @socket.io/redis-adapter automatically when REDIS_URL + package are present (multi-instance scaling)
+    if (process.env.REDIS_URL) {
+        import('@socket.io/redis-adapter')
+            .then(({ createAdapter }) => {
+                const pubClient = redis.duplicate();
+                const subClient = redis.duplicate();
+                pubClient.on('error', (err) => console.warn('[REDIS ADAPTER PUB WARN]', err.message));
+                subClient.on('error', (err) => console.warn('[REDIS ADAPTER SUB WARN]', err.message));
+                io.adapter(createAdapter(pubClient, subClient));
+                console.log('✅ Socket.io Redis Adapter attached for horizontal scaling');
+            })
+            .catch(() => {
+                // Single-instance fallback when @socket.io/redis-adapter is not installed yet
+            });
+    }
 
     // Start Real-Time Auto-Shuffle Matchmaker
     startMatchmakingTicker(io);
