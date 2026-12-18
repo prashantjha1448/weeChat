@@ -84,8 +84,13 @@ export const changePasswordApi = async (passwordData) => {
 
 // Blocked Users
 export const getBlockedUsersApi = async () => {
-    const res = await api.get('/blocks');
-    return res.data;
+    try {
+        const res = await api.get('/blocks/my-blocked');
+        return res.data;
+    } catch {
+        const res = await api.get('/blocks');
+        return res.data;
+    }
 };
 
 export const unblockUserApi = async (userId) => {
@@ -95,19 +100,34 @@ export const unblockUserApi = async (userId) => {
 
 // User Reports
 export const getReportsApi = async () => {
-    const res = await api.get('/reports');
-    return res.data;
+    try {
+        const res = await api.get('/reports/my-reports');
+        return res.data;
+    } catch {
+        const res = await api.get('/reports');
+        return res.data;
+    }
 };
 
 // Support Tickets
 export const getSupportTicketsApi = async () => {
-    const res = await api.get('/support/tickets');
-    return res.data;
+    try {
+        const res = await api.get('/support/my-tickets');
+        return res.data;
+    } catch {
+        const res = await api.get('/support/tickets');
+        return res.data;
+    }
 };
 
 export const createSupportTicketApi = async (ticketData) => {
-    const res = await api.post('/support/tickets', ticketData);
-    return res.data;
+    try {
+        const res = await api.post('/support/ticket', ticketData);
+        return res.data;
+    } catch {
+        const res = await api.post('/support/tickets', ticketData);
+        return res.data;
+    }
 };
 
 // Notification Settings

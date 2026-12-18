@@ -94,6 +94,11 @@ export const updateQueryStatus = async (ticketId, status) => {
     return res.data?.data;
 };
 
+export const deleteSupportQuery = async (ticketId) => {
+    const res = await api.delete(`/queries/${ticketId}`);
+    return res.data?.data;
+};
+
 export const getAbuseReports = async (params = {}) => {
     const res = await api.get('/queries/reports', { params });
     return res.data?.data;

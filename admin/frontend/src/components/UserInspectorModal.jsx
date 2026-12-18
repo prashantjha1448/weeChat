@@ -18,8 +18,7 @@ import {
     Mail,
     RefreshCw,
     Globe,
-    FileText,
-    Sparkles
+    FileText
 } from 'lucide-react';
 import { getUserDeepDive, revokeUserSession } from '../api/admin.api.js';
 import { toast } from 'sonner';

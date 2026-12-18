@@ -9,7 +9,6 @@ import {
     ArrowLeft,
     Shield,
     Activity,
-    Sparkles,
     RefreshCw
 } from 'lucide-react';
 import OverviewTab from './OverviewTab.jsx';

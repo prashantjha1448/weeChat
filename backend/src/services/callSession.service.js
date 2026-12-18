@@ -1,4 +1,5 @@
 import CallSessionModel from '../models/callSession.model.js';
+import ChatMessageModel from '../models/chatMessage.model.js';
 import ApiError from '../utils/ApiError.js';
 
 /**
@@ -41,15 +42,36 @@ export const endCallSessionService = async (sessionId, userId = null, endReason 
     return session;
 };
 
-// Get User Call History Logs
+// Get User Call & Chat Thread History Logs
 export const getUserCallHistoryService = async (userId, limit = 20) => {
     const history = await CallSessionModel.find({
         $or: [{ userA: userId }, { userB: userId }]
     })
-    .sort({ startedAt: -1 })
-    .limit(limit)
-    .populate('userA', 'name username avatar')
-    .populate('userB', 'name username avatar');
+        .sort({ startedAt: -1 })
+        .limit(limit)
+        .populate('userA', 'name username avatar')
+        .populate('userB', 'name username avatar')
+        .lean();
 
-    return history;
+    if (history.length === 0) return [];
+
+    const sessionIds = history.map((item) => item._id);
+    const messages = await ChatMessageModel.find({
+        callSessionId: { $in: sessionIds }
+    })
+        .sort({ createdAt: 1 })
+        .select('callSessionId sender text createdAt')
+        .lean();
+
+    const messagesBySession = new Map();
+    for (const msg of messages) {
+        const key = String(msg.callSessionId);
+        if (!messagesBySession.has(key)) messagesBySession.set(key, []);
+        messagesBySession.get(key).push(msg);
+    }
+
+    return history.map((session) => ({
+        ...session,
+        messages: messagesBySession.get(String(session._id)) || []
+    }));
 };

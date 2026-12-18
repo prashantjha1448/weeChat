@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 import { useAuthentication } from '../hooks/auth.hooks';
-import NotificationBell from './NotificationBell';
 import { MessageSquare, Users } from 'lucide-react';
 
 const Navbar = () => {
@@ -56,16 +55,13 @@ const Navbar = () => {
                 {/* Messages Icon Button */}
                 <button
                     type="button"
-                    onClick={() => navigate('/home/notifications')}
+                    onClick={() => navigate('/home/history')}
                     aria-label="Messages"
                     className="p-2 rounded-full text-neutral-600 hover:text-black hover:bg-neutral-200/50 transition-colors cursor-pointer"
                     title="Messages"
                 >
                     <MessageSquare className="w-5 h-5 text-neutral-600 hover:text-black transition-colors" />
                 </button>
-
-                {/* Notifications Bell Dropdown */}
-                <NotificationBell />
 
                 {/* Profile Menu Wrapper */}
                 <div 

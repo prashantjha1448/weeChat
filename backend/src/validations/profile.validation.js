@@ -1,5 +1,6 @@
 import ApiError from '../utils/ApiError.js';
 import { validateAgeAndConsent } from '../utils/ageValidation.js';
+import { normalizeAndValidateMobile } from '../utils/mobileValidation.js';
 
 /**
  * Profile Input Validation — Pure JS Human-Readable Validation Layer
@@ -7,13 +8,21 @@ import { validateAgeAndConsent } from '../utils/ageValidation.js';
  */
 export const updateProfileSchema = {
     parse: (data) => {
-        const { displayName, gender, heightCm, bio, languages, dob } = data;
+        const { displayName, gender, heightCm, bio, languages, dob, mobile_Number } = data;
 
         if (dob !== undefined && dob !== null && dob !== '') {
             const ageCheck = validateAgeAndConsent({ dob }, { requireConsent: false });
             if (!ageCheck.valid) {
                 throw new ApiError(400, ageCheck.message);
             }
+        }
+
+        if (mobile_Number !== undefined) {
+            const mobileCheck = normalizeAndValidateMobile(mobile_Number);
+            if (!mobileCheck.valid) {
+                throw new ApiError(400, mobileCheck.message);
+            }
+            data.mobile_Number = mobileCheck.value;
         }
 
         if (displayName && (displayName.length < 3 || displayName.length > 50)) {

@@ -6,7 +6,7 @@ import ApiError from '../utils/ApiError.js';
  */
 export const updatePreferenceSchema = {
     parse: (data) => {
-        const { gender, targetLocationMode, interests, ageRange, minHeightCm, maxHeightCm } = data;
+        const { gender, targetLocationMode, interests, languages, ageRange, minHeightCm, maxHeightCm } = data;
 
         if (gender && !['male', 'female', 'non_binary', 'lgbtq', 'other', 'any'].includes(gender)) {
             throw new ApiError(400, "Interested gender must be male, female, non_binary, lgbtq, other, or any");
@@ -22,6 +22,15 @@ export const updatePreferenceSchema = {
             }
             if (interests.length > 5) {
                 throw new ApiError(400, "Maximum 5 interest tags allowed");
+            }
+        }
+
+        if (languages !== undefined) {
+            if (!Array.isArray(languages)) {
+                throw new ApiError(400, "Languages must be an array of language names");
+            }
+            if (languages.length > 10) {
+                throw new ApiError(400, "Maximum 10 call languages allowed");
             }
         }
 

@@ -32,6 +32,9 @@ const UserSchema = new mongoose.Schema({
     },
     mobile_Number: {
         type: String,
+        trim: true,
+        unique: true,
+        sparse: true,
         match: [/^[6-9]\d{9}$/, "Please enter a valid 10-digit phone number"]
     },
     gender: {

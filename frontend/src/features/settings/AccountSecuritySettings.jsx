@@ -20,7 +20,7 @@ const AccountSecuritySettings = () => {
         <div className="w-full text-left flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-2 duration-200">
             {/* Header */}
             <div>
-                <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Account & Security</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">Account &amp; Security</h1>
                 <p className="text-sm text-[#52525B] mt-1 font-normal">
                     Manage sign-in credentials, active devices, and account status
                 </p>
@@ -42,6 +42,21 @@ const AccountSecuritySettings = () => {
                         >
                             {isVerified ? 'Verified' : 'Not verified'}
                         </span>
+                    }
+                />
+
+                {/* Mobile Number Row */}
+                <AppleGroupedRow
+                    label="Mobile Number"
+                    subtitle={user?.mobile_Number || 'Not added — link a unique number in Profile'}
+                    control={
+                        <button
+                            type="button"
+                            onClick={() => navigate('/home/profile')}
+                            className="px-3 py-1.5 rounded-full bg-neutral-100 text-neutral-800 hover:bg-neutral-200 text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                            {user?.mobile_Number ? 'Edit' : 'Add'}
+                        </button>
                     }
                 />
 

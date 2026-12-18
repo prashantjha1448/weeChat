@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router';
 import { 
     Video, ShieldCheck, Zap, Lock, Users, 
-    CheckCircle2, XCircle, ArrowRight, ArrowLeft, Globe2, Sparkles 
+    CheckCircle2, XCircle, ArrowRight, ArrowLeft, Globe2 
 } from 'lucide-react';
 
 /**
@@ -57,7 +57,7 @@ const ComparisonPage = () => {
                 {/* Hero / Intro */}
                 <div className="text-center max-w-3xl mx-auto mb-16">
                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-700 text-xs font-bold uppercase tracking-wider mb-4">
-                        <Sparkles className="w-3.5 h-3.5" />
+                        <ShieldCheck className="w-3.5 h-3.5" />
                         <span>Platform Comparison</span>
                     </div>
 

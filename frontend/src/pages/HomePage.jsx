@@ -1,191 +1,206 @@
-import React, { useEffect, useRef, useState } from 'react';
-import VideoCallScreen from '../components/VideoCallScreen';
-import ReportModal from '../components/ReportModal';
-import api from '../api/axios';
-import { toast } from 'sonner';
-import { useSelector } from 'react-redux';
-import { useMatchmaking } from '../hooks/useMatchmaking';
-import { prewarmMedia } from '../hooks/useWebRTC';
-import { Video, Sparkles, X, Users } from 'lucide-react';
-import { GlassCard, GlassButton } from '../components/glass';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { Video, Globe, Tv, ArrowRight, MessageSquare } from 'lucide-react';
+import { getActiveRoomsApi } from '../services/customRoom.services';
 
+/**
+ * HomePage — Home Screen (Light Apple Glass Palette)
+ */
 const Home = () => {
-    const { user } = useSelector((state) => state.auth);
-    const [previewStream, setPreviewStream] = useState(null);
-    const [reportTarget, setReportTarget] = useState(null); // { peer, roomId }
-    const previewVideoRef = useRef(null);
-
-    const {
-        queueState,
-        matchedPeer,
-        callRoomId,
-        isCaller,
-        matchScore,
-        joinQueue,
-        leaveQueue
-    } = useMatchmaking();
-
-    // Attach local camera stream to preview during searching
-    useEffect(() => {
-        if (queueState === 'waiting') {
-            prewarmMedia().then((stream) => {
-                if (stream) {
-                    setPreviewStream(stream);
-                    if (previewVideoRef.current) {
-                        previewVideoRef.current.srcObject = stream;
-                    }
-                }
-            });
-        }
-    }, [queueState]);
+    const navigate = useNavigate();
+    const [liveRooms, setLiveRooms] = useState([]);
+    const [loadingRooms, setLoadingRooms] = useState(true);
 
     useEffect(() => {
-        if (previewVideoRef.current && previewStream) {
-            previewVideoRef.current.srcObject = previewStream;
-        }
-    }, [previewStream]);
-
-    const handleStartClick = () => {
-        // Pre-warm camera immediately on button press for 0ms call setup
-        prewarmMedia();
-        joinQueue();
-    };
-
-    const handleNextSkip = () => {
-        joinQueue();
-    };
-
-    // Report clicked: Call is already disconnected by VideoCallScreen; open Report modal calmly over lobby
-    const handleReportFromCall = (peer, roomId) => {
-        leaveQueue();
-        setReportTarget({ peer, roomId });
-    };
-
-    // Block clicked: Call is already disconnected; save block and show exact confirmation
-    const handleBlockFromCall = async (peer) => {
-        leaveQueue();
-        if (!peer?.userId) {
-            toast.error('Unable to identify user to block.');
-            return;
-        }
-        try {
-            await api.post('blocks/', { blockedUserId: peer.userId });
-            toast.success("This user has been blocked. You won't be matched with them again.");
-        } catch (err) {
-            toast.error(err?.response?.data?.message || 'Failed to block user.');
-        }
-    };
+        let isMounted = true;
+        const loadRooms = async () => {
+            try {
+                const res = await getActiveRoomsApi();
+                if (!isMounted) return;
+                const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+                setLiveRooms(list.slice(0, 3));
+            } catch (err) {
+                console.warn('[DISCOVER LIVE ROOMS NOTICE]', err?.message);
+            } finally {
+                if (isMounted) setLoadingRooms(false);
+            }
+        };
+        loadRooms();
+        return () => {
+            isMounted = false;
+        };
+    }, []);
 
     return (
-        <div className="w-full min-h-[calc(100dvh-4rem)] text-neutral-900 dark:text-neutral-100 font-sans antialiased flex flex-col items-center justify-center selection:bg-black selection:text-white px-4 py-6 relative overflow-hidden">
-            
-            {/* 1. In-Call View — Fullscreen 1-on-1 Video Chat Screen */}
-            {queueState === 'matched' && callRoomId ? (
-                <VideoCallScreen
-                    roomId={callRoomId}
-                    isCaller={isCaller}
-                    matchedPeer={matchedPeer}
-                    matchScore={matchScore}
-                    onSkip={handleNextSkip}
-                    onEnd={leaveQueue}
-                    onReport={handleReportFromCall}
-                    onBlock={handleBlockFromCall}
-                />
-            ) : (
-                /* 2. Matchmaking Lobby View */
-                <div className="w-full max-w-lg mx-auto flex flex-col items-center text-center my-auto relative z-10">
-                    
-                    {/* Live Online Badge */}
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 mb-6">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span className="text-xs font-semibold tracking-wide">
-                            Instant Random Video Chat
-                        </span>
-                    </div>
+        <div className="w-full flex flex-col gap-6 pt-3 pb-6 text-left">
+            {/* 1. Feature Banner: Make a connection (matches D01 hero layout cleanly in light Apple theme) */}
+            <section
+                aria-label="Featured connection banner"
+                className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#EFEAFF] via-[#F4F1FF] to-[#E6F0FF] border border-neutral-200/90 shadow-xs min-h-[300px] lg:h-[342px] flex flex-col lg:flex-row items-stretch"
+            >
+                {/* Left Hero Copy */}
+                <div className="flex-1 flex flex-col justify-center items-start gap-3.5 p-6 sm:p-8 lg:pl-9 lg:pr-7 lg:py-7 z-10">
+                    <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-[#1D1D1F] text-white text-[11px] font-semibold tracking-wide">
+                        <Video className="w-3 h-3 text-[#C8B6FF]" />
+                        THE SOCIAL VIDEO CLUB
+                    </span>
 
-                    <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-neutral-900 dark:text-white mb-3 leading-tight">
-                        Welcome back, <span className="text-neutral-500">{user?.name || 'Friend'}</span>
+                    <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.04em] leading-[0.98] text-[#1D1D1F] max-w-[490px]">
+                        Good chats start with a hello.
                     </h1>
 
-                    <p className="text-neutral-600 dark:text-neutral-400 text-sm sm:text-base max-w-md mx-auto mb-8 leading-relaxed font-normal">
-                        Connect instantly for 1-on-1 random WebRTC video calls with partners across the globe.
+                    <p className="text-sm sm:text-[15px] font-medium leading-[1.35] text-[#52525B] max-w-[410px]">
+                        Meet someone new face to face, or drop into a room that feels like your kind of crowd.
                     </p>
 
-                    {/* Searching State with Live Camera Preview & Glass Container */}
-                    {queueState === 'waiting' ? (
-                        <div className="w-full relative rounded-3xl overflow-hidden shadow-2xl border border-neutral-200/80 dark:border-neutral-800">
-                            
-                            {/* Background Camera Preview (Subtle / Live) */}
-                            {previewStream ? (
-                                <video
-                                    ref={previewVideoRef}
-                                    autoPlay
-                                    playsInline
-                                    muted
-                                    className="absolute inset-0 w-full h-full object-cover scale-x-[-1] opacity-40 blur-xs"
-                                />
-                            ) : (
-                                <div className="absolute inset-0 bg-neutral-900/50 backdrop-blur-md" />
-                            )}
+                    <button
+                        type="button"
+                        onClick={() => navigate('/home/match')}
+                        className="mt-1 inline-flex items-center gap-2.5 h-11 px-4 rounded-[12px] bg-[#1D1D1F] hover:bg-black text-white text-[13px] font-bold transition-all cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                    >
+                        <span>Find a match</span>
+                        <ArrowRight className="w-4 h-4" />
+                    </button>
+                </div>
 
-                            {/* Foreground Frosted Glass Card */}
-                            <div className="relative z-10 p-8 sm:p-10 bg-white/70 dark:bg-neutral-950/70 backdrop-blur-2xl text-center flex flex-col items-center gap-5 animate-in fade-in">
-                                
-                                <div className="relative flex items-center justify-center">
-                                    <div className="w-16 h-16 rounded-full border-3 border-neutral-300 dark:border-neutral-700 border-t-black dark:border-t-white animate-spin" />
-                                    <Sparkles className="w-6 h-6 text-neutral-900 dark:text-white absolute animate-pulse" />
+                {/* Right Hero Portrait */}
+                <div className="relative w-full h-56 sm:h-64 lg:h-full lg:w-[50%] shrink-0 overflow-hidden">
+                    <img
+                        src="/figma-assets/hero-portrait.png"
+                        alt="Friend smiling during a weeChat live video conversation"
+                        className="w-full h-full object-cover object-center"
+                    />
+                    <span className="absolute top-4 right-4 inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-[#1D1D1F]/90 backdrop-blur-md text-white text-[11px] font-semibold tracking-wide">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        VIDEO CHATS / 18+ ONLY
+                    </span>
+                </div>
+            </section>
+
+            {/* 2. Find your kind of chat — 3 Connection Mode Cards */}
+            <section className="flex flex-col gap-3.5">
+                <div>
+                    <h2 className="text-[22px] sm:text-[25px] font-bold tracking-[-0.02em] text-[#1D1D1F]">
+                        Find your kind of chat
+                    </h2>
+                    <p className="text-[13px] text-[#52525B] mt-0.5">
+                        Start with a format that feels right for you.
+                    </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Card 1: Random */}
+                    <button
+                        type="button"
+                        onClick={() => navigate('/home/match')}
+                        className="group text-left bg-white hover:bg-neutral-50/70 border border-neutral-200/80 hover:border-neutral-300 rounded-[16px] p-5 flex flex-col gap-2.5 transition-all shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                    >
+                        <div className="w-full flex items-center justify-between">
+                            <div className="w-9 h-9 rounded-[10px] bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
+                                <Globe className="w-5 h-5" />
+                            </div>
+                            <span className="text-[10px] font-bold tracking-[0.08em] text-[#636369] uppercase">
+                                01 / RANDOM MATCH
+                            </span>
+                        </div>
+                        <h3 className="text-[20px] font-bold tracking-tight text-[#1D1D1F]">Random</h3>
+                        <p className="text-xs text-[#52525B] leading-relaxed">
+                            One new person. A little less noise.
+                        </p>
+                        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 pt-1">
+                            <span>Explore</span>
+                            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                        </div>
+                    </button>
+
+                    {/* Card 2: Video Rooms */}
+                    <button
+                        type="button"
+                        onClick={() => navigate('/home/rooms')}
+                        className="group text-left bg-white hover:bg-neutral-50/70 border border-neutral-200/80 hover:border-neutral-300 rounded-[16px] p-5 flex flex-col gap-2.5 transition-all shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                    >
+                        <div className="w-full flex items-center justify-between">
+                            <div className="w-9 h-9 rounded-[10px] bg-rose-50 border border-rose-200/80 text-rose-700 flex items-center justify-center">
+                                <Tv className="w-5 h-5" />
+                            </div>
+                            <span className="text-[10px] font-bold tracking-[0.08em] text-[#636369] uppercase">
+                                02 / GROUP VIDEO
+                            </span>
+                        </div>
+                        <h3 className="text-[20px] font-bold tracking-tight text-[#1D1D1F]">Video rooms</h3>
+                        <p className="text-xs text-[#52525B] leading-relaxed">
+                            Join a public room or host one for your people.
+                        </p>
+                        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 pt-1">
+                            <span>Explore</span>
+                            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                        </div>
+                    </button>
+                </div>
+            </section>
+
+            {/* 3. Live Rooms Preview */}
+            <section className="flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1D1D1F]">
+                        Live rooms
+                    </h2>
+                    <button
+                        type="button"
+                        onClick={() => navigate('/home/rooms')}
+                        className="inline-flex items-center gap-1 text-[13px] font-bold text-[#0071E3] hover:underline cursor-pointer"
+                    >
+                        <span>Browse all rooms</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                </div>
+
+                {loadingRooms ? (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                        {[1, 2, 3].map((i) => (
+                            <div key={i} className="h-[75px] rounded-[15px] bg-white border border-neutral-200/80 animate-pulse" />
+                        ))}
+                    </div>
+                ) : liveRooms.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                        {liveRooms.map((room) => (
+                            <button
+                                key={room._id || room.roomId}
+                                type="button"
+                                onClick={() => navigate(`/home/rooms/${room.roomId}`)}
+                                className="group h-[75px] px-3 rounded-[15px] bg-white hover:bg-neutral-50 border border-neutral-200/80 hover:border-neutral-300 flex items-center gap-3 text-left transition-all shadow-2xs cursor-pointer"
+                            >
+                                <div className="w-10 h-10 rounded-[11px] bg-[#F2F2F7] border border-neutral-200/70 text-[#1D1D1F] flex items-center justify-center shrink-0">
+                                    <MessageSquare className="w-5 h-5 text-[#0071E3]" />
                                 </div>
-                                
-                                <div>
-                                    <h3 className="text-lg font-bold text-neutral-900 dark:text-white tracking-tight">
-                                        Looking for someone online...
-                                    </h3>
-                                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-xs mx-auto">
-                                        Camera is ready. Pairing with the next stranger...
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-[13px] font-bold text-[#1D1D1F] truncate">
+                                        {room.title}
+                                    </p>
+                                    <p className="text-[11px] text-[#52525B] truncate">
+                                        {room.category || 'Social'} · {room.participants?.length || 0} of {room.maxParticipants || 12} seats
                                     </p>
                                 </div>
-
-                                <button
-                                    type="button"
-                                    onClick={leaveQueue}
-                                    className="inline-flex items-center gap-1.5 mt-2 px-5 py-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-xs font-semibold cursor-pointer transition-all active:scale-95"
-                                >
-                                    <X className="w-3.5 h-3.5" />
-                                    <span>Cancel Search</span>
-                                </button>
-                            </div>
-                        </div>
-                    ) : (
-                        /* Idle State — Fast Start Button */
-                        <div className="w-full flex flex-col items-center gap-4">
-                            <button
-                                type="button"
-                                onClick={handleStartClick}
-                                className="w-full max-w-md py-4.5 rounded-full bg-black dark:bg-white text-white dark:text-black font-bold text-base sm:text-lg transition-all active:scale-[0.98] shadow-2xl hover:opacity-90 cursor-pointer flex items-center justify-center gap-3 group"
-                            >
-                                <Video className="w-5 h-5" />
-                                <span>Start 1-on-1 Matchmaking</span>
-                                <span className="group-hover:translate-x-1 transition-transform">→</span>
+                                <ArrowRight className="w-4 h-4 text-[#52525B] group-hover:text-black group-hover:translate-x-0.5 transition-all shrink-0" />
                             </button>
-
-                            <p className="text-xs text-neutral-400 font-medium">
-                                Press Spacebar in-call to instantly skip to the next stranger
-                            </p>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="rounded-[16px] bg-white border border-neutral-200/80 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                        <div>
+                            <p className="text-sm font-bold text-[#1D1D1F]">No public rooms live right now</p>
+                            <p className="text-xs text-[#52525B]">Start your own public lounge or private invite room.</p>
                         </div>
-                    )}
-
-                </div>
-            )}
-
-            {/* Post-Disconnect Safety Report Modal */}
-            {reportTarget && (
-                <ReportModal
-                    reportedUser={reportTarget.peer}
-                    callSessionId={reportTarget.roomId}
-                    onClose={() => setReportTarget(null)}
-                />
-            )}
-
+                        <button
+                            type="button"
+                            onClick={() => navigate('/home/rooms')}
+                            className="px-4 py-2 rounded-xl bg-[#1D1D1F] text-white text-xs font-bold hover:bg-black cursor-pointer shrink-0"
+                        >
+                            + Create or browse rooms
+                        </button>
+                    </div>
+                )}
+            </section>
         </div>
     );
 };

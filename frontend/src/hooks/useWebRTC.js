@@ -14,23 +14,57 @@ const ICE_SERVERS = {
 
 // Global persistent stream to prevent camera reload flicker on "Next"
 let persistentLocalStream = null;
+let prewarmEpoch = 0;
 
 /**
  * Pre-warm Camera & Mic so connection is instant (0ms delay)
  */
-export const prewarmMedia = async () => {
-    if (persistentLocalStream && persistentLocalStream.active && persistentLocalStream.getVideoTracks().length > 0) {
-        return persistentLocalStream;
+export const prewarmMedia = async ({ video = true, audio = true } = {}) => {
+    const startEpoch = prewarmEpoch;
+
+    if (persistentLocalStream && persistentLocalStream.active) {
+        const hasVideo = !video || persistentLocalStream.getVideoTracks().some((t) => t.readyState === 'live');
+        const hasAudio = !audio || persistentLocalStream.getAudioTracks().some((t) => t.readyState === 'live');
+        if (hasVideo && hasAudio) {
+            return persistentLocalStream;
+        }
     }
     try {
+        if (!video && !audio) return persistentLocalStream;
         const stream = await navigator.mediaDevices.getUserMedia({
-            video: {
-                width: { ideal: 640 },
-                height: { ideal: 360 },
-                frameRate: { ideal: 24 }
-            },
-            audio: true
+            video: video
+                ? {
+                      width: { ideal: 640 },
+                      height: { ideal: 360 },
+                      frameRate: { ideal: 24 }
+                  }
+                : false,
+            audio
         });
+
+        // If releasePrewarmMedia() ran while getUserMedia prompt/device was opening, release immediately
+        if (startEpoch !== prewarmEpoch) {
+            stream.getTracks().forEach((track) => track.stop());
+            return null;
+        }
+
+        if (persistentLocalStream && persistentLocalStream.active) {
+            stream.getTracks().forEach((track) => {
+                if (track.kind === 'video') {
+                    persistentLocalStream.getVideoTracks().forEach((oldT) => {
+                        oldT.stop();
+                        persistentLocalStream.removeTrack(oldT);
+                    });
+                } else if (track.kind === 'audio') {
+                    persistentLocalStream.getAudioTracks().forEach((oldT) => {
+                        oldT.stop();
+                        persistentLocalStream.removeTrack(oldT);
+                    });
+                }
+                persistentLocalStream.addTrack(track);
+            });
+            return persistentLocalStream;
+        }
         persistentLocalStream = stream;
         return stream;
     } catch (err) {
@@ -40,13 +74,30 @@ export const prewarmMedia = async () => {
 };
 
 /**
+ * Release pre-warmed Camera & Mic hardware completely when outside an active call
+ */
+export const releasePrewarmMedia = () => {
+    prewarmEpoch += 1;
+    if (persistentLocalStream) {
+        persistentLocalStream.getTracks().forEach((track) => track.stop());
+        persistentLocalStream = null;
+    }
+};
+
+/**
  * Custom WebRTC Hook — 1-on-1 Instant P2P Video Call Engine
  */
 export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
     const [localStream, setLocalStream] = useState(persistentLocalStream);
     const [remoteStream, setRemoteStream] = useState(null);
-    const [audioMuted, setAudioMuted] = useState(false);
-    const [videoOff, setVideoOff] = useState(false);
+    const [audioMuted, setAudioMuted] = useState(() => {
+        const track = persistentLocalStream?.getAudioTracks?.()[0];
+        return track ? !track.enabled : false;
+    });
+    const [videoOff, setVideoOff] = useState(() => {
+        const track = persistentLocalStream?.getVideoTracks?.()[0];
+        return track ? !track.enabled : false;
+    });
     const [connectionState, setConnectionState] = useState('connecting'); // 'connecting' | 'connected' | 'disconnected'
 
     const peerConnectionRef = useRef(null);

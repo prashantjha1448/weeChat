@@ -51,7 +51,8 @@ export const getIceServers = async () => {
 
     // 2. Attempt retrieval via REST endpoint fallback using httpOnly cookie session
     try {
-        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3002/api';
+        const { getApiBaseUrl } = await import('../utils/networkConfig');
+        const apiUrl = getApiBaseUrl();
         const res = await fetch(`${apiUrl.replace(/\/$/, '')}/calls/ice-servers`, {
             credentials: 'include'
         });

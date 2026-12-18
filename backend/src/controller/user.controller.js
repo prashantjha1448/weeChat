@@ -10,6 +10,7 @@ import { generateAccessAndRefreshTokens } from '../utils/generateTokens.js'
 import { generateVerificationOtpService } from '../services/verification.service.js'
 import { env } from '../config/env.js';
 import { validateAgeAndConsent } from '../utils/ageValidation.js';
+import { normalizeAndValidateMobile } from '../utils/mobileValidation.js';
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -189,7 +190,7 @@ const getCookieOptions = () => {
 
 const registerUser = async(req , res) => {
 
-   const {name , username , email , dob , gender , password, ageConsentAccepted} = req.body;
+   const {name , username , email , mobile_Number , dob , gender , password, ageConsentAccepted} = req.body;
 
    // Enforce mandatory DOB (>= 18) and Terms/Privacy consent in strict order
    const ageCheck = validateAgeAndConsent({ dob, ageConsentAccepted }, { requireConsent: true });
@@ -201,21 +202,40 @@ const registerUser = async(req , res) => {
     throw new ApiError(400 , "All required fields must be provided");
    }
 
-   const IsAlreadyUSerExisted =  await UserModel.findOne({$or:[
-    {email: email.toLowerCase()},
-    {username: username.toLowerCase()}
-   ]});
+   const mobileCheck = normalizeAndValidateMobile(mobile_Number);
+   if (!mobileCheck.valid) {
+    throw new ApiError(400, mobileCheck.message);
+   }
+
+   const normalizedEmail = email.toLowerCase().trim();
+   const normalizedUsername = username.toLowerCase().trim();
+   const uniquenessOr = [
+    { email: normalizedEmail },
+    { username: normalizedUsername }
+   ];
+   if (mobileCheck.value) {
+    uniquenessOr.push({ mobile_Number: mobileCheck.value });
+   }
+
+   const IsAlreadyUSerExisted = await UserModel.findOne({ $or: uniquenessOr });
 
    if(IsAlreadyUSerExisted){
-    throw new ApiError(409 , "User with this email or username already exists");
+    if (IsAlreadyUSerExisted.email === normalizedEmail) {
+     throw new ApiError(409, "An account with this email already exists");
+    }
+    if (IsAlreadyUSerExisted.username === normalizedUsername) {
+     throw new ApiError(409, "An account with this username already exists");
+    }
+    throw new ApiError(409, "An account with this mobile number already exists");
    }
 
    const HashPassword = await bcrypt.hash(password, 12);
 
    const NewUser = await UserModel.create({
     name,
-    email: email.toLowerCase(),
-    username: username.toLowerCase(),
+    email: normalizedEmail,
+    username: normalizedUsername,
+    ...(mobileCheck.value ? { mobile_Number: mobileCheck.value } : {}),
     dob: ageCheck.parsedDob,
     ageConsentAccepted: true,
     gender,
@@ -252,14 +272,17 @@ const loginUser = async (req , res)=> {
     throw new ApiError(400 , "Invalid email or password");
   }
 
+  const mobileLoginCheck = normalizeAndValidateMobile(identifier);
+  const loginOr = [
+    {email : identifier.toLowerCase() },
+    {username : identifier.toLowerCase()} ,
+    {mobile_Number : mobileLoginCheck.valid && mobileLoginCheck.value ? mobileLoginCheck.value : identifier}
+  ];
+
   const User = await UserModel.findOne({
     isDeleted: { $ne: true },
     deletedAt: null,
-    $or : [
-      {email : identifier.toLowerCase() },
-      {username : identifier.toLowerCase()} ,
-      {mobile_Number : identifier}
-    ]
+    $or : loginOr
   }).select("+password");
 
   if (!User) {

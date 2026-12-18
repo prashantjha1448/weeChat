@@ -4,6 +4,23 @@ import { AppleGroupedList } from './components/AppleGroupedList';
 import { SegmentedControl } from './components/SegmentedControl';
 import { Check, MapPin, Crosshair, Plus, X, Globe, Tag } from 'lucide-react';
 
+const CALL_LANGUAGE_OPTIONS = [
+    'English',
+    'Hindi',
+    'Spanish',
+    'French',
+    'German',
+    'Arabic',
+    'Portuguese',
+    'Bengali',
+    'Tamil',
+    'Telugu',
+    'Marathi',
+    'Punjabi',
+    'Japanese',
+    'Korean'
+];
+
 const MatchPreferencesSettings = () => {
     const [gender, setGender] = useState('any');
     const [locationMode, setLocationMode] = useState('anywhere'); // anywhere, city, state, current_location
@@ -12,6 +29,8 @@ const MatchPreferencesSettings = () => {
     const [savedLocationText, setSavedLocationText] = useState('');
     const [minAge, setMinAge] = useState(18);
     const [maxAge, setMaxAge] = useState(60);
+    const [selectedLanguages, setSelectedLanguages] = useState(['English']);
+    const [customLangInput, setCustomLangInput] = useState('');
 
     const [customTagInput, setCustomTagInput] = useState('');
     const [selectedInterests, setSelectedInterests] = useState([]);
@@ -50,6 +69,9 @@ const MatchPreferencesSettings = () => {
                     setSavedLocationText(data.locationText || data.city || (data.pincode ? `Pincode: ${data.pincode}` : ''));
                     setMinAge(data.ageRange?.minAge || 18);
                     setMaxAge(data.ageRange?.maxAge || 60);
+                    if (Array.isArray(data.languages) && data.languages.length > 0) {
+                        setSelectedLanguages(data.languages);
+                    }
                     if (data.interests && Array.isArray(data.interests)) {
                         setSelectedInterests(data.interests);
                     }
@@ -95,42 +117,74 @@ const MatchPreferencesSettings = () => {
     }, []);
 
     // Change Handlers
+    const buildPrefPayload = (overrides = {}) => ({
+        gender,
+        targetLocationMode: locationMode,
+        locationText: locationInput,
+        pincode,
+        ageRange: { minAge, maxAge },
+        languages: selectedLanguages,
+        interests: selectedInterests,
+        ...overrides
+    });
+
+    const handleToggleLanguage = (lang) => {
+        const exists = selectedLanguages.includes(lang);
+        let next;
+        if (exists) {
+            // Always keep at least 1 language selected
+            next = selectedLanguages.length > 1 ? selectedLanguages.filter((l) => l !== lang) : selectedLanguages;
+        } else {
+            if (selectedLanguages.length >= 10) {
+                setLocToast('Maximum 10 call languages allowed');
+                setTimeout(() => setLocToast(''), 2500);
+                return;
+            }
+            next = [...selectedLanguages, lang];
+        }
+        setSelectedLanguages(next);
+        localStorage.setItem('nexus_match_lang', next.join(', '));
+        triggerAutoSave(buildPrefPayload({ languages: next }));
+    };
+
+    const handleAddCustomLanguage = (e) => {
+        if (e) e.preventDefault();
+        const lang = customLangInput.trim();
+        if (!lang) return;
+        if (selectedLanguages.some((l) => l.toLowerCase() === lang.toLowerCase())) {
+            setCustomLangInput('');
+            return;
+        }
+        if (selectedLanguages.length >= 10) {
+            setLocToast('Maximum 10 call languages allowed');
+            setTimeout(() => setLocToast(''), 2500);
+            return;
+        }
+        const next = [...selectedLanguages, lang];
+        setSelectedLanguages(next);
+        setCustomLangInput('');
+        localStorage.setItem('nexus_match_lang', next.join(', '));
+        triggerAutoSave(buildPrefPayload({ languages: next }));
+    };
+
     const handleGenderChange = (val) => {
         setGender(val);
-        triggerAutoSave({
-            gender: val,
-            targetLocationMode: locationMode,
-            locationText: locationInput,
-            pincode,
-            ageRange: { minAge, maxAge },
-            interests: selectedInterests
-        });
+        triggerAutoSave(buildPrefPayload({ gender: val }));
     };
 
     const handleLocationModeChange = (val) => {
         setLocationMode(val);
-        triggerAutoSave({
-            gender,
-            targetLocationMode: val,
-            locationText: locationInput,
-            pincode,
-            ageRange: { minAge, maxAge },
-            interests: selectedInterests
-        });
+        triggerAutoSave(buildPrefPayload({ targetLocationMode: val }));
     };
 
     const handleSaveLocation = () => {
         const text = locationInput.trim();
         setSavedLocationText(text || (pincode ? `Pincode: ${pincode}` : 'Saved'));
-        triggerAutoSave({
-            gender,
-            targetLocationMode: locationMode,
+        triggerAutoSave(buildPrefPayload({
             locationText: text,
             city: text,
-            pincode: pincode.trim(),
-            ageRange: { minAge, maxAge },
-            interests: selectedInterests
-        });
+            pincode: pincode.trim()
+        }));
         setLocToast('Location saved!');
         setTimeout(() => setLocToast(''), 2500);
     };
@@ -152,15 +206,12 @@ const MatchPreferencesSettings = () => {
                 setSavedLocationText('Current GPS Location');
                 setIsDetectingLoc(false);
 
-                triggerAutoSave({
-                    gender,
+                triggerAutoSave(buildPrefPayload({
                     targetLocationMode: 'current_location',
                     locationText: locStr,
                     lat: latitude,
-                    lng: longitude,
-                    ageRange: { minAge, maxAge },
-                    interests: selectedInterests
-                });
+                    lng: longitude
+                }));
                 setLocationMode('current_location');
                 setLocToast('Current location detected & saved!');
                 setTimeout(() => setLocToast(''), 3000);
@@ -177,27 +228,13 @@ const MatchPreferencesSettings = () => {
     const handleMinAgeChange = (val) => {
         const num = Math.max(18, Math.min(Number(val) || 18, maxAge));
         setMinAge(num);
-        triggerAutoSave({
-            gender,
-            targetLocationMode: locationMode,
-            locationText: locationInput,
-            pincode,
-            ageRange: { minAge: num, maxAge },
-            interests: selectedInterests
-        });
+        triggerAutoSave(buildPrefPayload({ ageRange: { minAge: num, maxAge } }));
     };
 
     const handleMaxAgeChange = (val) => {
         const num = Math.max(minAge, Math.min(Number(val) || 60, 99));
         setMaxAge(num);
-        triggerAutoSave({
-            gender,
-            targetLocationMode: locationMode,
-            locationText: locationInput,
-            pincode,
-            ageRange: { minAge, maxAge: num },
-            interests: selectedInterests
-        });
+        triggerAutoSave(buildPrefPayload({ ageRange: { minAge, maxAge: num } }));
     };
 
     // Custom Tag Handlers
@@ -220,27 +257,13 @@ const MatchPreferencesSettings = () => {
         const next = [...selectedInterests, tag];
         setSelectedInterests(next);
         setCustomTagInput('');
-        triggerAutoSave({
-            gender,
-            targetLocationMode: locationMode,
-            locationText: locationInput,
-            pincode,
-            ageRange: { minAge, maxAge },
-            interests: next
-        });
+        triggerAutoSave(buildPrefPayload({ interests: next }));
     };
 
     const handleRemoveTag = (tag) => {
         const next = selectedInterests.filter((x) => x !== tag);
         setSelectedInterests(next);
-        triggerAutoSave({
-            gender,
-            targetLocationMode: locationMode,
-            locationText: locationInput,
-            pincode,
-            ageRange: { minAge, maxAge },
-            interests: next
-        });
+        triggerAutoSave(buildPrefPayload({ interests: next }));
     };
 
     const handleToggleSuggestedTag = (tag) => {
@@ -256,14 +279,7 @@ const MatchPreferencesSettings = () => {
             next = [...selectedInterests, tag];
         }
         setSelectedInterests(next);
-        triggerAutoSave({
-            gender,
-            targetLocationMode: locationMode,
-            locationText: locationInput,
-            pincode,
-            ageRange: { minAge, maxAge },
-            interests: next
-        });
+        triggerAutoSave(buildPrefPayload({ interests: next }));
     };
 
     if (isLoading) {
@@ -281,7 +297,7 @@ const MatchPreferencesSettings = () => {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Match Preferences</h1>
+                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">Match Preferences</h1>
                     <p className="text-sm text-[#52525B] mt-1 font-normal">
                         Configure candidate filtering for 1-on-1 random video queueing
                     </p>
@@ -488,14 +504,7 @@ const MatchPreferencesSettings = () => {
                                     type="button"
                                     onClick={() => {
                                         setSelectedInterests([]);
-                                        triggerAutoSave({
-                                            gender,
-                                            targetLocationMode: locationMode,
-                                            locationText: locationInput,
-                                            pincode,
-                                            ageRange: { minAge, maxAge },
-                                            interests: []
-                                        });
+                                        triggerAutoSave(buildPrefPayload({ interests: [] }));
                                     }}
                                     className="text-[11px] text-red-600 hover:underline cursor-pointer"
                                 >
@@ -557,6 +566,62 @@ const MatchPreferencesSettings = () => {
                             </div>
                         </div>
                     )}
+                </div>
+            </AppleGroupedList>
+            {/* 4. Call Languages (Multiple Selection) */}
+            <AppleGroupedList
+                header="CALL LANGUAGES"
+                footer="Select one or more languages you want to use during random video calls."
+            >
+                <div className="p-4 sm:p-5 flex flex-col gap-4">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#1D1D1F]">
+                            <Globe className="w-4 h-4 text-[#0071E3]" />
+                            <span>Selected languages ({selectedLanguages.length}/10)</span>
+                        </div>
+                        <span className="text-[11px] font-medium text-[#52525B] truncate max-w-[220px]">
+                            {selectedLanguages.join(', ')}
+                        </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                        {Array.from(new Set([...CALL_LANGUAGE_OPTIONS, ...selectedLanguages])).map((lang) => {
+                            const active = selectedLanguages.includes(lang);
+                            return (
+                                <button
+                                    key={lang}
+                                    type="button"
+                                    onClick={() => handleToggleLanguage(lang)}
+                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer border ${
+                                        active
+                                            ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]'
+                                            : 'bg-neutral-100 text-[#1D1D1F] border-neutral-200 hover:bg-neutral-200'
+                                    }`}
+                                >
+                                    {active ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3 text-[#52525B]" />}
+                                    <span>{lang}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <form onSubmit={handleAddCustomLanguage} className="flex gap-2 pt-2 border-t border-neutral-100">
+                        <input
+                            type="text"
+                            placeholder="Add another language (e.g. Gujarati, Urdu, Italian)..."
+                            value={customLangInput}
+                            onChange={(e) => setCustomLangInput(e.target.value)}
+                            maxLength={35}
+                            className="flex-1 px-3.5 py-2 bg-neutral-100 border border-neutral-200 rounded-xl text-xs font-semibold text-[#1D1D1F] focus:bg-white focus:outline-none focus:ring-2 focus:ring-black transition-all"
+                        />
+                        <button
+                            type="submit"
+                            disabled={!customLangInput.trim() || selectedLanguages.length >= 10}
+                            className="px-4 py-2 bg-[#1D1D1F] text-white rounded-xl text-xs font-semibold hover:bg-neutral-800 transition-all cursor-pointer disabled:opacity-40"
+                        >
+                            Add
+                        </button>
+                    </form>
                 </div>
             </AppleGroupedList>
         </div>

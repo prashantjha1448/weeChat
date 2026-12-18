@@ -372,3 +372,12 @@ html, body {
     transform: none !important;
   }
 }
+
+/* Native Modal Dialogs & Navigation Drawer Scroll-Lock */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

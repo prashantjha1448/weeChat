@@ -12,6 +12,7 @@ import DataDeletionRequestModel from '../models/dataDeletionRequest.model.js';
 import ReportModel, { SEVERE_REPORT_REASONS } from '../models/report.model.js';
 import { deleteFromCloudinary } from './cloudinary.service.js';
 import ApiError from '../utils/ApiError.js';
+import { normalizeAndValidateMobile } from '../utils/mobileValidation.js';
 
 /**
  * Extract Cloudinary public_id from a Cloudinary delivery URL.
@@ -28,7 +29,7 @@ const extractCloudinaryPublicId = (url) => {
 
 // Fetch User Profile with fallback to User basic details
 export const getUserProfileService = async (userId) => {
-    let profile = await ProfileModel.findOne({ userId }).populate('userId', 'name username email gender dob avatar');
+    let profile = await ProfileModel.findOne({ userId }).populate('userId', 'name username email mobile_Number gender dob avatar');
 
     if (!profile) {
         // Fallback initialization if profile doesn't exist yet
@@ -40,12 +41,24 @@ export const getUserProfileService = async (userId) => {
         profile = await ProfileModel.create({
             userId: user._id,
             displayName: user.name,
+            avatar: user.avatar || '',
             gender: user.gender,
             dob: user.dob
         });
+        profile = await ProfileModel.findById(profile._id).populate('userId', 'name username email mobile_Number gender dob avatar');
+    } else if (!profile.avatar && profile.userId?.avatar) {
+        profile.avatar = profile.userId.avatar;
     }
 
     return profile;
+};
+
+const sanitizeSocialValue = (val) => {
+    if (typeof val !== 'string') return '';
+    const trimmed = val.trim().slice(0, 180);
+    if (!trimmed) return '';
+    if (/^(javascript|data|vbscript):/i.test(trimmed)) return '';
+    return trimmed;
 };
 
 // Create or Update Profile details (Mass-Assignment Protected)
@@ -60,11 +73,54 @@ export const createOrUpdateProfileService = async (userId, profileData = {}) => 
         }
     }
 
+    if (profileData.socialLinks && typeof profileData.socialLinks === 'object') {
+        const platforms = ['whatsapp', 'facebook', 'instagram', 'x'];
+        for (const platform of platforms) {
+            if (profileData.socialLinks[platform] !== undefined) {
+                safePayload[`socialLinks.${platform}`] = sanitizeSocialValue(profileData.socialLinks[platform]);
+            }
+        }
+    }
+
+    // Validate and enforce one-account-per-mobile uniqueness before modifying profile or user
+    const userSetPayload = {};
+    const userUnsetPayload = {};
+
+    if (profileData.mobile_Number !== undefined) {
+        const mobileCheck = normalizeAndValidateMobile(profileData.mobile_Number);
+        if (!mobileCheck.valid) {
+            throw new ApiError(400, mobileCheck.message);
+        }
+
+        if (mobileCheck.value) {
+            const existingMobileOwner = await UserModel.findOne({
+                mobile_Number: mobileCheck.value,
+                _id: { $ne: userId }
+            });
+            if (existingMobileOwner) {
+                throw new ApiError(409, "This mobile number is already linked to another account. Only one account is allowed per mobile number.");
+            }
+            userSetPayload.mobile_Number = mobileCheck.value;
+        } else {
+            userUnsetPayload.mobile_Number = 1;
+        }
+    }
+
+    if (safePayload.avatar !== undefined) userSetPayload.avatar = safePayload.avatar;
+    if (safePayload.displayName) userSetPayload.name = safePayload.displayName;
+
+    if (Object.keys(userSetPayload).length > 0 || Object.keys(userUnsetPayload).length > 0) {
+        const userUpdateQuery = {};
+        if (Object.keys(userSetPayload).length > 0) userUpdateQuery.$set = userSetPayload;
+        if (Object.keys(userUnsetPayload).length > 0) userUpdateQuery.$unset = userUnsetPayload;
+        await UserModel.findByIdAndUpdate(userId, userUpdateQuery, { runValidators: true });
+    }
+
     const updatedProfile = await ProfileModel.findOneAndUpdate(
         { userId },
         { $set: safePayload },
         { new: true, upsert: true, runValidators: true }
-    );
+    ).populate('userId', 'name username email mobile_Number gender dob avatar');
 
     return updatedProfile;
 };

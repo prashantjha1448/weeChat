@@ -8,6 +8,7 @@ import CustomRoomModel from '../models/customRoom.model.js';
 import ChatMessageModel from '../models/chatMessage.model.js';
 import ReportModel from '../models/report.model.js';
 import { parseUserAgent } from '../utils/geoIp.js';
+import { normalizeAndValidateMobile } from '../utils/mobileValidation.js';
 
 const formatDuration = (ms) => {
     if (!ms || ms <= 0) return 'Just logged in';
@@ -123,11 +124,22 @@ export const createUserAdmin = async (req, res) => {
             return res.status(400).json({ success: false, statusCode: 400, message: "Required fields missing" });
         }
 
-        const existing = await UserModel.findOne({
-            $or: [{ email: email.toLowerCase().trim() }, { username: username.toLowerCase().trim() }]
-        });
+        const mobileCheck = normalizeAndValidateMobile(mobile_Number);
+        if (!mobileCheck.valid) {
+            return res.status(400).json({ success: false, statusCode: 400, message: mobileCheck.message });
+        }
+
+        const uniquenessOr = [
+            { email: email.toLowerCase().trim() },
+            { username: username.toLowerCase().trim() }
+        ];
+        if (mobileCheck.value) {
+            uniquenessOr.push({ mobile_Number: mobileCheck.value });
+        }
+
+        const existing = await UserModel.findOne({ $or: uniquenessOr });
         if (existing) {
-            return res.status(409).json({ success: false, statusCode: 409, message: "Email or username already exists" });
+            return res.status(409).json({ success: false, statusCode: 409, message: "Email, username, or mobile number already exists" });
         }
 
         const hashedPassword = await bcrypt.hash(password, 12);
@@ -138,7 +150,7 @@ export const createUserAdmin = async (req, res) => {
             password: hashedPassword,
             gender,
             dob: dob ? new Date(dob) : undefined,
-            mobile_Number: mobile_Number || undefined,
+            mobile_Number: mobileCheck.value || undefined,
             role: role === 'moderator' ? 'moderator' : 'user',
             isVerified: true
         });
@@ -182,10 +194,23 @@ export const updateUserAdmin = async (req, res) => {
             user.email = email.toLowerCase().trim();
         }
 
+        if (mobile_Number !== undefined) {
+            const mobileCheck = normalizeAndValidateMobile(mobile_Number);
+            if (!mobileCheck.valid) {
+                return res.status(400).json({ success: false, statusCode: 400, message: mobileCheck.message });
+            }
+            if (mobileCheck.value) {
+                const exists = await UserModel.findOne({ mobile_Number: mobileCheck.value, _id: { $ne: userId } });
+                if (exists) return res.status(409).json({ success: false, statusCode: 409, message: "Mobile number in use by another account" });
+                user.mobile_Number = mobileCheck.value;
+            } else {
+                user.mobile_Number = undefined;
+            }
+        }
+
         if (name) user.name = name.trim();
         if (gender) user.gender = gender;
         if (dob !== undefined) user.dob = dob ? new Date(dob) : undefined;
-        if (mobile_Number !== undefined) user.mobile_Number = mobile_Number;
         if (role && ['user', 'moderator'].includes(role)) user.role = role;
 
         await user.save();

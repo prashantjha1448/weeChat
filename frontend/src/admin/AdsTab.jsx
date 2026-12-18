@@ -12,8 +12,7 @@ import {
     Monitor,
     Save,
     CheckCircle2,
-    RefreshCw,
-    Sparkles
+    RefreshCw
 } from 'lucide-react';
 import { getAdminAds, updateAdminAds, toggleAdPlacement } from './admin.api.js';
 import { toast } from 'sonner';
@@ -380,7 +379,7 @@ const AdsTab = () => {
                                                         />
                                                     ) : (
                                                         <div className="w-14 h-14 rounded-xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-white shrink-0">
-                                                            <Sparkles className="w-6 h-6" />
+                                                            <Megaphone className="w-6 h-6" />
                                                         </div>
                                                     )}
 

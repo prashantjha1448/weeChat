@@ -20,12 +20,14 @@ import {
     LifeBuoy,
     Scale,
     History,
-    Database
+    Database,
+    Trash2
 } from 'lucide-react';
 import {
     getSupportQueries,
     resolveSupportQuery,
     updateQueryStatus,
+    deleteSupportQuery,
     getAbuseReports,
     getAbuseReportDetail,
     updateAbuseReportStatus,
@@ -35,11 +37,14 @@ import UserInspectorModal from './UserInspectorModal.jsx';
 import { toast } from 'sonner';
 
 /**
- * QueriesTab — Client Queries Resolution & Support Helpdesk
- * "aur client ki querry resolve kreyga"
+ * QueriesTab — Client Queries Resolution & Safety Moderation Helpdesk
  */
-const QueriesTab = () => {
-    const [activeSection, setActiveSection] = useState('tickets'); // 'tickets' | 'reports'
+const QueriesTab = ({ initialSection = 'tickets' }) => {
+    const [activeSection, setActiveSection] = useState(initialSection); // 'tickets' | 'reports'
+
+    useEffect(() => {
+        setActiveSection(initialSection);
+    }, [initialSection]);
     const [tickets, setTickets] = useState([]);
     const [reports, setReports] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -220,6 +225,17 @@ const QueriesTab = () => {
         setResolvingTicket(ticket);
         setResolutionText(ticket.adminResponse || '');
         setResolutionStatus(ticket.status === 'resolved' ? 'resolved' : 'resolved');
+    };
+
+    const handleDeleteTicket = async (ticketId) => {
+        if (!window.confirm('Permanently delete this query from database?')) return;
+        try {
+            await deleteSupportQuery(ticketId);
+            toast.success('Query deleted from database');
+            fetchTickets();
+        } catch (err) {
+            toast.error(err.response?.data?.message || 'Failed to delete query');
+        }
     };
 
     const handleSubmitResolution = async (e) => {
@@ -626,6 +642,15 @@ const QueriesTab = () => {
                                             </div>
 
                                             <div className="flex items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDeleteTicket(ticket._id)}
+                                                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-900/40 text-xs font-bold hover:bg-rose-100 transition-colors cursor-pointer"
+                                                    title="Remove query from database"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                    Delete
+                                                </button>
                                                 <button
                                                     onClick={() => handleOpenResolveModal(ticket)}
                                                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black dark:bg-white text-white dark:text-black text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer shadow-sm"

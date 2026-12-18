@@ -16,7 +16,6 @@ const Home = lazy(() => import("./pages/HomePage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const HistoryPage = lazy(() => import("./pages/HistoryPage"));
-const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const SupportPage = lazy(() => import("./pages/SupportPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const VideoCallScreen = lazy(() => import("./components/VideoCallScreen"));
@@ -24,7 +23,8 @@ const Register = lazy(() => import("./components/Register"));
 const Login = lazy(() => import("./components/Login"));
 const RoomsDashboardPage = lazy(() => import("./pages/RoomsDashboardPage"));
 const CustomRoomView = lazy(() => import("./components/CustomRoomView"));
-const MultiSlotPage = lazy(() => import("./pages/MultiSlotPage"));
+const MatchPage = lazy(() => import("./pages/MatchPage"));
+const SafetyCenterPage = lazy(() => import("./pages/SafetyCenterPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 // Settings Features & Sub-pages (lazy)
@@ -32,7 +32,6 @@ const AccountSecuritySettings = lazy(() => import("./features/settings/AccountSe
 const MatchPreferencesSettings = lazy(() => import("./features/settings/MatchPreferencesSettings"));
 const CallSettingsSettings = lazy(() => import("./features/settings/CallSettingsSettings"));
 const PrivacySafetySettings = lazy(() => import("./features/settings/PrivacySafetySettings"));
-const NotificationsSettings = lazy(() => import("./features/settings/NotificationsSettings"));
 const AppearanceLanguageSettings = lazy(() => import("./features/settings/AppearanceLanguageSettings"));
 const HelpLegalSettings = lazy(() => import("./features/settings/HelpLegalSettings"));
 
@@ -142,12 +141,7 @@ const Routes = createBrowserRouter([
     {
         element: <ProtectedLayouts />,
         children: [
-            // Multi-Slot (3 Strangers Grid) Fullscreen Route
-            {
-                path: 'multi',
-                element: <MultiSlotPage />
-            },
-            // App Navigation Routes (AppLayout with sticky Navbar & MobileTabBar)
+            // App Navigation Routes (AppLayout with DesktopSidebar, TopBar & MobileTabBar)
             {
                 path: 'home',
                 element: <AppLayout />,
@@ -157,12 +151,20 @@ const Routes = createBrowserRouter([
                         element: <Home />
                     },
                     {
+                        path: 'match',
+                        element: <MatchPage />
+                    },
+                    {
                         path: 'history',
                         element: <HistoryPage />
                     },
                     {
-                        path: 'notifications',
-                        element: <NotificationsPage />
+                        path: 'messages',
+                        element: <HistoryPage />
+                    },
+                    {
+                        path: 'safety',
+                        element: <SafetyCenterPage />
                     },
                     {
                         path: 'profile',
@@ -207,10 +209,6 @@ const Routes = createBrowserRouter([
                             {
                                 path: 'privacy/reports',
                                 element: <MyReportsSubPage />
-                            },
-                            {
-                                path: 'notifications',
-                                element: <NotificationsSettings />
                             },
                             {
                                 path: 'appearance',

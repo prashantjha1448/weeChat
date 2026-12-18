@@ -57,6 +57,12 @@ const ProfileSchema = new mongoose.Schema({
         default: "",
         maxlength: [250, "Bio cannot exceed 250 characters"],
         trim: true
+    },
+    socialLinks: {
+        whatsapp: { type: String, default: "", trim: true, maxlength: 180 },
+        facebook: { type: String, default: "", trim: true, maxlength: 180 },
+        instagram: { type: String, default: "", trim: true, maxlength: 180 },
+        x: { type: String, default: "", trim: true, maxlength: 180 }
     }
 }, {
     timestamps: true

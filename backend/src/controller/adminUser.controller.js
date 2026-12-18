@@ -8,6 +8,7 @@ import ReportModel from '../models/report.model.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import ApiError from '../utils/ApiError.js';
 import { parseUserAgent, getRequestLocation } from '../utils/geoIp.js';
+import { normalizeAndValidateMobile } from '../utils/mobileValidation.js';
 
 // Format session duration into friendly string
 const formatDuration = (ms) => {
@@ -112,15 +113,23 @@ export const createUserAdmin = async (req, res) => {
         throw new ApiError(400, "Name, username, email, password, and gender are required");
     }
 
-    const existingUser = await UserModel.findOne({
-        $or: [
-            { email: email.toLowerCase().trim() },
-            { username: username.toLowerCase().trim() }
-        ]
-    });
+    const mobileCheck = normalizeAndValidateMobile(mobile_Number);
+    if (!mobileCheck.valid) {
+        throw new ApiError(400, mobileCheck.message);
+    }
+
+    const uniquenessOr = [
+        { email: email.toLowerCase().trim() },
+        { username: username.toLowerCase().trim() }
+    ];
+    if (mobileCheck.value) {
+        uniquenessOr.push({ mobile_Number: mobileCheck.value });
+    }
+
+    const existingUser = await UserModel.findOne({ $or: uniquenessOr });
 
     if (existingUser) {
-        throw new ApiError(409, "User with this email or username already exists");
+        throw new ApiError(409, "User with this email, username, or mobile number already exists");
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
@@ -132,7 +141,7 @@ export const createUserAdmin = async (req, res) => {
         password: hashedPassword,
         gender,
         dob: dob ? new Date(dob) : undefined,
-        mobile_Number: mobile_Number || undefined,
+        mobile_Number: mobileCheck.value || undefined,
         role: role && ['user', 'moderator', 'admin'].includes(role) ? role : 'user',
         isVerified: true
     });
@@ -155,7 +164,7 @@ export const updateUserAdmin = async (req, res) => {
         throw new ApiError(404, "User not found");
     }
 
-    // Uniqueness validation if username or email changes
+    // Uniqueness validation if username, email, or mobile changes
     if (username && username.toLowerCase().trim() !== user.username) {
         const usernameExists = await UserModel.findOne({
             username: username.toLowerCase().trim(),
@@ -174,10 +183,26 @@ export const updateUserAdmin = async (req, res) => {
         user.email = email.toLowerCase().trim();
     }
 
+    if (mobile_Number !== undefined) {
+        const mobileCheck = normalizeAndValidateMobile(mobile_Number);
+        if (!mobileCheck.valid) {
+            throw new ApiError(400, mobileCheck.message);
+        }
+        if (mobileCheck.value) {
+            const mobileExists = await UserModel.findOne({
+                mobile_Number: mobileCheck.value,
+                _id: { $ne: userId }
+            });
+            if (mobileExists) throw new ApiError(409, "Mobile number already in use by another account");
+            user.mobile_Number = mobileCheck.value;
+        } else {
+            user.mobile_Number = undefined;
+        }
+    }
+
     if (name) user.name = name.trim();
     if (gender && ['male', 'female', 'other'].includes(gender)) user.gender = gender;
     if (dob) user.dob = new Date(dob);
-    if (mobile_Number !== undefined) user.mobile_Number = mobile_Number;
     if (role && ['user', 'moderator', 'admin'].includes(role)) user.role = role;
 
     await user.save();

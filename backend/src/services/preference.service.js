@@ -13,6 +13,7 @@ export const getUserPreferenceService = async (userId) => {
             userId,
             gender: "any",
             targetLocationMode: "anywhere",
+            languages: ["English"],
             interests: ["interest_tech", "interest_gaming"]
         });
     }
@@ -23,12 +24,31 @@ export const getUserPreferenceService = async (userId) => {
 // Create or Update Match Preferences (Mass-Assignment Protected)
 export const createOrUpdatePreferenceService = async (userId, preferenceData = {}) => {
     const safePayload = {};
-    const allowedKeys = ['gender', 'targetLocationMode', 'interests'];
+    const allowedKeys = [
+        'gender',
+        'targetLocationMode',
+        'locationText',
+        'city',
+        'state',
+        'pincode',
+        'lat',
+        'lng',
+        'ageRange',
+        'languages',
+        'interests'
+    ];
 
     for (const key of allowedKeys) {
         if (preferenceData[key] !== undefined) {
             safePayload[key] = preferenceData[key];
         }
+    }
+
+    if (Array.isArray(safePayload.languages)) {
+        safePayload.languages = safePayload.languages
+            .map((lang) => (typeof lang === 'string' ? lang.trim().slice(0, 40) : ''))
+            .filter(Boolean)
+            .slice(0, 10);
     }
 
     const updatedPreference = await MatchPreferenceModel.findOneAndUpdate(

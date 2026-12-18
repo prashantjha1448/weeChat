@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import { getSocketServerUrl } from '../utils/networkConfig';
 
 /**
  * Socket.io Client Service — Realtime Socket Connection Handler
@@ -7,16 +8,7 @@ let socket = null;
 
 export const initSocketClient = () => {
     if (!socket) {
-        const getSocketUrl = () => {
-            if (import.meta.env.VITE_SOCKET_URL) return import.meta.env.VITE_SOCKET_URL;
-            if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '');
-            if (typeof window !== 'undefined' && window.location.hostname.includes('vercel.app')) {
-                return 'https://weechat-api.onrender.com';
-            }
-            return 'http://localhost:3002';
-        };
-
-        socket = io(getSocketUrl(), {
+        socket = io(getSocketServerUrl(), {
             withCredentials: true,
             autoConnect: false,
             transports: ['websocket', 'polling']

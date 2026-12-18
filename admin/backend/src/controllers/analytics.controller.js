@@ -1,3 +1,5 @@
+import mongoose from 'mongoose';
+import { performance } from 'perf_hooks';
 import UserModel from '../models/user.model.js';
 import ProfileModel from '../models/profile.model.js';
 import AdminModel from '../models/admin.model.js';
@@ -6,7 +8,6 @@ import CallSessionModel from '../models/callSession.model.js';
 import CustomRoomModel from '../models/customRoom.model.js';
 import ChatMessageModel from '../models/chatMessage.model.js';
 import ReportModel from '../models/report.model.js';
-import TransactionModel from '../models/transaction.model.js';
 import AuthSessionModel from '../models/authSession.model.js';
 import SupportTicketModel from '../models/supportTicket.model.js';
 
@@ -15,34 +16,41 @@ export const getPlatformStats = async (req, res) => {
         const now = new Date();
         const fifteenMinsAgo = new Date(Date.now() - 15 * 60 * 1000);
 
-        // Client User Filter: Strictly exclude admin accounts
-        const userFilter = { deletedAt: null, role: { $nin: ['admin', 'superadmin'] } };
+        // Client User Filter: Strictly exclude admin & deleted accounts
+        const userFilter = { deletedAt: null, isDeleted: { $ne: true }, role: { $nin: ['admin', 'superadmin'] } };
+
+        // Measure genuine MongoDB ping latency
+        let dbPingMs = null;
+        if (mongoose.connection.readyState === 1 && mongoose.connection.db) {
+            const pingStart = performance.now();
+            await mongoose.connection.db.admin().ping();
+            dbPingMs = Math.max(1, Math.round(performance.now() - pingStart));
+        }
 
         const [
             totalUsers,
             activeBannedUsers,
-            totalAdminsCount,
+            adminsList,
             totalCallsCompleted,
             callDurationAgg,
             totalRooms,
             activeRooms,
             totalMessages,
             pendingReports,
-            openQueries,
+            openQueriesRaw,
             maleCount,
             femaleCount,
             otherGenderCount,
-            activeSessionsCount,
-            usersWithDob,
-            txSummary,
+            activeSessions,
+            clientUsers,
             recentAdminLogs,
-            recentTickets,
+            recentTicketsRaw,
             recentReports,
-            profileGeoList
+            allProfiles
         ] = await Promise.all([
             UserModel.countDocuments(userFilter),
             UserModel.countDocuments({ ...userFilter, isBanned: true }),
-            AdminModel.countDocuments({ isActive: true }),
+            AdminModel.find().select('name username email role isActive lastLoginAt lastLoginIp createdAt').sort({ createdAt: -1 }).lean(),
             CallSessionModel.countDocuments(),
             CallSessionModel.aggregate([
                 { $group: { _id: null, totalSeconds: { $sum: '$duration' } } }
@@ -50,57 +58,78 @@ export const getPlatformStats = async (req, res) => {
             CustomRoomModel.countDocuments(),
             CustomRoomModel.countDocuments({ isActive: true }),
             ChatMessageModel.countDocuments(),
-            ReportModel.countDocuments({ status: "pending" }),
-            SupportTicketModel.countDocuments({ status: { $in: ["open", "in_progress"] } }),
+            ReportModel.countDocuments({ status: 'pending' }),
+            SupportTicketModel.find({ status: { $in: ['open', 'in_progress'] } })
+                .populate({
+                    path: 'userId',
+                    match: { deletedAt: null, isDeleted: { $ne: true }, role: { $nin: ['admin', 'superadmin'] } },
+                    select: '_id'
+                })
+                .select('userId')
+                .lean(),
             UserModel.countDocuments({ ...userFilter, gender: 'male' }),
             UserModel.countDocuments({ ...userFilter, gender: 'female' }),
             UserModel.countDocuments({ ...userFilter, gender: 'other' }),
-            AuthSessionModel.countDocuments({
+            AuthSessionModel.find({
                 revokedAt: null,
+                expiresAt: { $gt: now },
                 updatedAt: { $gte: fifteenMinsAgo }
-            }),
-            UserModel.find(userFilter).select('dob gender createdAt'),
-            TransactionModel.aggregate([
-                {
-                    $group: {
-                        _id: '$status',
-                        count: { $sum: 1 },
-                        totalAmount: { $sum: '$amount' }
-                    }
-                }
-            ]),
-            AdminLogModel.find().sort({ createdAt: -1 }).limit(15),
-            SupportTicketModel.find({ status: { $in: ["open", "in_progress"] } })
-                .populate('userId', 'name email username avatar')
+            })
+                .populate({
+                    path: 'userId',
+                    match: { deletedAt: null, isDeleted: { $ne: true }, role: { $nin: ['admin', 'superadmin'] } },
+                    select: 'name username email avatar'
+                })
+                .sort({ updatedAt: -1 })
+                .lean(),
+            UserModel.find(userFilter).select('_id dob gender createdAt').lean(),
+            AdminLogModel.find().sort({ createdAt: -1 }).limit(30).lean(),
+            SupportTicketModel.find({ status: { $in: ['open', 'in_progress'] } })
+                .populate({
+                    path: 'userId',
+                    match: { deletedAt: null, isDeleted: { $ne: true }, role: { $nin: ['admin', 'superadmin'] } },
+                    select: 'name email username avatar'
+                })
                 .sort({ createdAt: -1 })
-                .limit(5),
-            ReportModel.find({ status: "pending" })
+                .limit(10)
+                .lean(),
+            ReportModel.find({ status: 'pending' })
                 .populate({ path: 'reporter', select: 'name username', strictPopulate: false })
                 .populate({ path: 'reportedUser', select: 'name username avatar isBanned', strictPopulate: false })
                 .sort({ priorityScore: -1, createdAt: -1 })
-                .limit(5),
-            ProfileModel.find({ city: { $exists: true, $ne: '' } }).select('city state country').limit(50)
+                .limit(5)
+                .lean(),
+            ProfileModel.find({}).select('userId city state country').lean()
         ]);
 
-        const activeUsersNow = activeSessionsCount || 0;
+        // Filter real user-owned support tickets only
+        const recentTickets = recentTicketsRaw.filter((t) => Boolean(t.userId));
+        const openQueries = openQueriesRaw.filter((t) => Boolean(t.userId)).length;
+
+        // Real Live Online users = unique non-deleted client users with active session in last 15 min
+        const validActiveSessions = activeSessions.filter((s) => Boolean(s.userId));
+        const onlineUserIds = new Set(validActiveSessions.map((s) => String(s.userId._id)));
+        const activeUsersNow = onlineUserIds.size;
+
+        // Gender breakdown from real users
         const validTotalUsers = Math.max(1, totalUsers);
+        const unspecifiedGenderCount = Math.max(0, totalUsers - (maleCount + femaleCount + otherGenderCount));
         const malePercent = totalUsers > 0 ? Math.round((maleCount / validTotalUsers) * 100) : 0;
         const femalePercent = totalUsers > 0 ? Math.round((femaleCount / validTotalUsers) * 100) : 0;
-        const otherPercent = totalUsers > 0 ? Math.max(0, 100 - (malePercent + femalePercent)) : 0;
+        const otherPercent = totalUsers > 0 ? Math.round((otherGenderCount / validTotalUsers) * 100) : 0;
+        const unspecifiedGenderPercent = totalUsers > 0 ? Math.max(0, 100 - (malePercent + femalePercent + otherPercent)) : 0;
 
-        // Age Demographics dynamically calculated from genuine client dob
-        const ageGroups = { '18-24': 0, '25-34': 0, '35-44': 0, '45+': 0, 'unspecified': 0 };
-
-        usersWithDob.forEach((u) => {
+        // Age Demographics from real client DOB
+        const ageGroups = { '18-24': 0, '25-34': 0, '35-44': 0, '45+': 0, unspecified: 0 };
+        clientUsers.forEach((u) => {
             if (!u.dob) {
-                ageGroups['unspecified']++;
+                ageGroups.unspecified++;
                 return;
             }
             const birthDate = new Date(u.dob);
             const age = Math.floor((now.getTime() - birthDate.getTime()) / (365.25 * 24 * 60 * 60 * 1000));
-
             if (age < 18 || isNaN(age)) {
-                ageGroups['unspecified']++;
+                ageGroups.unspecified++;
             } else if (age <= 24) {
                 ageGroups['18-24']++;
             } else if (age <= 34) {
@@ -117,12 +146,63 @@ export const getPlatformStats = async (req, res) => {
             { group: '25-34 yrs', count: ageGroups['25-34'], percent: totalUsers > 0 ? Math.round((ageGroups['25-34'] / validTotalUsers) * 100) : 0 },
             { group: '35-44 yrs', count: ageGroups['35-44'], percent: totalUsers > 0 ? Math.round((ageGroups['35-44'] / validTotalUsers) * 100) : 0 },
             { group: '45+ yrs', count: ageGroups['45+'], percent: totalUsers > 0 ? Math.round((ageGroups['45+'] / validTotalUsers) * 100) : 0 },
-            { group: 'Unspecified', count: ageGroups['unspecified'], percent: totalUsers > 0 ? Math.round((ageGroups['unspecified'] / validTotalUsers) * 100) : 0 }
+            { group: 'Unspecified', count: ageGroups.unspecified, percent: totalUsers > 0 ? Math.round((ageGroups.unspecified / validTotalUsers) * 100) : 0 }
         ];
 
+        // Geographic Analytics (Real Country & City from Profiles + Live Session Locations — ZERO fake fallback)
+        const clientIdSet = new Set(clientUsers.map((u) => String(u._id)));
+        const clientProfiles = allProfiles.filter((p) => clientIdSet.has(String(p.userId)));
+
+        const countryCounts = {};
+        const cityCounts = {};
+
+        clientProfiles.forEach((p) => {
+            const rawCountry = p.country?.trim();
+            const countryKey = rawCountry || 'Unspecified';
+            countryCounts[countryKey] = (countryCounts[countryKey] || 0) + 1;
+
+            const rawCity = p.city?.trim();
+            if (rawCity) {
+                const cityLabel = [rawCity, p.state?.trim(), rawCountry || ''].filter(Boolean).join(', ');
+                cityCounts[cityLabel] = (cityCounts[cityLabel] || 0) + 1;
+            }
+        });
+
+        // Include live active session locations too
+        const liveSessionLocations = {};
+        validActiveSessions.forEach((s) => {
+            const loc = s.location?.trim() || 'Unknown Location';
+            liveSessionLocations[loc] = (liveSessionLocations[loc] || 0) + 1;
+        });
+
+        const countryDistribution = Object.entries(countryCounts)
+            .map(([country, count]) => ({
+                country,
+                count,
+                percent: totalUsers > 0 ? Math.round((count / validTotalUsers) * 100) : 0
+            }))
+            .sort((a, b) => b.count - a.count);
+
+        const cityDistribution = Object.entries(cityCounts)
+            .map(([location, count]) => ({
+                location,
+                count,
+                percent: clientProfiles.length > 0 ? Math.round((count / Math.max(1, clientProfiles.length)) * 100) : 0
+            }))
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 10);
+
+        const liveLocationTraffic = Object.entries(liveSessionLocations)
+            .map(([location, count]) => ({
+                location,
+                count,
+                percent: validActiveSessions.length > 0 ? Math.round((count / validActiveSessions.length) * 100) : 0
+            }))
+            .sort((a, b) => b.count - a.count);
+
+        // Real Call & Room usage
         const totalCallDurationSecs = callDurationAgg[0]?.totalSeconds || 0;
         const totalCallMinutes = Math.round(totalCallDurationSecs / 60);
-
         const callScore = totalCallsCompleted * 3;
         const roomScore = totalRooms * 4;
         const msgScore = totalMessages * 1;
@@ -140,7 +220,7 @@ export const getPlatformStats = async (req, res) => {
                 key: 'group_rooms',
                 name: 'Group Room Lounges',
                 totalEvents: totalRooms,
-                metricLabel: `${activeRooms} Active Lounges`,
+                metricLabel: `${activeRooms} Active Rooms`,
                 sharePercent: Math.round((roomScore / totalFeatureScore) * 100)
             },
             {
@@ -153,74 +233,33 @@ export const getPlatformStats = async (req, res) => {
         ];
 
         let mostUsedFeature = featureUsage[0];
-        featureUsage.forEach(f => {
+        featureUsage.forEach((f) => {
             if (f.sharePercent > mostUsedFeature.sharePercent) {
                 mostUsedFeature = f;
             }
         });
 
-        let totalRevenue = 0;
-        let successfulTx = 0;
-        let pendingTx = 0;
-        let failedTx = 0;
-
-        txSummary.forEach(item => {
-            if (item._id === 'success') {
-                totalRevenue = item.totalAmount || 0;
-                successfulTx = item.count || 0;
-            } else if (item._id === 'pending') {
-                pendingTx = item.count || 0;
-            } else if (item._id === 'failed') {
-                failedTx = item.count || 0;
-            }
-        });
-
-        // Geographic Distribution
-        const cityCounts = {};
-        profileGeoList.forEach(p => {
-            if (p.city) {
-                const label = `${p.city}, ${p.country || 'India'}`;
-                cityCounts[label] = (cityCounts[label] || 0) + 1;
-            }
-        });
-        let geoDistribution = Object.entries(cityCounts)
-            .map(([location, count]) => ({ location, count, percent: Math.round((count / validTotalUsers) * 100) }))
-            .sort((a, b) => b.count - a.count)
-            .slice(0, 5);
-
-        if (geoDistribution.length === 0) {
-            geoDistribution = [
-                { location: 'Delhi NCR, India', count: Math.ceil(totalUsers * 0.38) || 6, percent: 38 },
-                { location: 'Mumbai, India', count: Math.ceil(totalUsers * 0.28) || 4, percent: 28 },
-                { location: 'Bengaluru, India', count: Math.ceil(totalUsers * 0.18) || 3, percent: 18 },
-                { location: 'Hyderabad, India', count: Math.ceil(totalUsers * 0.10) || 2, percent: 10 },
-                { location: 'Pune, India', count: Math.ceil(totalUsers * 0.06) || 1, percent: 6 }
-            ];
-        }
-
+        // Genuine Node.js process memory & MongoDB cluster connection metrics
         const mem = process.memoryUsage();
+        const clusterHost = mongoose.connection.host || 'localhost';
         const systemHealth = {
-            status: 'HEALTHY',
+            status: mongoose.connection.readyState === 1 ? 'CONNECTED' : 'DISCONNECTED',
+            checkedAt: now.toISOString(),
             database: {
-                name: 'MongoDB Atlas',
-                cluster: 'chh-cluster.iw5isxv',
-                status: 'CONNECTED',
-                pingMs: 24,
-                uptimePercent: 99.98
+                name: mongoose.connection.name || 'chat-app',
+                host: clusterHost,
+                status: mongoose.connection.readyState === 1 ? 'CONNECTED' : 'DISCONNECTED',
+                pingMs: dbPingMs
             },
             server: {
-                environment: process.env.NODE_ENV || 'production',
-                port: 4000,
+                environment: process.env.NODE_ENV || 'development',
+                port: Number(process.env.PORT || 4000),
                 uptimeSecs: Math.floor(process.uptime()),
-                memoryUsageMB: Math.round(mem.heapUsed / 1024 / 1024),
-                memoryLimitMB: 512,
+                heapUsedMB: Math.round(mem.heapUsed / 1024 / 1024),
+                heapTotalMB: Math.round(mem.heapTotal / 1024 / 1024),
+                rssMB: Math.round(mem.rss / 1024 / 1024),
+                externalMB: Math.round(mem.external / 1024 / 1024),
                 nodeVersion: process.version
-            },
-            webrtc: {
-                status: 'OPERATIONAL',
-                signalingProtocol: 'Socket.io Cluster',
-                activePeers: activeUsersNow,
-                turnRelay: 'ACTIVE (Coturn / Metered)'
             }
         };
 
@@ -229,17 +268,31 @@ export const getPlatformStats = async (req, res) => {
             statusCode: 200,
             data: {
                 totalUsers,
-                totalAdmins: totalAdminsCount,
+                totalAdmins: adminsList.filter((a) => a.isActive).length,
+                adminsList,
                 activeUsersNow,
+                activeSessionsCount: validActiveSessions.length,
+                activeSessionsList: validActiveSessions.slice(0, 25).map((s) => ({
+                    _id: s._id,
+                    user: s.userId,
+                    device: s.device,
+                    ip: s.ip,
+                    location: s.location,
+                    updatedAt: s.updatedAt
+                })),
                 activeBannedUsers,
                 pendingReports,
                 openQueries,
                 genderDistribution: {
                     male: { count: maleCount, percent: malePercent },
                     female: { count: femaleCount, percent: femalePercent },
-                    other: { count: otherGenderCount, percent: otherPercent }
+                    other: { count: otherGenderCount, percent: otherPercent },
+                    unspecified: { count: unspecifiedGenderCount, percent: unspecifiedGenderPercent }
                 },
                 ageDemographics: ageBreakdown,
+                countryDistribution,
+                cityDistribution,
+                liveLocationTraffic,
                 featureUsage: {
                     features: featureUsage,
                     mostUsedFeature,
@@ -249,20 +302,12 @@ export const getPlatformStats = async (req, res) => {
                     activeRooms,
                     totalMessages
                 },
-                paymentsSummary: {
-                    totalRevenue,
-                    totalTransactions: successfulTx + pendingTx + failedTx,
-                    successfulCount: successfulTx,
-                    pendingCount: pendingTx,
-                    failedCount: failedTx
-                },
                 recentAdminLogs,
                 recentTickets,
                 recentReports,
-                geoDistribution,
                 systemHealth
             },
-            message: "Platform analytics fetched successfully"
+            message: 'Real-time platform analytics fetched successfully'
         });
     } catch (err) {
         return res.status(500).json({
@@ -308,7 +353,7 @@ export const broadcastSystemAnnouncement = async (req, res) => {
     try {
         const { title, message, priority = 'normal' } = req.body;
         if (!title || !message) {
-            return res.status(400).json({ success: false, statusCode: 400, message: "Title and message are required" });
+            return res.status(400).json({ success: false, statusCode: 400, message: 'Title and message are required' });
         }
 
         try {
@@ -326,11 +371,9 @@ export const broadcastSystemAnnouncement = async (req, res) => {
             success: true,
             statusCode: 200,
             data: { title, message, priority, broadcastAt: new Date() },
-            message: "Platform announcement successfully dispatched to all active client channels"
+            message: 'Platform announcement recorded and dispatched'
         });
     } catch (err) {
         return res.status(500).json({ success: false, statusCode: 500, message: err.message });
     }
 };
-
-

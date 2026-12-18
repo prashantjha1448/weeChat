@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
+import { toast } from 'sonner';
 import { getSocket, connectSocket } from '../services/socket.service';
 
 /**
@@ -15,38 +16,48 @@ export const useMatchmaking = () => {
         connectSocket();
         const socket = getSocket();
 
-        socket.on('queue:status', (data) => {
+        const handleStatus = (data) => {
             setQueueState(data.status);
-        });
+        };
 
-        socket.on('match:found', (data) => {
+        const handleMatchFound = (data) => {
             console.log("Realtime Match Found!", data);
             setQueueState('matched');
             setCallRoomId(data.roomId);
             setIsCaller(data.isCaller);
             setMatchedPeer(data.peer);
             setMatchScore(data.matchScore);
-        });
+        };
+
+        const handleQueueError = (err) => {
+            if (err?.message) toast.error(err.message);
+            setQueueState('idle');
+        };
+
+        socket.on('queue:status', handleStatus);
+        socket.on('match:found', handleMatchFound);
+        socket.on('queue:error', handleQueueError);
 
         return () => {
-            socket.off('queue:status');
-            socket.off('match:found');
+            socket.off('queue:status', handleStatus);
+            socket.off('match:found', handleMatchFound);
+            socket.off('queue:error', handleQueueError);
         };
     }, []);
 
-    const joinQueue = () => {
+    const joinQueue = useCallback(() => {
         const socket = getSocket();
         setQueueState('waiting');
         setMatchedPeer(null);
         socket.emit('queue:join');
-    };
+    }, []);
 
-    const leaveQueue = () => {
+    const leaveQueue = useCallback(() => {
         const socket = getSocket();
         setQueueState('idle');
         setMatchedPeer(null);
         socket.emit('queue:leave');
-    };
+    }, []);
 
     return {
         queueState,

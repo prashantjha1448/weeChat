@@ -4,6 +4,20 @@ import { getUserNotifications, markNotificationRead } from '../controller/notifi
 
 const router = express.Router();
 
+const isNotificationsEnabled = () => process.env.ENABLE_NOTIFICATIONS === 'true';
+
+// Temporary runtime kill-switch: notification system preserved in codebase, disabled at runtime
+router.use((req, res, next) => {
+    if (!isNotificationsEnabled()) {
+        return res.status(503).json({
+            success: false,
+            disabled: true,
+            message: 'Notifications are currently disabled.'
+        });
+    }
+    return next();
+});
+
 router.get('/', authMiddleware, getUserNotifications);
 router.patch('/:id/read', authMiddleware, markNotificationRead);
 

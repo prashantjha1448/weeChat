@@ -4,6 +4,7 @@ import {
     getSupportQueries,
     resolveSupportQuery,
     updateQueryStatus,
+    deleteSupportQuery,
     getAbuseReports,
     getAbuseReportDetail,
     updateAbuseReportStatus,
@@ -15,6 +16,7 @@ const router = express.Router();
 router.get('/', adminAuthMiddleware, getSupportQueries);
 router.patch('/:ticketId/resolve', adminAuthMiddleware, resolveSupportQuery);
 router.patch('/:ticketId/status', adminAuthMiddleware, updateQueryStatus);
+router.delete('/:ticketId', adminAuthMiddleware, deleteSupportQuery);
 router.get('/reports', adminAuthMiddleware, getAbuseReports);
 router.get('/reports/:reportId', adminAuthMiddleware, getAbuseReportDetail);
 router.patch('/reports/:reportId/status', adminAuthMiddleware, updateAbuseReportStatus);

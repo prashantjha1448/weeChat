@@ -40,7 +40,7 @@ const AppearanceLanguageSettings = () => {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Appearance & Language</h1>
+                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">Appearance &amp; Language</h1>
                     <p className="text-sm text-[#52525B] mt-1 font-normal">
                         Customize application visual style theme and display language
                     </p>

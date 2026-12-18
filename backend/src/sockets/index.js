@@ -1,5 +1,5 @@
 import { Server } from 'socket.io';
-import { env } from '../config/env.js';
+import { env, isLocalOrigin } from '../config/env.js';
 import { initRedis, redis } from '../config/redis.js';
 import { startMatchmakingTicker } from '../services/matchmaking.service.js';
 import { socketAuth } from '../middleware/socketAuth.middleware.js';
@@ -9,7 +9,6 @@ import { registerCallHandlers } from './call.socket.js';
 import { registerChatHandlers } from './chat.socket.js';
 import { registerPresenceHandlers } from './presence.socket.js';
 import { registerCustomRoomHandlers } from './customRoom.socket.js';
-import { registerMultiSlotHandlers } from './multiSlot.socket.js';
 
 /**
  * Strict Origin Validation for WebSockets (Prevents CSWSH)
@@ -17,16 +16,14 @@ import { registerMultiSlotHandlers } from './multiSlot.socket.js';
 const isOriginAllowed = (origin) => {
     if (!origin) return true; // Direct non-browser clients or mobile apps
 
+    // Local origins allowed strictly in development/test, never in production
+    if (isLocalOrigin(origin)) {
+        return env.NODE_ENV !== 'production';
+    }
+
     // Check configured client URLs from environment
     if (env.parsedClientUrls && env.parsedClientUrls.includes(origin)) {
         return true;
-    }
-
-    // Local development origins
-    if (env.NODE_ENV !== 'production') {
-        if (origin.includes('localhost') || origin.includes('127.0.0.1')) {
-            return true;
-        }
     }
 
     // Strict allowlist for production and project-specific preview domains
@@ -91,7 +88,6 @@ export const initSocketServer = (httpServer) => {
         registerChatHandlers(io, socket);
         registerPresenceHandlers(io, socket);
         registerCustomRoomHandlers(io, socket);
-        registerMultiSlotHandlers(io, socket);
 
         socket.on('disconnect', (reason) => {
             console.log(`🔌 Socket Disconnected: ${socket.user.name} (Reason: ${reason})`);

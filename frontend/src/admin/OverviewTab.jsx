@@ -8,7 +8,6 @@ import {
     PieChart,
     Calendar,
     ArrowUpRight,
-    Sparkles,
     CheckCircle2
 } from 'lucide-react';
 
@@ -232,7 +231,7 @@ const OverviewTab = ({ stats, loading, onNavigateTab }) => {
                                 Platform Feature Consumption
                             </h3>
                             <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 text-xs font-bold flex items-center gap-1">
-                                <Sparkles className="w-3.5 h-3.5" />
+                                <Zap className="w-3.5 h-3.5" />
                                 Top Feature: {stats?.featureUsage?.mostUsedFeature}
                             </span>
                         </div>

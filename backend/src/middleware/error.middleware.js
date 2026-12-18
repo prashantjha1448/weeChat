@@ -1,9 +1,23 @@
 import { env } from '../config/env.js';
 
 const errorHandler = (err, req, res, next) => {
-    const statusCode = err.statusCode || 500;
-    const message = err.message || 'Internal Server Error';
+    let statusCode = err.statusCode || 500;
+    let message = err.message || 'Internal Server Error';
     const requestId = req.requestId || 'req_unknown';
+
+    if (err.code === 11000 && err.keyPattern) {
+        statusCode = 409;
+        const dupField = Object.keys(err.keyPattern)[0];
+        if (dupField === 'mobile_Number') {
+            message = 'This mobile number is already linked to another account.';
+        } else if (dupField === 'email') {
+            message = 'An account with this email already exists.';
+        } else if (dupField === 'username') {
+            message = 'This username is already taken.';
+        } else {
+            message = 'Duplicate account credential already exists.';
+        }
+    }
 
     const responsePayload = {
         success: false,

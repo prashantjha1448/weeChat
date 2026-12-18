@@ -3,7 +3,7 @@ import cors from 'cors';
 import cookieparser from 'cookie-parser';
 
 // Config & Middleware Imports
-import { env } from './config/env.js';
+import { env, isLocalOrigin } from './config/env.js';
 import errorHandler from './middleware/error.middleware.js';
 import { notFound } from './middleware/notFound.middleware.js';
 import { requestLogger } from './middleware/requestLogger.middleware.js';
@@ -47,10 +47,12 @@ app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(helmetSecurity);
 
-// 3. Exact CORS Origin Allowlist Configuration
+// 3. Exact CORS Origin Allowlist Configuration (local allowed only outside production)
 const isOriginAllowed = (origin) => {
     if (!origin) return true;
-    if (origin.includes('localhost') || origin.includes('127.0.0.1')) return true;
+    if (isLocalOrigin(origin)) {
+        return env.NODE_ENV !== 'production';
+    }
     if (env.parsedClientUrls && env.parsedClientUrls.includes(origin)) return true;
     if (origin === 'https://wee-chat-virid.vercel.app' || /^https:\/\/wee-chat[a-z0-9-]*\.vercel\.app$/.test(origin)) {
         return true;
@@ -73,7 +75,8 @@ app.use(cors({
 
 connectDB();
 
-// 4. Body Limits & Cookie Parser
+// 4. Body Limits & Cookie Parser (allow compressed avatar payload on /api/user/profile if Cloudinary fallback used)
+app.use('/api/user/profile', express.json({ limit: '512kb' }));
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use(cookieparser());

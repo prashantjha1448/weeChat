@@ -18,7 +18,7 @@ const Login = () => {
 
                 {/* 1. Identifier Input (Email / Username / Phone) */}
                 <div>
-                    <label className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Username or Email</label>
+                    <label className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">Email, Username or Mobile Number</label>
                     <input
                         {...register('usernameOrEmail', {
                             required: "Username, Email or Phone Number is required",
@@ -28,7 +28,7 @@ const Login = () => {
                             }
                         })}
                         type="text"
-                        placeholder="Enter username or email"
+                        placeholder="Enter email, username or mobile number"
                         className="w-full px-4 sm:px-5 py-3.5 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm sm:text-base text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-neutral-900 focus:ring-2 focus:ring-black/10 transition-all"
                     />
                     {errors.usernameOrEmail && (

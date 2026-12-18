@@ -2,17 +2,9 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { io } from 'socket.io-client';
 import { toast } from 'sonner';
 import { getIceServers } from '../services/iceServers.service';
+import { getSocketServerUrl } from '../utils/networkConfig';
 
-const getSocketUrl = () => {
-    if (import.meta.env.VITE_SOCKET_URL) return import.meta.env.VITE_SOCKET_URL;
-    if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '');
-    if (typeof window !== 'undefined' && window.location.hostname.includes('vercel.app')) {
-        return 'https://weechat-api.onrender.com';
-    }
-    return 'http://localhost:3002';
-};
-
-const SOCKET_SERVER_URL = getSocketUrl();
+const SOCKET_SERVER_URL = getSocketServerUrl();
 const iceServers = [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' }

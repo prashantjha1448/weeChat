@@ -62,21 +62,28 @@ export const getSupportQueries = async (req, res) => {
         const perPage = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
         const skip = (currentPage - 1) * perPage;
 
-        const [tickets, total, countsAgg] = await Promise.all([
+        // Exclude orphaned/deleted users so only real user-submitted queries appear
+        const [rawTickets, countsAgg] = await Promise.all([
             SupportTicketModel.find(filter)
-                .populate('userId', 'name username email avatar')
+                .populate({
+                    path: 'userId',
+                    match: { deletedAt: null, isDeleted: { $ne: true }, role: { $nin: ['admin', 'superadmin'] } },
+                    select: 'name username email avatar'
+                })
                 .populate('resolvedBy', 'name email')
                 .sort({ createdAt: -1 })
-                .skip(skip)
-                .limit(perPage),
-            SupportTicketModel.countDocuments(filter),
+                .lean(),
             SupportTicketModel.aggregate([
                 { $group: { _id: '$status', count: { $sum: 1 } } }
             ])
         ]);
 
+        const realUserTickets = rawTickets.filter((t) => Boolean(t.userId));
+        const total = realUserTickets.length;
+        const tickets = realUserTickets.slice(skip, skip + perPage);
+
         const summary = {
-            total,
+            total: 0,
             open: 0,
             in_progress: 0,
             resolved: 0,
@@ -88,32 +95,7 @@ export const getSupportQueries = async (req, res) => {
                 summary[c._id] = c.count;
             }
         });
-
-        // If database has 0 tickets, create friendly default sample tickets so the helpdesk isn't empty
-        if (total === 0 && !query && status === 'all') {
-            const sampleUser = await UserModel.findOne({ role: 'user' });
-            if (sampleUser) {
-                await SupportTicketModel.create([
-                    {
-                        userId: sampleUser._id,
-                        category: 'account',
-                        subject: 'Camera permission prompt on mobile Safari',
-                        message: 'Hello support, on iOS Safari the camera prompt sometimes takes 2 seconds to appear. Is there any trick to auto-allow video calls?',
-                        priority: 'medium',
-                        status: 'open'
-                    },
-                    {
-                        userId: sampleUser._id,
-                        category: 'billing',
-                        subject: 'Invoice copy for Creator Lounge Pass',
-                        message: 'Kindly send my GST invoice for the UPI payment of ₹499.',
-                        priority: 'high',
-                        status: 'in_progress'
-                    }
-                ]);
-                return getSupportQueries(req, res);
-            }
-        }
+        summary.total = summary.open + summary.in_progress + summary.resolved + summary.closed;
 
         return res.status(200).json({
             success: true,
@@ -214,6 +196,45 @@ export const updateQueryStatus = async (req, res) => {
             statusCode: 200,
             data: ticket,
             message: "Query status updated"
+        });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            statusCode: 500,
+            message: err.message
+        });
+    }
+};
+
+// DELETE /api/queries/:ticketId
+export const deleteSupportQuery = async (req, res) => {
+    try {
+        const { ticketId } = req.params;
+        const ticket = await SupportTicketModel.findByIdAndDelete(ticketId);
+        if (!ticket) {
+            return res.status(404).json({
+                success: false,
+                statusCode: 404,
+                message: "Support query not found"
+            });
+        }
+
+        try {
+            await AdminLogModel.create({
+                adminId: req.user?._id,
+                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminName: req.user?.name || 'Admin',
+                action: 'DELETE_SUPPORT_TICKET',
+                status: 'success',
+                details: { ticketId, subject: ticket.subject }
+            });
+        } catch (e) {}
+
+        return res.status(200).json({
+            success: true,
+            statusCode: 200,
+            data: { deleted: true, ticketId },
+            message: "Support query deleted permanently"
         });
     } catch (err) {
         return res.status(500).json({

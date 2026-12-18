@@ -25,7 +25,7 @@ const HelpLegalSettings = () => {
         <div className="w-full text-left flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-2 duration-200">
             {/* Header */}
             <div>
-                <h1 className="text-3xl font-semibold tracking-tight text-[#1D1D1F]">Help & Legal</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">Help &amp; Legal</h1>
                 <p className="text-sm text-[#52525B] mt-1 font-normal">
                     Customer support center, legal terms, and app info
                 </p>
