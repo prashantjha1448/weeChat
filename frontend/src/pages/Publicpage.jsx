@@ -4,7 +4,7 @@ import api from '../api/axios';
 import { 
     Video, Users, ShieldCheck, MapPin, 
     Lock, Zap, CheckCircle2, MessageSquare, Mic, 
-    ArrowRight, ChevronDown, Sparkles, Globe2, HeartHandshake, EyeOff
+    ArrowRight, ChevronDown, Sparkles, Globe2, HeartHandshake, EyeOff, Rocket
 } from 'lucide-react';
 
 /**
@@ -542,12 +542,97 @@ const Publicpage = () => {
                             Jump into instant 1-on-1 random video calls or create a group room. Free forever, no app required.
                         </p>
                         <button
+                            type="button"
                             onClick={() => navigate('/register')}
                             className="px-9 py-4 bg-[#1D1D1F] text-white font-bold rounded-full hover:bg-neutral-800 transition-all text-sm active:scale-95 cursor-pointer shadow-xl shadow-black/15 inline-flex items-center gap-2"
                         >
-                            <Video className="w-4 h-4" />
+                            <Video className="w-4 h-4" aria-hidden="true" />
                             <span>Start Random Video Chat Free</span>
                         </button>
+                    </div>
+                </section>
+
+                {/* ------------------------------------------------------------- */}
+                {/* PLAY STORE & APP STORE COMING SOON BANNER (ABOVE FOOTER) */}
+                {/* ------------------------------------------------------------- */}
+                <section
+                    id="play-store-coming-soon"
+                    aria-labelledby="playstore-coming-soon-heading"
+                    className="py-10 px-6 border-t border-neutral-200 bg-[#F5F5F7]"
+                >
+                    <div className="max-w-6xl mx-auto">
+                        <div className="rounded-2xl bg-[#111216] border border-neutral-800/90 px-6 py-5 sm:px-8 sm:py-6 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 text-left">
+                            <div className="flex items-start sm:items-center gap-4 min-w-0">
+                                <div className="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-400/20 flex items-center justify-center text-indigo-400 shrink-0">
+                                    <Rocket className="w-5 h-5" aria-hidden="true" />
+                                </div>
+                                <div className="min-w-0">
+                                    <h2
+                                        id="playstore-coming-soon-heading"
+                                        className="font-bold tracking-tight text-white leading-snug [font-size:clamp(1rem,0.9rem+0.5vw,1.1875rem)]"
+                                    >
+                                        We&apos;re coming soon to Play Store and App Store
+                                    </h2>
+                                    <p className="text-xs sm:text-sm text-neutral-400 mt-1 leading-relaxed">
+                                        Get the weeChat app for a faster, on-the-go experience — we&apos;ll announce it here the moment it&apos;s live.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-3.5 shrink-0 pt-2 lg:pt-0">
+                                {/* Google Play Badge */}
+                                <div
+                                    role="img"
+                                    aria-label="Google Play — Coming Soon"
+                                    className="relative inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#17181E] border border-neutral-700/80 select-none"
+                                >
+                                    <span className="absolute -top-2.5 right-2 px-2 py-0.5 rounded-full bg-[#242630] border border-neutral-700 text-[9px] font-bold uppercase tracking-wider text-neutral-200 whitespace-nowrap shadow-xs">
+                                        COMING SOON
+                                    </span>
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        className="w-5 h-5 shrink-0 text-neutral-400 fill-current"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M3.61 1.814L13.793 12 3.61 22.186a1.77 1.77 0 0 1-.61-1.352V3.166c0-.527.227-1.018.61-1.352zm13.594 6.775L14.5 11.293 5.654 2.03c.48-.272 1.304-.319 2.044-.08l9.506 6.639zm0 6.822l-9.506 6.639c-.74.24-1.564.193-2.044-.08l8.846-9.263 2.704 2.704zm1.414-4.749c.695.395.695 1.05 0 1.445l-2.617 1.486L13.5 12l2.501-2.613 2.617 1.275z" />
+                                    </svg>
+                                    <div className="leading-tight">
+                                        <span className="block text-[9px] uppercase tracking-wider text-neutral-400 font-semibold">
+                                            GET IT ON
+                                        </span>
+                                        <span className="block text-sm font-bold text-neutral-200 tracking-tight">
+                                            Google Play
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* App Store Badge */}
+                                <div
+                                    role="img"
+                                    aria-label="App Store — Coming Soon"
+                                    className="relative inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#17181E] border border-neutral-700/80 select-none"
+                                >
+                                    <span className="absolute -top-2.5 right-2 px-2 py-0.5 rounded-full bg-[#242630] border border-neutral-700 text-[9px] font-bold uppercase tracking-wider text-neutral-200 whitespace-nowrap shadow-xs">
+                                        COMING SOON
+                                    </span>
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        className="w-5 h-5 shrink-0 text-neutral-400 fill-current"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1 2.97 1.07.08 2.16-.54 2.82-1.35z" />
+                                    </svg>
+                                    <div className="leading-tight">
+                                        <span className="block text-[9px] text-neutral-400 font-medium">
+                                            Download on the
+                                        </span>
+                                        <span className="block text-sm font-bold text-neutral-200 tracking-tight">
+                                            App Store
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </section>
             </main>
