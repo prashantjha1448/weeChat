@@ -60,7 +60,7 @@ const DesktopSidebar = () => {
                 >
                     <div className="w-9 h-9 rounded-xl bg-neutral-100 border border-neutral-200/80 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
                         <img
-                            src="/weechat-logo.png"
+                            src="/wizz-me-logo.png"
                             alt="Wizz-Me Logo"
                             className="w-7 h-7 rounded-lg object-cover"
                         />

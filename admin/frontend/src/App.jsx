@@ -218,11 +218,11 @@ function App() {
                     {adminUser && (
                         <div className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-neutral-200 dark:border-neutral-800">
                             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center">
-                                {adminUser.name?.charAt(0).toUpperCase() || 'A'}
+                                {(adminUser.name || 'Wizz-Me').replace(/weechat/gi, 'Wizz-Me').charAt(0).toUpperCase() || 'W'}
                             </div>
                             <div className="hidden md:block text-left">
                                 <p className="text-xs font-bold text-neutral-900 dark:text-neutral-100 leading-tight">
-                                    {adminUser.name}
+                                    {(adminUser.name || 'Wizz-Me SuperAdmin').replace(/weechat/gi, 'Wizz-Me')}
                                 </p>
                                 <p className="text-[10px] text-purple-600 dark:text-purple-400 font-mono uppercase font-semibold">
                                     {adminUser.role || 'Admin'}

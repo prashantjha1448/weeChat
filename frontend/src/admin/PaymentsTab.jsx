@@ -404,7 +404,7 @@ const PaymentsTab = () => {
                                     required
                                     value={createForm.userEmail}
                                     onChange={(e) => setCreateForm({ ...createForm, userEmail: e.target.value })}
-                                    placeholder="user@weechat.io"
+                                    placeholder="user@wizz-me.app"
                                     className="w-full px-3.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 focus:outline-none"
                                 />
                             </div>

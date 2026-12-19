@@ -330,7 +330,7 @@ export const flushExpiredSessions = async (req, res) => {
         try {
             await AdminLogModel.create({
                 adminId: req.user?._id,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: 'FLUSH_SESSIONS',
                 status: 'success',
@@ -359,7 +359,7 @@ export const broadcastSystemAnnouncement = async (req, res) => {
         try {
             await AdminLogModel.create({
                 adminId: req.user?._id,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: 'BROADCAST_ANNOUNCEMENT',
                 status: 'success',

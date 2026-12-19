@@ -32,7 +32,7 @@ const Navbar = () => {
                 onClick={() => navigate('/home')} 
                 className="flex items-center gap-2 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black rounded-lg"
             >
-                <img src="/weechat-logo.png" alt="Wizz-Me Logo" className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" />
+                <img src="/wizz-me-logo.png" alt="Wizz-Me Logo" className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" />
                 <span className="text-sm font-semibold tracking-tight text-neutral-900 group-hover:text-black transition-colors">
                     Wizz-Me
                 </span>

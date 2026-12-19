@@ -46,7 +46,7 @@ const TopBar = ({ onOpenDrawer }) => {
                         className="lg:hidden flex items-center gap-2 cursor-pointer"
                     >
                         <img
-                            src="/weechat-logo.png"
+                            src="/wizz-me-logo.png"
                             alt="Wizz-Me Logo"
                             className="w-7 h-7 rounded-lg object-cover border border-neutral-200"
                         />

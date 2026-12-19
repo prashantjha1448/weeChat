@@ -222,7 +222,7 @@ export const deleteSupportQuery = async (req, res) => {
         try {
             await AdminLogModel.create({
                 adminId: req.user?._id,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: 'DELETE_SUPPORT_TICKET',
                 status: 'success',
@@ -358,7 +358,7 @@ export const getAbuseReportDetail = async (req, res) => {
 
         const accessEntry = {
             adminId: req.user?._id || null,
-            adminEmail: req.user?.email || 'admin@weechat.io',
+            adminEmail: req.user?.email || 'admin@wizz-me.app',
             adminName: req.user?.name || 'Admin',
             action: 'VIEW_REPORT',
             accessedAt: new Date()
@@ -394,7 +394,7 @@ export const getAbuseReportDetail = async (req, res) => {
         try {
             await AdminLogModel.create({
                 adminId: req.user?._id,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: 'VIEW_REPORT',
                 target: String(report._id),
@@ -463,7 +463,7 @@ export const updateAbuseReportStatus = async (req, res) => {
             ...(report.accessLogs || []).slice(-99),
             {
                 adminId: req.user?._id || null,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: auditAction,
                 accessedAt: new Date()
@@ -475,7 +475,7 @@ export const updateAbuseReportStatus = async (req, res) => {
         try {
             await AdminLogModel.create({
                 adminId: req.user?._id,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: auditAction,
                 target: String(report._id),
@@ -529,7 +529,7 @@ export const updateReportEscalation = async (req, res) => {
         if (reportedToAuthorities) {
             const parsedDate = reportedToAuthoritiesAt ? new Date(reportedToAuthoritiesAt) : new Date();
             report.reportedToAuthoritiesAt = isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
-            report.reportedToAuthoritiesBy = req.user?.email || 'admin@weechat.io';
+            report.reportedToAuthoritiesBy = req.user?.email || 'admin@wizz-me.app';
             report.authorityReferenceNote = typeof authorityReferenceNote === 'string'
                 ? authorityReferenceNote.trim().slice(0, 500)
                 : '';
@@ -546,7 +546,7 @@ export const updateReportEscalation = async (req, res) => {
             ...(report.accessLogs || []).slice(-99),
             {
                 adminId: req.user?._id || null,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: reportedToAuthorities ? 'ESCALATE_AUTHORITIES_YES' : 'ESCALATE_AUTHORITIES_NO',
                 accessedAt: new Date()
@@ -558,7 +558,7 @@ export const updateReportEscalation = async (req, res) => {
         try {
             await AdminLogModel.create({
                 adminId: req.user?._id,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: 'ESCALATE_REPORT_AUTHORITIES',
                 target: String(report._id),

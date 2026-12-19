@@ -11,7 +11,7 @@ const DEFAULT_ADS_CONFIG = [
         description: 'Displays horizontally below the navigation bar across the landing and rooms page',
         isEnabled: false,
         provider: 'custom_image',
-        title: 'Join the weeChat Creators Lounge',
+        title: 'Join the Wizz-Me Creators Lounge',
         caption: 'Host rooms with up to 100 members with ultra-low latency WebRTC',
         imageUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200&auto=format&fit=crop&q=80',
         targetUrl: 'https://wee-chat-virid.vercel.app/rooms',
@@ -26,7 +26,7 @@ const DEFAULT_ADS_CONFIG = [
         description: 'Subtle translucent glass card pinned to the corner of the 1-on-1 video call stage',
         isEnabled: false,
         provider: 'custom_image',
-        title: 'Upgrade to weeChat Pro',
+        title: 'Upgrade to Wizz-Me Pro',
         caption: 'HD 1080p, unlimited filters, and priority matching queue',
         imageUrl: '',
         targetUrl: 'https://wee-chat-virid.vercel.app/home',
@@ -75,7 +75,7 @@ const DEFAULT_ADS_CONFIG = [
         caption: '320x50 or 728x90 responsive responsive ad unit',
         imageUrl: '',
         targetUrl: '',
-        scriptCode: '<!-- Google AdSense Unit weeChat-Bottom -->\n<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-0000000000000000" data-ad-slot="0000000000"></ins>',
+        scriptCode: '<!-- Google AdSense Unit Wizz-Me-Bottom -->\n<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-0000000000000000" data-ad-slot="0000000000"></ins>',
         impressions: 2100,
         clicks: 110
     }

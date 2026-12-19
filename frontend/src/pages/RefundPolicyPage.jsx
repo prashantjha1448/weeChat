@@ -19,7 +19,7 @@ const RefundPolicyPage = () => {
                         className="flex items-center gap-2 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black rounded-lg"
                     >
                         <img
-                            src="/weechat-logo.png"
+                            src="/wizz-me-logo.png"
                             alt="Wizz-Me Logo"
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform"
                         />
@@ -73,8 +73,8 @@ const RefundPolicyPage = () => {
                         <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200/70">
                             <dt className="font-bold text-neutral-900">Support Email</dt>
                             <dd>
-                                <a href="mailto:support@weechat.app" className="text-blue-700 underline">
-                                    support@weechat.app
+                                <a href="mailto:support@wizz-me.app" className="text-blue-700 underline">
+                                    support@wizz-me.app
                                 </a>
                             </dd>
                         </div>
@@ -92,7 +92,7 @@ const RefundPolicyPage = () => {
 
             <footer className="border-t border-neutral-200 py-8 bg-white text-center text-xs text-neutral-600">
                 <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
-                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • Support: support@weechat.app</span>
+                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • Support: support@wizz-me.app</span>
                     <div className="flex gap-4">
                         <button type="button" onClick={() => navigate('/privacy')} className="hover:text-black cursor-pointer">Privacy Policy</button>
                         <button type="button" onClick={() => navigate('/terms')} className="hover:text-black cursor-pointer">Terms of Service</button>

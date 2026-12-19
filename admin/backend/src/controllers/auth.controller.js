@@ -96,6 +96,11 @@ export const adminLogin = async (req, res) => {
             { expiresIn: '7d' }
         );
 
+        // Ensure legacy brand name in admin profile is updated to Wizz-Me
+        if (typeof admin.name === 'string' && /weechat/i.test(admin.name)) {
+            admin.name = admin.name.replace(/weechat/gi, 'Wizz-Me');
+        }
+
         // Update admin last login
         admin.lastLoginAt = new Date();
         admin.lastLoginIp = ip;
@@ -169,10 +174,15 @@ export const adminLogout = async (req, res) => {
 };
 
 export const getAdminProfile = async (req, res) => {
+    const profileObj = req.user?.toObject ? req.user.toObject() : { ...req.user };
+    if (typeof profileObj.name === 'string' && /weechat/i.test(profileObj.name)) {
+        profileObj.name = profileObj.name.replace(/weechat/gi, 'Wizz-Me');
+        AdminModel.updateOne({ _id: req.user._id }, { $set: { name: profileObj.name } }).catch(() => {});
+    }
     return res.status(200).json({
         success: true,
         statusCode: 200,
-        data: req.user,
+        data: profileObj,
         message: "Current admin profile fetched"
     });
 };

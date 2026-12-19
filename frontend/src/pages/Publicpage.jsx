@@ -686,8 +686,8 @@ const Publicpage = () => {
                                 <li className="font-semibold text-[#1D1D1F]">Wizz-Me Inc.</li>
                                 <li>
                                     Support:{' '}
-                                    <a href="mailto:support@weechat.app" className="text-[#0071E3] font-medium hover:underline">
-                                        support@weechat.app
+                                    <a href="mailto:support@wizz-me.app" className="text-[#0071E3] font-medium hover:underline">
+                                        support@wizz-me.app
                                     </a>
                                 </li>
                                 <li>Location: New Delhi, India</li>

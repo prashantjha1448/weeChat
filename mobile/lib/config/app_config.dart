@@ -28,7 +28,7 @@ class AppConfig {
   static String get apiBaseUrl => '$serverOrigin/api/';
 
   static const String appName = 'Wizz-Me';
-  static const String supportEmail = 'support@weechat.app';
+  static const String supportEmail = 'support@wizz-me.app';
 
   static const List<String> reportReasons = [
     'Nudity or sexual content',

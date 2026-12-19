@@ -60,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: Image.asset(
-                  'assets/images/weechat_logo.png',
+                  'assets/images/wizz_me_logo.png',
                   width: 30,
                   height: 30,
                   fit: BoxFit.cover,

@@ -32,7 +32,7 @@ const DataDeletionPage = () => {
             });
             setSubmitted(true);
         } catch (err) {
-            setErrorMsg(err?.response?.data?.message || 'Unable to submit request. Please email support@weechat.app directly.');
+            setErrorMsg(err?.response?.data?.message || 'Unable to submit request. Please email support@wizz-me.app directly.');
         } finally {
             setSubmitting(false);
         }
@@ -48,7 +48,7 @@ const DataDeletionPage = () => {
                         className="flex items-center gap-2 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black rounded-lg"
                     >
                         <img
-                            src="/weechat-logo.png"
+                            src="/wizz-me-logo.png"
                             alt="Wizz-Me Logo"
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform"
                         />
@@ -83,10 +83,10 @@ const DataDeletionPage = () => {
                     <p className="text-sm sm:text-base text-neutral-700 leading-relaxed">
                         If you no longer have access to your account but want your data deleted, email us at{' '}
                         <a
-                            href="mailto:support@weechat.app?subject=Data%20Deletion%20Request"
+                            href="mailto:support@wizz-me.app?subject=Data%20Deletion%20Request"
                             className="font-semibold text-blue-700 underline hover:text-blue-900"
                         >
-                            support@weechat.app
+                            support@wizz-me.app
                         </a>{' '}
                         with the email address associated with your account. We will process your request within 30 days.
                     </p>
@@ -170,7 +170,7 @@ const DataDeletionPage = () => {
 
             <footer className="border-t border-neutral-200 py-8 bg-white text-center text-xs text-neutral-600">
                 <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
-                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • Support: support@weechat.app</span>
+                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • Support: support@wizz-me.app</span>
                     <div className="flex gap-4">
                         <button type="button" onClick={() => navigate('/privacy')} className="hover:text-black cursor-pointer">Privacy Policy</button>
                         <button type="button" onClick={() => navigate('/terms')} className="hover:text-black cursor-pointer">Terms of Service</button>

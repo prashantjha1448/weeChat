@@ -21,7 +21,7 @@ const TermsOfServicePage = () => {
                         onClick={() => navigate('/')}
                     >
                         <img 
-                            src="/weechat-logo.png" 
+                            src="/wizz-me-logo.png" 
                             alt="Wizz-Me Logo" 
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" 
                         />
@@ -155,8 +155,8 @@ const TermsOfServicePage = () => {
                         </p>
                         <p>
                             To report suspected CSAE, use the in-app <strong>Report</strong> button or email{' '}
-                            <a href="mailto:support@weechat.app" className="text-blue-700 underline font-medium">
-                                support@weechat.app
+                            <a href="mailto:support@wizz-me.app" className="text-blue-700 underline font-medium">
+                                support@wizz-me.app
                             </a>
                             . Dedicated standards page:{' '}
                             <button
@@ -223,7 +223,7 @@ const TermsOfServicePage = () => {
                         <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/70 text-xs sm:text-sm text-neutral-700 space-y-1">
                             <p><strong>Business Name:</strong> Wizz-Me Inc.</p>
                             <p><strong>Support Email:</strong>{' '}
-                                <a href="mailto:support@weechat.app" className="text-blue-700 underline">support@weechat.app</a>
+                                <a href="mailto:support@wizz-me.app" className="text-blue-700 underline">support@wizz-me.app</a>
                             </p>
                             <p><strong>Operating Location:</strong> New Delhi, India</p>
                             <p><strong>Governing Law:</strong> These Terms are governed by the Laws of India (Jurisdiction: New Delhi).</p>
@@ -237,7 +237,7 @@ const TermsOfServicePage = () => {
             {/* Footer */}
             <footer className="border-t border-neutral-200 py-10 bg-white text-center text-xs text-neutral-600">
                 <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • support@weechat.app</span>
+                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • support@wizz-me.app</span>
                     <div className="flex flex-wrap justify-center gap-4">
                         <button type="button" onClick={() => navigate('/')} className="hover:text-black cursor-pointer">Home</button>
                         <span>•</span>

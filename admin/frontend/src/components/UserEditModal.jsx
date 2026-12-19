@@ -157,7 +157,7 @@ const UserEditModal = ({ isOpen, onClose, user, onSaved }) => {
                                 required
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                placeholder="user@weechat.io"
+                                placeholder="user@wizz-me.app"
                                 className="w-full px-3.5 py-2 text-xs rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white"
                             />
                         </div>

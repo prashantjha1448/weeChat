@@ -24,7 +24,7 @@ const ComparisonPage = () => {
                         onClick={() => navigate('/')}
                     >
                         <img 
-                            src="/weechat-logo.png" 
+                            src="/wizz-me-logo.png" 
                             alt="Wizz-Me Logo" 
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" 
                         />

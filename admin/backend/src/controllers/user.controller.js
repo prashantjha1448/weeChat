@@ -159,7 +159,7 @@ export const createUserAdmin = async (req, res) => {
         try {
             await AdminLogModel.create({
                 adminId: req.user?._id,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: 'CREATE_USER',
                 target: String(newUser._id),
@@ -219,7 +219,7 @@ export const updateUserAdmin = async (req, res) => {
         try {
             await AdminLogModel.create({
                 adminId: req.user?._id,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: 'UPDATE_USER',
                 target: String(user._id),
@@ -253,7 +253,7 @@ export const toggleBanUserAdmin = async (req, res) => {
         try {
             await AdminLogModel.create({
                 adminId: req.user?._id,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: user.isBanned ? 'BAN_USER' : 'UNBAN_USER',
                 target: String(user._id),
@@ -282,7 +282,7 @@ export const deleteUserAdmin = async (req, res) => {
         try {
             await AdminLogModel.create({
                 adminId: req.user?._id,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: 'DELETE_USER',
                 target: String(user._id),
@@ -449,7 +449,7 @@ export const revokeUserSessionAdmin = async (req, res) => {
         try {
             await AdminLogModel.create({
                 adminId: req.user?._id,
-                adminEmail: req.user?.email || 'admin@weechat.io',
+                adminEmail: req.user?.email || 'admin@wizz-me.app',
                 adminName: req.user?.name || 'Admin',
                 action: 'REVOKE_SESSION',
                 target: `${userId}:${sessionId}`,

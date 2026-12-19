@@ -19,7 +19,7 @@ const ChildSafetyPage = () => {
                         className="flex items-center gap-2 group cursor-pointer"
                     >
                         <img
-                            src="/weechat-logo.png"
+                            src="/wizz-me-logo.png"
                             alt="Wizz-Me Logo"
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform"
                         />
@@ -64,7 +64,7 @@ const ChildSafetyPage = () => {
                     </p>
                     <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-xs sm:text-sm font-medium">
                         To report suspected CSAE, use the in-app <strong>Report</strong> button or email{' '}
-                        <a href="mailto:support@weechat.app" className="underline font-bold">support@weechat.app</a>.
+                        <a href="mailto:support@wizz-me.app" className="underline font-bold">support@wizz-me.app</a>.
                     </div>
                 </section>
 
@@ -102,8 +102,8 @@ const ChildSafetyPage = () => {
                             <Mail className="w-3.5 h-3.5 text-neutral-500" />
                             <span>
                                 <strong>Child Safety &amp; CSAE Contact:</strong>{' '}
-                                <a href="mailto:support@weechat.app" className="text-blue-700 underline font-medium">
-                                    support@weechat.app
+                                <a href="mailto:support@wizz-me.app" className="text-blue-700 underline font-medium">
+                                    support@wizz-me.app
                                 </a>
                             </span>
                         </p>
@@ -114,7 +114,7 @@ const ChildSafetyPage = () => {
 
             <footer className="border-t border-neutral-200 py-10 bg-white text-center text-xs text-neutral-600">
                 <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • support@weechat.app</span>
+                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • support@wizz-me.app</span>
                     <div className="flex flex-wrap justify-center gap-4">
                         <button type="button" onClick={() => navigate('/')} className="hover:text-black cursor-pointer">Home</button>
                         <span>•</span>

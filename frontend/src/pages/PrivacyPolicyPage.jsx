@@ -21,7 +21,7 @@ const PrivacyPolicyPage = () => {
                         onClick={() => navigate('/')}
                     >
                         <img 
-                            src="/weechat-logo.png" 
+                            src="/wizz-me-logo.png" 
                             alt="Wizz-Me Logo" 
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" 
                         />
@@ -220,12 +220,12 @@ const PrivacyPolicyPage = () => {
                         </h2>
                         <p>
                             If you have questions, inquiries, or formal data protection requests regarding this Privacy Policy, email us at{' '}
-                            <a href="mailto:support@weechat.app" className="text-blue-700 underline font-medium">support@weechat.app</a>{' '}
+                            <a href="mailto:support@wizz-me.app" className="text-blue-700 underline font-medium">support@wizz-me.app</a>{' '}
                             or submit a ticket via <a href="/home/settings/help/tickets" className="text-blue-700 underline font-medium">Support Tickets</a>.
                         </p>
                         <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/70 text-xs text-neutral-700 space-y-1">
                             <p><strong>Operator:</strong> Wizz-Me Inc.</p>
-                            <p><strong>Support Email:</strong> support@weechat.app</p>
+                            <p><strong>Support Email:</strong> support@wizz-me.app</p>
                             <p><strong>Location:</strong> New Delhi, India</p>
                             <p><strong>Governing Law:</strong> Laws of India (Jurisdiction: New Delhi)</p>
                         </div>
@@ -238,7 +238,7 @@ const PrivacyPolicyPage = () => {
             {/* Footer */}
             <footer className="border-t border-neutral-200 py-10 bg-white text-center text-xs text-neutral-600">
                 <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • support@weechat.app</span>
+                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • support@wizz-me.app</span>
                     <div className="flex flex-wrap justify-center gap-4">
                         <button type="button" onClick={() => navigate('/')} className="hover:text-black cursor-pointer">Home</button>
                         <span>•</span>

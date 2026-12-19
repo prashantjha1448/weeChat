@@ -61,7 +61,7 @@ const MobileDrawer = ({ isOpen, onClose }) => {
                             className="flex items-center gap-2.5 cursor-pointer text-left"
                         >
                             <img
-                                src="/weechat-logo.png"
+                                src="/wizz-me-logo.png"
                                 alt="Wizz-Me Logo"
                                 className="w-8 h-8 rounded-xl object-cover border border-neutral-200"
                             />

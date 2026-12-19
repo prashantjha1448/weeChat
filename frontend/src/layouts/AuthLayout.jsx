@@ -23,7 +23,7 @@ const AuthLayout = () => {
                     className="flex items-center gap-2 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-full px-1"
                     aria-label="Wizz-Me home"
                 >
-                    <img src="/weechat-logo.png" alt="Wizz-Me Logo" className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" />
+                    <img src="/wizz-me-logo.png" alt="Wizz-Me Logo" className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" />
                     <span className="text-base font-bold tracking-tight text-neutral-900 group-hover:text-black transition-colors">
                         Wizz-Me
                     </span>

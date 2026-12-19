@@ -166,7 +166,7 @@ const RoomsDashboardPage = () => {
                 <form onSubmit={handleQuickJoinSubmit} className="relative flex items-center">
                     <input
                         type="text"
-                        placeholder="Room code (e.g. WEECHAT-X7K9)"
+                        placeholder="Room code (e.g. WIZZME-X7K9)"
                         value={quickCodeInput}
                         onChange={(e) => setQuickCodeInput(e.target.value)}
                         className="w-full pl-4 pr-12 py-3 bg-white border border-black/[0.08] rounded-2xl text-sm font-mono text-[#1D1D1F] placeholder-[#6E6E73] focus:outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15 transition-all"
@@ -403,7 +403,7 @@ const RoomsDashboardPage = () => {
                         <form onSubmit={handleQuickJoinSubmit} className="flex flex-col gap-3">
                             <input
                                 type="text"
-                                placeholder="e.g. WEECHAT-X7K9"
+                                placeholder="e.g. WIZZME-X7K9"
                                 value={quickCodeInput}
                                 onChange={(e) => setQuickCodeInput(e.target.value)}
                                 className="w-full px-4 py-3 bg-[#F2F2F7] border border-black/[0.08] rounded-2xl text-sm font-mono text-[#1D1D1F] focus:outline-none focus:bg-white focus:border-[#0071E3]"

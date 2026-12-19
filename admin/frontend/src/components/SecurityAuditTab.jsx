@@ -42,7 +42,7 @@ const SecurityAuditTab = ({ stats, loading, onTriggerFlush, onRefresh }) => {
             const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(recentLogs, null, 2));
             const downloadAnchor = document.createElement('a');
             downloadAnchor.setAttribute('href', dataStr);
-            downloadAnchor.setAttribute('download', `weechat-admin-audit-${new Date().toISOString().slice(0, 10)}.json`);
+            downloadAnchor.setAttribute('download', `wizz-me-admin-audit-${new Date().toISOString().slice(0, 10)}.json`);
             document.body.appendChild(downloadAnchor);
             downloadAnchor.click();
             downloadAnchor.remove();
@@ -138,7 +138,7 @@ const SecurityAuditTab = ({ stats, loading, onTriggerFlush, onRefresh }) => {
                             >
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100 truncate">
-                                        {adm.name}
+                                        {(adm.name || 'Wizz-Me Admin').replace(/weechat/gi, 'Wizz-Me')}
                                     </span>
                                     <span className="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 text-[10px] font-bold uppercase">
                                         {adm.role}
