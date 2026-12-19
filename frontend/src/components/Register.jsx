@@ -18,7 +18,6 @@ const Register = () => {
         register, 
         handleSubmit, 
         isSubmitting, 
-        isValid, 
         errors, 
         Navigate 
     } = useAuthentication();

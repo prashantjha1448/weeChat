@@ -73,7 +73,7 @@ const Publicpage = () => {
                     setDbStats(res.data.data);
                 }
             } catch {
-                console.log('[LIVE STATS] Using cached metrics snapshot');
+                // Keep cached live metrics snapshot
             }
         };
 

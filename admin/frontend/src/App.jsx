@@ -72,8 +72,7 @@ function App() {
             } else {
                 setIsLoginOpen(true);
             }
-        } catch (err) {
-            console.log('No existing session detected in admin portal', err.message);
+        } catch {
             setIsLoginOpen(true);
         }
     }, [loadStats]);

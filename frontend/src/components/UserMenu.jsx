@@ -10,7 +10,7 @@ const UserMenu = () => {
     const navigate = useNavigate();
 
     const [isOpen, setIsOpen] = useState(false);
-    const [focusedIndex, setFocusedIndex] = useState(-1);
+    const focusedIndexRef = useRef(-1);
     const menuRef = useRef(null);
     const itemRefs = useRef([]);
 
@@ -31,7 +31,7 @@ const UserMenu = () => {
         const handleClickOutside = (e) => {
             if (menuRef.current && !menuRef.current.contains(e.target)) {
                 setIsOpen(false);
-                setFocusedIndex(-1);
+                focusedIndexRef.current = -1;
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
@@ -46,21 +46,17 @@ const UserMenu = () => {
             if (e.key === 'Escape') {
                 e.preventDefault();
                 setIsOpen(false);
-                setFocusedIndex(-1);
+                focusedIndexRef.current = -1;
             } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                setFocusedIndex((prev) => {
-                    const next = (prev + 1) % menuItems.length;
-                    itemRefs.current[next]?.focus();
-                    return next;
-                });
+                const next = (focusedIndexRef.current + 1) % menuItems.length;
+                focusedIndexRef.current = next;
+                itemRefs.current[next]?.focus();
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                setFocusedIndex((prev) => {
-                    const next = prev <= 0 ? menuItems.length - 1 : prev - 1;
-                    itemRefs.current[next]?.focus();
-                    return next;
-                });
+                const next = focusedIndexRef.current <= 0 ? menuItems.length - 1 : focusedIndexRef.current - 1;
+                focusedIndexRef.current = next;
+                itemRefs.current[next]?.focus();
             }
         };
 
@@ -70,7 +66,7 @@ const UserMenu = () => {
 
     const handleItemClick = (item) => {
         setIsOpen(false);
-        setFocusedIndex(-1);
+        focusedIndexRef.current = -1;
         if (item.action) {
             item.action();
         } else if (item.path) {

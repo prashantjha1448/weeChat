@@ -22,7 +22,6 @@ export const useMatchmaking = () => {
         };
 
         const handleMatchFound = (data) => {
-            console.log("Realtime Match Found!", data);
             resetEarlySignaling(data.roomId);
             setQueueState('matched');
             setCallRoomId(data.roomId);

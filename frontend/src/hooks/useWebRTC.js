@@ -202,7 +202,6 @@ export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
 
                 // Monitor ICE Connection State
                 pc.oniceconnectionstatechange = () => {
-                    console.log(`[WEBRTC ICE STATE] ${pc.iceConnectionState}`);
                     if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
                         setConnectionState('connected');
                     } else if (pc.iceConnectionState === 'failed') {
@@ -264,7 +263,6 @@ export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
                 if (pendingOfferRef.current) {
                     const earlyOffer = pendingOfferRef.current;
                     pendingOfferRef.current = null;
-                    console.log(`📥 [WEBRTC] Processing buffered early SDP Offer in room ${roomId}`);
                     await pc.setRemoteDescription(new RTCSessionDescription(earlyOffer));
                     await drainPendingCandidates(pc);
 
@@ -273,7 +271,6 @@ export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
                     socket.emit('webrtc:answer', { roomId, answer });
                 } else if (isCaller) {
                     // Caller creates & sends SDP Offer
-                    console.log(`📤 [WEBRTC] Caller creating offer for room: ${roomId}`);
                     const offer = await pc.createOffer();
                     await pc.setLocalDescription(offer);
                     socket.emit('webrtc:offer', { roomId, offer });
@@ -291,13 +288,11 @@ export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
         const handleOffer = async ({ offer }) => {
             const pc = peerConnectionRef.current;
             if (!pc) {
-                console.log(`📥 [WEBRTC] Buffering incoming offer (PeerConnection not ready yet)`);
                 pendingOfferRef.current = offer;
                 return;
             }
 
             try {
-                console.log(`📥 [WEBRTC] Handling SDP Offer in room ${roomId}`);
                 await pc.setRemoteDescription(new RTCSessionDescription(offer));
                 await drainPendingCandidates(pc);
 
@@ -313,7 +308,6 @@ export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
             const pc = peerConnectionRef.current;
             if (!pc) return;
             try {
-                console.log(`📥 [WEBRTC] Handling SDP Answer in room ${roomId}`);
                 await pc.setRemoteDescription(new RTCSessionDescription(answer));
                 await drainPendingCandidates(pc);
             } catch (err) {
@@ -337,7 +331,6 @@ export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
         };
 
         const handlePeerSkipped = () => {
-            console.log(`👋 [WEBRTC] Stranger skipped or disconnected`);
             closePeerConnection();
             if (onPeerLeft) onPeerLeft();
         };

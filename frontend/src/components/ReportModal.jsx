@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import api from '../api/axios';
 import { ShieldAlert, CheckCircle2, X } from 'lucide-react';
 
-export const REPORT_REASON_OPTIONS = [
+const REPORT_REASON_OPTIONS = [
     'Nudity or sexual content',
     'Harassment or abusive behavior',
     'Hate speech or discrimination',

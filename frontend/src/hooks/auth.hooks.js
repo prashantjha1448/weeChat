@@ -155,10 +155,9 @@ const useAuthentication = () => {
             if (response?.data) {
                 dispatch(login_user(response.data));
             }
-        } catch (error) {
+        } catch {
             localStorage.removeItem('token');
             dispatch(logout_user());
-            console.log(error);
         }
     };
 

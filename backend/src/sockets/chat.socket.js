@@ -22,9 +22,7 @@ export const registerChatHandlers = (io, socket) => {
         const trimmedText = text.trim().slice(0, 500);
         const timestamp = new Date().toISOString();
 
-        console.log(`💬 In-Call Chat from ${user.name} in Room ${roomId}: "${trimmedText}"`);
-
-        // Relay chat message to peer in room
+        // Relay chat message to peer in room (never log private user message content)
         socket.to(roomId).emit('chat:receive', {
             senderId: user._id,
             senderName: user.name,

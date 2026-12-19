@@ -12,7 +12,7 @@ const iceServers = [
 ];
 
 
-export const useCustomRoom = (roomId, currentUser) => {
+export const useCustomRoom = (roomId) => {
     const socketRef = useRef(null);
     const localStreamRef = useRef(null);
     const screenStreamRef = useRef(null);
@@ -243,11 +243,12 @@ export const useCustomRoom = (roomId, currentUser) => {
             setRoomEnded(true);
         });
 
+        const connections = peerConnections.current;
         return () => {
             socket.emit('room:leave', { roomId });
             socket.disconnect();
-            peerConnections.current.forEach(pc => pc.close());
-            peerConnections.current.clear();
+            connections.forEach(pc => pc.close());
+            connections.clear();
         };
     }, [roomId, createPeerConnection, activeScreenShareSocketId]);
 

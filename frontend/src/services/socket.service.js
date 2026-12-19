@@ -15,11 +15,15 @@ export const initSocketClient = () => {
         });
 
         socket.on('connect', () => {
-            console.log('Socket connected to server:', socket.id);
+            if (import.meta.env.DEV) {
+                console.debug('Socket connected:', socket.id);
+            }
         });
 
         socket.on('disconnect', (reason) => {
-            console.log('Socket disconnected:', reason);
+            if (import.meta.env.DEV) {
+                console.debug('Socket disconnected:', reason);
+            }
         });
     }
 

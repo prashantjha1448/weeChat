@@ -66,7 +66,7 @@ const Home = () => {
                 {/* Right Hero Portrait */}
                 <div className="relative w-full h-56 sm:h-64 lg:h-full lg:w-[50%] shrink-0 overflow-hidden">
                     <img
-                        src="/figma-assets/hero-portrait.png"
+                        src="/figma-assets/hero-portrait.jpg"
                         alt="Friend smiling during a Wizz-Me live video conversation"
                         className="w-full h-full object-cover object-center"
                     />

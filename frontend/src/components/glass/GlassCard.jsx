@@ -10,9 +10,10 @@ export const GlassCard = ({
     level = '1',
     interactive = false,
     className = '',
-    as: Component = 'div',
+    as = 'div',
     ...props
 }) => {
+    const ElementTag = as;
     const levelClass = level === '2' 
         ? 'glass-2' 
         : level === '3' 
@@ -26,12 +27,12 @@ export const GlassCard = ({
         : '';
 
     return (
-        <Component
+        <ElementTag
             className={`${levelClass} ${interactiveClass} ${className}`}
             {...props}
         >
             {children}
-        </Component>
+        </ElementTag>
     );
 };
 
