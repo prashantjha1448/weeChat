@@ -16,6 +16,43 @@ const ICE_SERVERS = {
 let persistentLocalStream = null;
 let prewarmEpoch = 0;
 
+// Buffer early signaling packets that arrive between match:found and VideoCallScreen mount
+const earlySignalingState = {
+    roomId: null,
+    activeHandlerRoomId: null,
+    offer: null,
+    answer: null,
+    candidates: []
+};
+
+export const resetEarlySignaling = (roomId = null) => {
+    earlySignalingState.roomId = roomId || null;
+    earlySignalingState.offer = null;
+    earlySignalingState.answer = null;
+    earlySignalingState.candidates = [];
+};
+
+export const bufferEarlySignaling = (kind, payload) => {
+    if (!payload) return;
+    // If VideoCallScreen is already mounted for this room, its own handler processes packets directly
+    if (
+        earlySignalingState.activeHandlerRoomId &&
+        (!payload.roomId || payload.roomId === earlySignalingState.activeHandlerRoomId)
+    ) {
+        return;
+    }
+    if (payload.roomId && earlySignalingState.roomId && payload.roomId !== earlySignalingState.roomId) {
+        return;
+    }
+    if (kind === 'offer' && payload.offer) {
+        earlySignalingState.offer = payload.offer;
+    } else if (kind === 'answer' && payload.answer) {
+        earlySignalingState.answer = payload.answer;
+    } else if (kind === 'ice' && payload.candidate) {
+        earlySignalingState.candidates.push(payload.candidate);
+    }
+};
+
 /**
  * Pre-warm Camera & Mic so connection is instant (0ms delay)
  */
@@ -136,8 +173,17 @@ export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
         if (!roomId) return;
 
         const socket = getSocket();
-        pendingCandidatesRef.current = [];
-        pendingOfferRef.current = null;
+        earlySignalingState.activeHandlerRoomId = roomId;
+        pendingCandidatesRef.current =
+            earlySignalingState.roomId === roomId && earlySignalingState.candidates.length > 0
+                ? [...earlySignalingState.candidates]
+                : [];
+        pendingOfferRef.current =
+            earlySignalingState.roomId === roomId ? earlySignalingState.offer : null;
+        const earlyAnswer = earlySignalingState.roomId === roomId ? earlySignalingState.answer : null;
+        earlySignalingState.offer = null;
+        earlySignalingState.answer = null;
+        earlySignalingState.candidates = [];
 
         const startWebRTCFlow = async () => {
             try {
@@ -167,28 +213,52 @@ export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
                     console.log(`[WEBRTC ICE STATE] ${pc.iceConnectionState}`);
                     if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
                         setConnectionState('connected');
-                    } else if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') {
+                    } else if (pc.iceConnectionState === 'failed') {
+                        setConnectionState('disconnected');
+                        if (isCaller && typeof pc.restartIce === 'function') {
+                            pc.restartIce();
+                        }
+                    } else if (pc.iceConnectionState === 'disconnected') {
                         setConnectionState('disconnected');
                     }
                 };
 
-                // Add local stream tracks to Peer Connection
-                if (stream) {
+                // Add local stream tracks to Peer Connection (or recvonly transceivers if local media unavailable)
+                if (stream && stream.getTracks().length > 0) {
                     stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+                    if (stream.getVideoTracks().length === 0) {
+                        pc.addTransceiver('video', { direction: 'recvonly' });
+                    }
+                    if (stream.getAudioTracks().length === 0) {
+                        pc.addTransceiver('audio', { direction: 'recvonly' });
+                    }
+                } else {
+                    pc.addTransceiver('audio', { direction: 'recvonly' });
+                    pc.addTransceiver('video', { direction: 'recvonly' });
                 }
 
-                // Handle incoming remote media track
+                // Handle incoming remote media track (merge into fresh MediaStream so <video> updates when video follows audio)
+                const inboundStream = new MediaStream();
                 pc.ontrack = (event) => {
-                    if (event.streams && event.streams[0]) {
-                        console.log('🎥 [WEBRTC] Remote stream received');
-                        setRemoteStream(event.streams[0]);
+                    if (event.track) {
+                        if (!inboundStream.getTracks().some((t) => t.id === event.track.id)) {
+                            inboundStream.addTrack(event.track);
+                        }
+                        if (event.streams && event.streams[0]) {
+                            event.streams[0].getTracks().forEach((t) => {
+                                if (!inboundStream.getTracks().some((x) => x.id === t.id)) {
+                                    inboundStream.addTrack(t);
+                                }
+                            });
+                        }
+                        setRemoteStream(new MediaStream(inboundStream.getTracks()));
                         setConnectionState('connected');
                     }
                 };
 
                 // Handle local ICE candidates
                 pc.onicecandidate = (event) => {
-                    if (event.candidate) {
+                    if (event.candidate && event.candidate.candidate) {
                         socket.emit('webrtc:ice', {
                             roomId,
                             candidate: event.candidate
@@ -213,6 +283,10 @@ export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
                     const offer = await pc.createOffer();
                     await pc.setLocalDescription(offer);
                     socket.emit('webrtc:offer', { roomId, offer });
+                    if (earlyAnswer) {
+                        await pc.setRemoteDescription(new RTCSessionDescription(earlyAnswer));
+                        await drainPendingCandidates(pc);
+                    }
                 }
             } catch (err) {
                 console.error('[WEBRTC UserMedia Error]:', err);
@@ -283,6 +357,10 @@ export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
         startWebRTCFlow();
 
         return () => {
+            if (earlySignalingState.activeHandlerRoomId === roomId) {
+                earlySignalingState.activeHandlerRoomId = null;
+            }
+            resetEarlySignaling(null);
             socket.off('webrtc:offer', handleOffer);
             socket.off('webrtc:answer', handleAnswer);
             socket.off('webrtc:ice', handleIceCandidate);

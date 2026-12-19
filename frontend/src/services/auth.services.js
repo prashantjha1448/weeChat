@@ -39,3 +39,18 @@ export const completeAgeConsentService = async (consentData) => {
    const response = await api.post('auth/age-consent', consentData)
    return response.data
 }
+
+export const forgotPasswordService = async (data) => {
+   const response = await api.post('auth/forgot-password', data)
+   return response.data
+}
+
+export const verifyResetOtpService = async (data) => {
+   const response = await api.post('auth/verify-reset-otp', data)
+   return response.data
+}
+
+export const resetPasswordService = async (data) => {
+   const response = await api.post('auth/reset-password', data)
+   return response.data
+}

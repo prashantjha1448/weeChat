@@ -13,13 +13,17 @@ const VerificationTokenSchema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ["email_verify", "password_reset", "otp"],
+        enum: ["email_verify", "password_reset", "password_reset_session", "otp"],
         required: [true, "Token type is required"],
         index: true
     },
     tokenHash: {
         type: String,
         required: [true, "Token hash is required"]
+    },
+    attempts: {
+        type: Number,
+        default: 0
     },
     expiresAt: {
         type: Date,

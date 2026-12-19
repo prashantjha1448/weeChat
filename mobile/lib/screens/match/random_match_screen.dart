@@ -19,9 +19,15 @@ class _RandomMatchScreenState extends State<RandomMatchScreen> {
   final RTCVideoRenderer _remoteRenderer = RTCVideoRenderer();
 
   MediaStream? _localStream;
+  MediaStream? _fallbackRemoteStream;
   RTCPeerConnection? _peerConnection;
   final List<RTCIceCandidate> _pendingIce = [];
   Map<String, dynamic>? _pendingOffer;
+  Map<String, dynamic>? _pendingAnswer;
+  bool _remoteDescReady = false;
+  bool _hasRemoteVideo = false;
+  int _callEpoch = 0;
+  Future<void> _signalingQueue = Future.value();
 
   bool _renderersReady = false;
   bool _isCameraOn = true;
@@ -137,11 +143,18 @@ class _RandomMatchScreenState extends State<RandomMatchScreen> {
       setState(() => _queueState = 'idle');
     });
 
-    socket.on('match:found', (data) async {
+    socket.on('match:found', (data) {
       if (!mounted || data is! Map) return;
       final roomId = data['roomId']?.toString();
       if (roomId == null) return;
 
+      // Reset signaling state synchronously BEFORE awaiting anything so early offer/ICE aren't wiped
+      final myEpoch = ++_callEpoch;
+      _remoteDescReady = false;
+      _hasRemoteVideo = false;
+      _pendingIce.clear();
+      _pendingOffer = null;
+      _pendingAnswer = null;
       _messages.clear();
       _startCallTimer();
       setState(() {
@@ -152,43 +165,68 @@ class _RandomMatchScreenState extends State<RandomMatchScreen> {
         _showChat = false;
       });
 
-      await _startPeerConnection(roomId, isCaller: data['isCaller'] == true);
+      _enqueueSignaling(() => _startPeerConnection(roomId, isCaller: data['isCaller'] == true, epoch: myEpoch));
     });
 
-    socket.on('webrtc:offer', (data) async {
+    socket.on('webrtc:offer', (data) {
       if (!mounted || data is! Map || data['offer'] is! Map) return;
+      final packetRoom = data['roomId']?.toString();
+      if (packetRoom != null && _roomId != null && packetRoom != _roomId) return;
       final offerMap = Map<String, dynamic>.from(data['offer'] as Map);
-      final pc = _peerConnection;
-      if (pc == null) {
-        _pendingOffer = offerMap;
-        return;
-      }
-      await _handleRemoteOffer(pc, offerMap);
+      final myEpoch = _callEpoch;
+      _enqueueSignaling(() async {
+        if (!mounted || _callEpoch != myEpoch) return;
+        final pc = _peerConnection;
+        if (pc == null) {
+          _pendingOffer = offerMap;
+          return;
+        }
+        await _handleRemoteOffer(pc, offerMap, myEpoch);
+      });
     });
 
-    socket.on('webrtc:answer', (data) async {
+    socket.on('webrtc:answer', (data) {
       if (!mounted || data is! Map || data['answer'] is! Map) return;
-      final pc = _peerConnection;
-      if (pc == null) return;
-      final ans = Map<String, dynamic>.from(data['answer'] as Map);
-      await pc.setRemoteDescription(RTCSessionDescription(ans['sdp']?.toString(), ans['type']?.toString()));
-      await _drainPendingIce(pc);
+      final packetRoom = data['roomId']?.toString();
+      if (packetRoom != null && _roomId != null && packetRoom != _roomId) return;
+      final ansMap = Map<String, dynamic>.from(data['answer'] as Map);
+      final myEpoch = _callEpoch;
+      _enqueueSignaling(() async {
+        if (!mounted || _callEpoch != myEpoch) return;
+        final pc = _peerConnection;
+        if (pc == null) {
+          _pendingAnswer = ansMap;
+          return;
+        }
+        await _handleRemoteAnswer(pc, ansMap, myEpoch);
+      });
     });
 
-    socket.on('webrtc:ice', (data) async {
+    socket.on('webrtc:ice', (data) {
       if (!mounted || data is! Map || data['candidate'] is! Map) return;
+      final packetRoom = data['roomId']?.toString();
+      if (packetRoom != null && _roomId != null && packetRoom != _roomId) return;
       final candMap = Map<String, dynamic>.from(data['candidate'] as Map);
+      final candStr = candMap['candidate']?.toString() ?? '';
+      if (candStr.trim().isEmpty) return;
+
       final cand = RTCIceCandidate(
-        candMap['candidate']?.toString(),
+        candStr,
         candMap['sdpMid']?.toString(),
         (candMap['sdpMLineIndex'] is num) ? (candMap['sdpMLineIndex'] as num).toInt() : 0,
       );
-      final pc = _peerConnection;
-      if (pc == null || await pc.getRemoteDescription() == null) {
-        _pendingIce.add(cand);
-        return;
-      }
-      await pc.addCandidate(cand);
+      final myEpoch = _callEpoch;
+      _enqueueSignaling(() async {
+        if (!mounted || _callEpoch != myEpoch) return;
+        final pc = _peerConnection;
+        if (pc == null || !_remoteDescReady) {
+          _pendingIce.add(cand);
+          return;
+        }
+        try {
+          await pc.addCandidate(cand);
+        } catch (_) {}
+      });
     });
 
     socket.on('call:peer_skipped', (_) {
@@ -221,6 +259,10 @@ class _RandomMatchScreenState extends State<RandomMatchScreen> {
     });
   }
 
+  void _enqueueSignaling(Future<void> Function() task) {
+    _signalingQueue = _signalingQueue.then((_) => task()).catchError((_) {});
+  }
+
   Future<Map<String, dynamic>> _fetchIceConfig() async {
     try {
       final res = await ApiClient.instance.dio.get('calls/ice-servers');
@@ -232,50 +274,116 @@ class _RandomMatchScreenState extends State<RandomMatchScreen> {
       'iceServers': [
         {'urls': 'stun:stun.l.google.com:19302'},
         {'urls': 'stun:stun1.l.google.com:19302'},
+        {'urls': 'stun:stun2.l.google.com:19302'},
       ],
     };
   }
 
-  Future<void> _startPeerConnection(String roomId, {required bool isCaller}) async {
-    await _teardownPeerOnly();
-    _pendingIce.clear();
-    _pendingOffer = null;
+  Future<void> _startPeerConnection(
+    String roomId, {
+    required bool isCaller,
+    required int epoch,
+  }) async {
+    await _closePeerObjectsOnly();
+    if (!mounted || _callEpoch != epoch) return;
 
     if (_localStream == null) {
       await _requestAndStartPreview();
+      if (!mounted || _callEpoch != epoch) return;
     }
+
+    try {
+      await Helper.setSpeakerphoneOn(true);
+    } catch (_) {}
 
     final iceConfig = await _fetchIceConfig();
-    final pc = await createPeerConnection(iceConfig);
-    _peerConnection = pc;
+    if (!mounted || _callEpoch != epoch) return;
 
-    if (_localStream != null) {
-      for (final track in _localStream!.getTracks()) {
-        await pc.addTrack(track, _localStream!);
-      }
-    }
-
-    pc.onTrack = (event) {
-      if (event.streams.isNotEmpty && mounted) {
-        _remoteRenderer.srcObject = event.streams.first;
-        setState(() => _iceStateLabel = 'Connected');
-      }
+    final pcConfig = <String, dynamic>{
+      ...iceConfig,
+      'sdpSemantics': 'unified-plan',
+      'iceCandidatePoolSize': 4,
     };
 
-    pc.onIceCandidate = (candidate) {
+    final pc = await createPeerConnection(pcConfig);
+    if (!mounted || _callEpoch != epoch) {
+      await pc.close();
+      return;
+    }
+    _peerConnection = pc;
+
+    final stream = _localStream;
+    if (stream != null && stream.getTracks().isNotEmpty) {
+      for (final track in stream.getTracks()) {
+        await pc.addTrack(track, stream);
+      }
+      if (stream.getAudioTracks().isEmpty) {
+        await pc.addTransceiver(
+          kind: RTCRtpMediaType.RTCRtpMediaTypeAudio,
+          init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
+        );
+      }
+      if (stream.getVideoTracks().isEmpty) {
+        await pc.addTransceiver(
+          kind: RTCRtpMediaType.RTCRtpMediaTypeVideo,
+          init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
+        );
+      }
+    } else {
+      await pc.addTransceiver(
+        kind: RTCRtpMediaType.RTCRtpMediaTypeAudio,
+        init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
+      );
+      await pc.addTransceiver(
+        kind: RTCRtpMediaType.RTCRtpMediaTypeVideo,
+        init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
+      );
+    }
+
+    pc.onTrack = (RTCTrackEvent event) async {
+      if (!mounted || _callEpoch != epoch) return;
+      MediaStream? remoteStream;
+      if (event.streams.isNotEmpty) {
+        remoteStream = event.streams.first;
+      } else {
+        _fallbackRemoteStream ??= await createLocalMediaStream('remote_$roomId');
+        await _fallbackRemoteStream!.addTrack(event.track);
+        remoteStream = _fallbackRemoteStream;
+      }
+      if (!mounted || _callEpoch != epoch || remoteStream == null) return;
+      setState(() {
+        _remoteRenderer.srcObject = remoteStream;
+        if (event.track.kind == 'video') {
+          _hasRemoteVideo = true;
+        }
+        _iceStateLabel = 'Connected';
+      });
+    };
+
+    pc.onIceCandidate = (RTCIceCandidate candidate) {
+      if (_callEpoch != epoch || _roomId != roomId) return;
+      final candStr = candidate.candidate?.trim() ?? '';
+      if (candStr.isEmpty) return;
       SocketService.instance.socket?.emit('webrtc:ice', {
         'roomId': roomId,
-        'candidate': candidate.toMap(),
+        'candidate': {
+          'candidate': candStr,
+          'sdpMid': candidate.sdpMid,
+          'sdpMLineIndex': candidate.sdpMLineIndex,
+        },
       });
     };
 
     pc.onIceConnectionState = (state) {
-      if (!mounted) return;
+      if (!mounted || _callEpoch != epoch) return;
       if (state == RTCIceConnectionState.RTCIceConnectionStateConnected ||
           state == RTCIceConnectionState.RTCIceConnectionStateCompleted) {
         setState(() => _iceStateLabel = 'Connected');
-      } else if (state == RTCIceConnectionState.RTCIceConnectionStateFailed ||
-          state == RTCIceConnectionState.RTCIceConnectionStateDisconnected) {
+      } else if (state == RTCIceConnectionState.RTCIceConnectionStateChecking) {
+        setState(() => _iceStateLabel = 'Checking ICE...');
+      } else if (state == RTCIceConnectionState.RTCIceConnectionStateFailed) {
+        setState(() => _iceStateLabel = 'ICE Failed');
+      } else if (state == RTCIceConnectionState.RTCIceConnectionStateDisconnected) {
         setState(() => _iceStateLabel = 'Reconnecting...');
       }
     };
@@ -283,23 +391,44 @@ class _RandomMatchScreenState extends State<RandomMatchScreen> {
     if (_pendingOffer != null) {
       final offer = _pendingOffer!;
       _pendingOffer = null;
-      await _handleRemoteOffer(pc, offer);
+      await _handleRemoteOffer(pc, offer, epoch);
     } else if (isCaller) {
-      final offer = await pc.createOffer();
+      final offer = await pc.createOffer({
+        'offerToReceiveAudio': true,
+        'offerToReceiveVideo': true,
+      });
       await pc.setLocalDescription(offer);
       SocketService.instance.socket?.emit('webrtc:offer', {
         'roomId': roomId,
         'offer': {'sdp': offer.sdp, 'type': offer.type},
       });
+      if (_pendingAnswer != null) {
+        final ans = _pendingAnswer!;
+        _pendingAnswer = null;
+        await _handleRemoteAnswer(pc, ans, epoch);
+      }
     }
   }
 
-  Future<void> _handleRemoteOffer(RTCPeerConnection pc, Map<String, dynamic> offer) async {
-    await pc.setRemoteDescription(RTCSessionDescription(offer['sdp']?.toString(), offer['type']?.toString()));
-    await _drainPendingIce(pc);
-    final answer = await pc.createAnswer();
+  Future<void> _handleRemoteOffer(
+    RTCPeerConnection pc,
+    Map<String, dynamic> offer,
+    int epoch,
+  ) async {
+    if (_callEpoch != epoch) return;
+    await pc.setRemoteDescription(
+      RTCSessionDescription(offer['sdp']?.toString(), offer['type']?.toString()),
+    );
+    _remoteDescReady = true;
+    await _drainPendingIce(pc, epoch);
+    if (_callEpoch != epoch) return;
+
+    final answer = await pc.createAnswer({
+      'offerToReceiveAudio': true,
+      'offerToReceiveVideo': true,
+    });
     await pc.setLocalDescription(answer);
-    if (_roomId != null) {
+    if (_roomId != null && _callEpoch == epoch) {
       SocketService.instance.socket?.emit('webrtc:answer', {
         'roomId': _roomId,
         'answer': {'sdp': answer.sdp, 'type': answer.type},
@@ -307,10 +436,26 @@ class _RandomMatchScreenState extends State<RandomMatchScreen> {
     }
   }
 
-  Future<void> _drainPendingIce(RTCPeerConnection pc) async {
+  Future<void> _handleRemoteAnswer(
+    RTCPeerConnection pc,
+    Map<String, dynamic> ans,
+    int epoch,
+  ) async {
+    if (_callEpoch != epoch) return;
+    await pc.setRemoteDescription(
+      RTCSessionDescription(ans['sdp']?.toString(), ans['type']?.toString()),
+    );
+    _remoteDescReady = true;
+    await _drainPendingIce(pc, epoch);
+  }
+
+  Future<void> _drainPendingIce(RTCPeerConnection pc, int epoch) async {
     while (_pendingIce.isNotEmpty) {
+      if (_callEpoch != epoch) return;
       final c = _pendingIce.removeAt(0);
-      await pc.addCandidate(c);
+      try {
+        await pc.addCandidate(c);
+      } catch (_) {}
     }
   }
 
@@ -322,18 +467,41 @@ class _RandomMatchScreenState extends State<RandomMatchScreen> {
     });
   }
 
-  Future<void> _teardownPeerOnly() async {
-    _callTimer?.cancel();
+  Future<void> _closePeerObjectsOnly() async {
     _remoteRenderer.srcObject = null;
+    await _fallbackRemoteStream?.dispose();
+    _fallbackRemoteStream = null;
     await _peerConnection?.close();
     _peerConnection = null;
+  }
+
+  Future<void> _teardownPeerOnly() async {
+    _callEpoch++;
+    _callTimer?.cancel();
+    _remoteDescReady = false;
+    _hasRemoteVideo = false;
     _pendingIce.clear();
     _pendingOffer = null;
+    _pendingAnswer = null;
+    await _closePeerObjectsOnly();
   }
 
   Future<void> _joinQueue() async {
-    final socket = await SocketService.instance.connect();
-    if (socket == null) return;
+    await _attachSocketListeners();
+    final socket = SocketService.instance.socket;
+    if (socket == null || !socket.connected) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              SocketService.instance.lastError ??
+                  'Could not connect to matchmaking server. Try signing out and back in.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
     setState(() {
       _queueState = 'waiting';
       _matchedPeer = null;
@@ -451,13 +619,25 @@ class _RandomMatchScreenState extends State<RandomMatchScreen> {
 
   @override
   void dispose() {
+    _callEpoch++;
+    final sock = SocketService.instance.socket;
     if (_roomId != null) {
-      SocketService.instance.socket?.emit('call:end', {'roomId': _roomId});
+      sock?.emit('call:end', {'roomId': _roomId});
     }
-    SocketService.instance.socket?.emit('queue:leave');
+    sock?.emit('queue:leave');
+    sock?.off('queue:status');
+    sock?.off('match:found');
+    sock?.off('queue:error');
+    sock?.off('webrtc:offer');
+    sock?.off('webrtc:answer');
+    sock?.off('webrtc:ice');
+    sock?.off('call:peer_skipped');
+    sock?.off('call:ended');
+    sock?.off('chat:receive');
     _callTimer?.cancel();
     _chatCtrl.dispose();
     _peerConnection?.close();
+    _fallbackRemoteStream?.dispose();
     _disposeMediaStream(_localStream);
     _localRenderer.dispose();
     _remoteRenderer.dispose();
@@ -694,6 +874,34 @@ class _RandomMatchScreenState extends State<RandomMatchScreen> {
             objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
           ),
         ),
+        if (!_hasRemoteVideo)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Container(
+                color: const Color(0xFF111216),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: CircularProgressIndicator(color: Colors.white70, strokeWidth: 2.5),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      '$_iceStateLabel ($peerName)',
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Establishing encrypted WebRTC video stream',
+                      style: TextStyle(color: Colors.white54, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
 
         // Top Bar (Peer name, Timer, Report, Block)
         Positioned(

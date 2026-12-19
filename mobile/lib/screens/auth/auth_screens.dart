@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -190,6 +191,25 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _openForgotPassword() async {
+    final typed = _identifierController.text.trim();
+    final initialEmail = typed.contains('@') ? typed : '';
+    final resetEmail = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => ForgotPasswordScreen(initialEmail: initialEmail),
+      ),
+    );
+    if (resetEmail != null && resetEmail.isNotEmpty && mounted) {
+      _identifierController.text = resetEmail;
+      _passwordController.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Password reset complete. Sign in with your new password.'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -278,9 +298,25 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Password',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Password',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                          ),
+                          GestureDetector(
+                            onTap: _openForgotPassword,
+                            child: const Text(
+                              'Forgot password?',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 6),
                       TextField(
@@ -812,6 +848,338 @@ class _AgeConsentScreenState extends State<AgeConsentScreen> {
                       child: Text(auth.isBusy ? 'Saving...' : 'Continue'),
                     ),
                   ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class ForgotPasswordScreen extends StatefulWidget {
+  final String initialEmail;
+
+  const ForgotPasswordScreen({super.key, this.initialEmail = ''});
+
+  @override
+  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  final _emailController = TextEditingController();
+  final _otpController = TextEditingController();
+  final _newPasswordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+
+  int _step = 0; // 0 = email, 1 = verify OTP, 2 = new password
+  String? _devOtp;
+  String? _resetToken;
+  String? _error;
+  bool _obscureNew = true;
+  bool _obscureConfirm = true;
+  int _resendSeconds = 0;
+  Timer? _resendTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController.text = widget.initialEmail;
+  }
+
+  @override
+  void dispose() {
+    _resendTimer?.cancel();
+    _emailController.dispose();
+    _otpController.dispose();
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  void _startResendCooldown() {
+    _resendTimer?.cancel();
+    setState(() => _resendSeconds = 60);
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || _resendSeconds <= 1) {
+        timer.cancel();
+        if (mounted) setState(() => _resendSeconds = 0);
+      } else {
+        setState(() => _resendSeconds--);
+      }
+    });
+  }
+
+  Future<void> _sendOtp() async {
+    final email = _emailController.text.trim().toLowerCase();
+    if (email.isEmpty || !email.contains('@') || !email.contains('.')) {
+      setState(() => _error = 'Please enter a valid email address.');
+      return;
+    }
+
+    setState(() => _error = null);
+    final auth = context.read<AuthProvider>();
+    final result = await auth.requestPasswordReset(email);
+    if (!mounted) return;
+
+    if (result.ok) {
+      setState(() {
+        _emailController.text = email;
+        _devOtp = result.devOtp;
+        _step = 1;
+      });
+      _startResendCooldown();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message ?? '6-digit verification code sent to $email.'),
+        ),
+      );
+    } else {
+      setState(() => _error = result.message ?? 'Failed to send OTP.');
+    }
+  }
+
+  Future<void> _verifyOtp() async {
+    final otp = _otpController.text.trim();
+    if (otp.length != 6 || int.tryParse(otp) == null) {
+      setState(() => _error = 'Please enter the 6-digit numeric OTP sent to your email.');
+      return;
+    }
+
+    setState(() => _error = null);
+    final auth = context.read<AuthProvider>();
+    final token = await auth.verifyPasswordResetOtp(
+      email: _emailController.text.trim().toLowerCase(),
+      otp: otp,
+    );
+    if (!mounted) return;
+
+    if (token != null) {
+      setState(() {
+        _resetToken = token;
+        _step = 2;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('OTP verified. Set your new password.')),
+      );
+    } else {
+      setState(() => _error = auth.error ?? 'Invalid or expired OTP.');
+    }
+  }
+
+  Future<void> _submitReset() async {
+    final newPass = _newPasswordController.text;
+    final confirmPass = _confirmPasswordController.text;
+
+    if (newPass.length < 6) {
+      setState(() => _error = 'Password must be at least 6 characters.');
+      return;
+    }
+    if (newPass != confirmPass) {
+      setState(() => _error = 'Passwords do not match.');
+      return;
+    }
+    if (_resetToken == null) {
+      setState(() => _error = 'Reset session expired. Please verify your OTP again.');
+      return;
+    }
+
+    setState(() => _error = null);
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.resetPassword(
+      resetToken: _resetToken!,
+      newPassword: newPass,
+      confirmPassword: confirmPass,
+    );
+    if (!mounted) return;
+
+    if (ok) {
+      Navigator.of(context).pop(_emailController.text.trim().toLowerCase());
+    } else {
+      setState(() => _error = auth.error ?? 'Could not reset password.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Reset Password')),
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Icon(
+                        _step == 0
+                            ? Icons.lock_reset_rounded
+                            : _step == 1
+                                ? Icons.mark_email_read_outlined
+                                : Icons.verified_user_outlined,
+                        size: 46,
+                        color: AppColors.textPrimary,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        _step == 0
+                            ? 'Forgot Password'
+                            : _step == 1
+                                ? 'Verify Email OTP'
+                                : 'Set New Password',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _step == 0
+                            ? 'Enter your registered email address to receive a 6-digit password reset OTP.'
+                            : _step == 1
+                                ? 'Enter the 6-digit code sent to ${_emailController.text.trim().toLowerCase()}.'
+                                : 'Your email is verified. Create a new password and sign in.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                      ),
+                      const SizedBox(height: 20),
+                      if (_step == 0) ...[
+                        const Text('Email Address', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _sendOtp(),
+                          decoration: const InputDecoration(hintText: 'you@example.com'),
+                        ),
+                        const SizedBox(height: 18),
+                        ElevatedButton(
+                          onPressed: auth.isBusy ? null : _sendOtp,
+                          child: Text(auth.isBusy ? 'Sending OTP...' : 'Send Verification OTP'),
+                        ),
+                      ],
+                      if (_step == 1) ...[
+                        if (_devOtp != null && _devOtp!.isNotEmpty) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            margin: const EdgeInsets.only(bottom: 14),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceMuted,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppColors.borderLight),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Dev OTP: $_devOtp',
+                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                                ),
+                                TextButton(
+                                  onPressed: () => setState(() => _otpController.text = _devOtp!),
+                                  child: const Text('Fill OTP'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        TextField(
+                          controller: _otpController,
+                          keyboardType: TextInputType.number,
+                          maxLength: 6,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 22, letterSpacing: 8, fontWeight: FontWeight.w700),
+                          decoration: const InputDecoration(hintText: '••••••', counterText: ''),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: auth.isBusy ? null : _verifyOtp,
+                          child: Text(auth.isBusy ? 'Verifying...' : 'Verify OTP & Continue'),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            TextButton(
+                              onPressed: auth.isBusy
+                                  ? null
+                                  : () => setState(() {
+                                        _step = 0;
+                                        _error = null;
+                                      }),
+                              child: const Text('Change email'),
+                            ),
+                            TextButton(
+                              onPressed: (auth.isBusy || _resendSeconds > 0) ? null : _sendOtp,
+                              child: Text(
+                                _resendSeconds > 0 ? 'Resend in ${_resendSeconds}s' : 'Resend OTP',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (_step == 2) ...[
+                        const Text('New Password', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: _newPasswordController,
+                          obscureText: _obscureNew,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            hintText: 'Minimum 6 characters',
+                            suffixIcon: TextButton(
+                              onPressed: () => setState(() => _obscureNew = !_obscureNew),
+                              child: Text(
+                                _obscureNew ? 'Show' : 'Hide',
+                                style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        const Text('Confirm New Password', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: _confirmPasswordController,
+                          obscureText: _obscureConfirm,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _submitReset(),
+                          decoration: InputDecoration(
+                            hintText: 'Re-enter new password',
+                            suffixIcon: TextButton(
+                              onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                              child: Text(
+                                _obscureConfirm ? 'Show' : 'Hide',
+                                style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        ElevatedButton(
+                          onPressed: auth.isBusy ? null : _submitReset,
+                          child: Text(auth.isBusy ? 'Updating Password...' : 'Reset Password & Login'),
+                        ),
+                      ],
+                      if (_error != null) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          _error!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.danger),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
             ),

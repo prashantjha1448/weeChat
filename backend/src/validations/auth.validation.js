@@ -36,3 +36,21 @@ export const googleAuthSchema = z.object({
     (data) => Boolean(data.token || data.credential || data.idToken || data.accessToken || data.access_token),
     { message: 'Google token is required for authentication' }
 );
+
+export const forgotPasswordSchema = z.object({
+    email: z.string().trim().email('Please enter a valid email address').max(120)
+});
+
+export const verifyResetOtpSchema = z.object({
+    email: z.string().trim().email('Please enter a valid email address').max(120),
+    otp: z.string().trim().regex(/^\d{6}$/, 'Please enter the 6-digit verification code')
+});
+
+export const resetPasswordSchema = z.object({
+    resetToken: z.string().trim().min(10, 'Invalid password reset token').max(2048),
+    newPassword: z.string().min(6, 'Password must be at least 6 characters').max(128, 'Password cannot exceed 128 characters'),
+    confirmPassword: z.string().min(6, 'Confirm password must be at least 6 characters').max(128).optional()
+}).refine(
+    (data) => data.confirmPassword === undefined || data.newPassword === data.confirmPassword,
+    { message: 'Passwords do not match' }
+);

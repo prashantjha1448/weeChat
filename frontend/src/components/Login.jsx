@@ -1,11 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router';
 import { useAuthentication } from '../hooks/auth.hooks';
 import GoogleAuthButton from './GoogleAuthButton';
 
 
 const Login = () => {
-    const { onLogInSubmit, register, handleSubmit, isSubmitting, isValid, errors, Navigate } = useAuthentication();
+    const { onLogInSubmit, register, handleSubmit, setValue, isSubmitting, isValid, errors, Navigate } = useAuthentication();
     const [showPassword, setShowPassword] = useState(false);
+    const location = useLocation();
+    const prefilledEmail = location.state?.email || '';
+    const passwordResetSuccess = Boolean(location.state?.passwordResetSuccess);
+
+    useEffect(() => {
+        if (prefilledEmail) {
+            setValue('usernameOrEmail', prefilledEmail, { shouldValidate: true });
+        }
+    }, [prefilledEmail, setValue]);
 
     return (
         <div className="w-full max-w-lg sm:max-w-xl p-8 sm:p-10 md:p-12 rounded-3xl bg-white border border-neutral-200/80 shadow-2xl shadow-neutral-200/50 my-auto">
@@ -13,6 +23,12 @@ const Login = () => {
             <p className="text-xs sm:text-sm uppercase tracking-widest text-neutral-400 text-center mt-2 mb-8 font-semibold">
                 To access your account
             </p>
+
+            {passwordResetSuccess && (
+                <div className="mb-6 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium text-center">
+                    Your password has been updated. Sign in below with your new password.
+                </div>
+            )}
 
             <form onSubmit={handleSubmit(onLogInSubmit)} className="flex flex-col gap-6">
 
@@ -40,9 +56,13 @@ const Login = () => {
                 <div>
                     <div className="flex items-center justify-between mb-2">
                         <label className="block text-xs sm:text-sm font-semibold text-neutral-700">Password</label>
-                        <span className="text-xs sm:text-sm text-neutral-500 hover:text-black cursor-pointer transition-colors font-medium">
+                        <button
+                            type="button"
+                            onClick={() => Navigate('/forgot-password')}
+                            className="text-xs sm:text-sm text-neutral-600 hover:text-black cursor-pointer transition-colors font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black rounded"
+                        >
                             Forgot password?
-                        </span>
+                        </button>
                     </div>
                     <div className="relative">
                         <input

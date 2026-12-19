@@ -150,6 +150,85 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<({bool ok, String? devOtp, String? message})> requestPasswordReset(String email) async {
+    _busy = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final res = await ApiClient.instance.dio.post(
+        'auth/forgot-password',
+        data: {'email': email.trim().toLowerCase()},
+      );
+      final data = res.data?['data'];
+      final devOtp = data is Map<String, dynamic> ? data['devOtp']?.toString() : null;
+      final message = res.data?['message']?.toString();
+      return (ok: true, devOtp: devOtp, message: message);
+    } catch (e) {
+      _error = ApiClient.extractErrorMessage(e, fallback: 'Failed to send reset OTP');
+      return (ok: false, devOtp: null, message: _error);
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> verifyPasswordResetOtp({required String email, required String otp}) async {
+    _busy = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final res = await ApiClient.instance.dio.post(
+        'auth/verify-reset-otp',
+        data: {
+          'email': email.trim().toLowerCase(),
+          'otp': otp.trim(),
+        },
+      );
+      final resetToken = res.data?['data']?['resetToken']?.toString();
+      if (resetToken == null || resetToken.isEmpty) {
+        _error = 'Invalid server response while verifying OTP';
+        return null;
+      }
+      return resetToken;
+    } catch (e) {
+      _error = ApiClient.extractErrorMessage(e, fallback: 'Invalid or expired OTP');
+      return null;
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> resetPassword({
+    required String resetToken,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    _busy = true;
+    _error = null;
+    notifyListeners();
+    try {
+      await ApiClient.instance.dio.post(
+        'auth/reset-password',
+        data: {
+          'resetToken': resetToken,
+          'newPassword': newPassword,
+          'confirmPassword': confirmPassword,
+        },
+      );
+      SocketService.instance.disconnect();
+      await ApiClient.instance.clearCookies();
+      _user = null;
+      return true;
+    } catch (e) {
+      _error = ApiClient.extractErrorMessage(e, fallback: 'Failed to reset password');
+      return false;
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
   Future<bool> completeAgeConsent({required String dob}) async {
     _busy = true;
     _error = null;

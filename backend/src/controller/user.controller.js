@@ -8,6 +8,7 @@ import ProfileModel from '../models/profile.model.js'
 import AuthSessionModel from '../models/authSession.model.js'
 import { generateAccessAndRefreshTokens } from '../utils/generateTokens.js'
 import { generateVerificationOtpService } from '../services/verification.service.js'
+import { sendEmailVerificationOtpEmail } from '../services/email.service.js'
 import { env } from '../config/env.js';
 import { validateAgeAndConsent } from '../utils/ageValidation.js';
 import { normalizeAndValidateMobile } from '../utils/mobileValidation.js';
@@ -245,21 +246,33 @@ const registerUser = async(req , res) => {
 
    const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(NewUser._id, req);
 
-   await generateVerificationOtpService(NewUser._id, "email_verify");
-   if (env.NODE_ENV !== 'production') {
-       console.log(`[EMAIL OTP] Verification OTP generated for user: ${NewUser.email}`);
+   const { otp: emailOtp } = await generateVerificationOtpService(NewUser._id, "email_verify", 15);
+   let emailResult = null;
+   try {
+       emailResult = await sendEmailVerificationOtpEmail({
+           to: NewUser.email,
+           name: NewUser.name,
+           otp: emailOtp,
+           expiresMinutes: 15
+       });
+   } catch (mailErr) {
+       console.warn(`[EMAIL OTP SEND WARNING] ${mailErr.message}`);
    }
 
    const createdUser = await UserModel.findById(NewUser._id).select("-password -refreshToken");
 
    const options = getCookieOptions();
+   const registerPayload = { user: createdUser };
+   if (env.NODE_ENV !== 'production' && emailResult?.devFallback) {
+       registerPayload.devOtp = emailOtp;
+   }
 
    return res
     .status(201)
     .cookie("accessToken", accessToken, { ...options, maxAge: 15 * 60 * 1000 })
     .cookie("refreshToken", refreshToken, { ...options, maxAge: 7 * 24 * 60 * 60 * 1000 })
     .json(
-        new ApiResponse(201, { user: createdUser }, "User registered successfully. Please verify your email OTP.")
+        new ApiResponse(201, registerPayload, "User registered successfully. Please verify your email OTP.")
     );
 };
 
@@ -295,6 +308,10 @@ const loginUser = async (req , res)=> {
   if (User.lockUntil && User.lockUntil > new Date()) {
     const remainingMins = Math.ceil((User.lockUntil - new Date()) / 60000);
     throw new ApiError(429, `Account is locked due to multiple failed login attempts. Try again in ${remainingMins} minutes.`);
+  }
+
+  if (!User.password) {
+    throw new ApiError(401, "This account uses Google Sign-In. Sign in with Google or use Forgot Password to set a password.");
   }
 
   const isValidPassword = await bcrypt.compare(password, User.password);

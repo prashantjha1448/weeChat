@@ -16,7 +16,7 @@ import { needsUserAgeConsent } from '../utils/ageValidation.js';
 import { toast } from 'sonner';
 
 const useAuthentication = () => {
-    const { register, handleSubmit, formState: { errors, isValid, isSubmitting } } = useForm({ mode: 'onChange' });
+    const { register, handleSubmit, setValue, formState: { errors, isValid, isSubmitting } } = useForm({ mode: 'onChange' });
 
     const Navigate = useNavigate();
     const dispatch = useDispatch();
@@ -183,6 +183,7 @@ const useAuthentication = () => {
     return { 
         register, 
         handleSubmit, 
+        setValue,
         errors, 
         isSubmitting, 
         isValid, 

@@ -21,6 +21,7 @@ const AdminPage = lazy(() => import("./pages/AdminPage"));
 const VideoCallScreen = lazy(() => import("./components/VideoCallScreen"));
 const Register = lazy(() => import("./components/Register"));
 const Login = lazy(() => import("./components/Login"));
+const ForgotPassword = lazy(() => import("./components/ForgotPassword"));
 const RoomsDashboardPage = lazy(() => import("./pages/RoomsDashboardPage"));
 const CustomRoomView = lazy(() => import("./components/CustomRoomView"));
 const MatchPage = lazy(() => import("./pages/MatchPage"));
@@ -133,6 +134,10 @@ const Routes = createBrowserRouter([
             {
                 path: 'register',
                 element: <Register />
+            },
+            {
+                path: 'forgot-password',
+                element: <ForgotPassword />
             }
         ]
     },

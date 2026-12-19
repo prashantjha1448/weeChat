@@ -17,7 +17,8 @@ export const getIceServersConfig = (userId = 'guest') => {
 
     const iceServers = [
         { urls: stunServer },
-        { urls: 'stun:stun1.l.google.com:19302' }
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' }
     ];
 
     const turnUrls = rawTurnServers
@@ -27,8 +28,10 @@ export const getIceServersConfig = (userId = 'guest') => {
 
     if (turnUrls.length > 0) {
         const urlsField = turnUrls.length === 1 ? turnUrls[0] : turnUrls;
+        const isManagedRelay = turnUrls.some((u) => /metered\.ca|twilio\.com|xirsys/i.test(u));
+        const useHmacSecret = process.env.TURN_USE_HMAC === 'true' || (Boolean(turnSecret) && !turnUsername && !isManagedRelay);
 
-        if (turnSecret) {
+        if (useHmacSecret && turnSecret) {
             // Coturn use-auth-secret: ephemeral time-limited credential (valid 24h)
             const expiry = Math.floor(Date.now() / 1000) + 86400;
             const username = `${expiry}:${userId}`;
@@ -42,12 +45,12 @@ export const getIceServersConfig = (userId = 'guest') => {
                 username,
                 credential
             });
-        } else if (turnUsername && turnCredential) {
+        } else if (turnUsername && (turnCredential || turnSecret)) {
             // Static / Managed TURN credentials (e.g., Metered.ca / Twilio)
             iceServers.push({
                 urls: urlsField,
                 username: turnUsername,
-                credential: turnCredential
+                credential: turnCredential || turnSecret
             });
         }
     }
