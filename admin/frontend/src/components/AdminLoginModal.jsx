@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Lock, Mail, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { adminLogin } from '../api/admin.api.js';
 import { toast } from 'sonner';
 
@@ -42,9 +42,11 @@ const AdminLoginModal = ({ isOpen, onLoginSuccess }) => {
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center gap-3 mb-5">
-                    <div className="w-10 h-10 rounded-2xl bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold shadow-md">
-                        <Shield className="w-5 h-5" />
-                    </div>
+                    <img
+                        src="/wizz-me-logo.png"
+                        alt="Wizz-Me Logo"
+                        className="w-10 h-10 rounded-2xl object-cover shadow-md"
+                    />
                     <div>
                         <h3 className="text-base font-bold tracking-tight">Wizz-Me Admin Web</h3>
                         <p className="text-[11px] text-neutral-500">Authorized Personnel Only</p>

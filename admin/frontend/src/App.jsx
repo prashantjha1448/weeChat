@@ -156,9 +156,11 @@ function App() {
                 {/* Brand & Real DB Status */}
                 <div className="flex items-center gap-3.5">
                     <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-extrabold text-sm shadow-sm">
-                            W
-                        </div>
+                        <img
+                            src="/wizz-me-logo.png"
+                            alt="Wizz-Me Logo"
+                            className="w-8 h-8 rounded-xl object-cover shadow-sm"
+                        />
                         <span className="text-sm font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50">
                             Wizz-Me Admin
                         </span>
