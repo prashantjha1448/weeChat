@@ -1,8 +1,9 @@
 import helmet from 'helmet';
 import hpp from 'hpp';
+import { env } from '../config/env.js';
 
 /**
- * Configure Helmet & Strict Content-Security-Policy Headers
+ * Configure Helmet, HSTS & Strict Content-Security-Policy Headers
  */
 export const helmetSecurity = helmet({
     contentSecurityPolicy: {
@@ -20,6 +21,13 @@ export const helmetSecurity = helmet({
             baseUri: ["'self'"]
         }
     },
+    hsts: env.NODE_ENV === 'production'
+        ? {
+              maxAge: 31536000, // 1 year
+              includeSubDomains: true,
+              preload: true
+          }
+        : false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
     crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
     frameguard: { action: 'deny' },

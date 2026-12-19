@@ -63,6 +63,27 @@ export const otpLimiter = rateLimit({
 });
 
 /**
+ * Public Read/Telemetry Endpoint Rate Limiter (Anti-Scraping)
+ * 60 requests / 15 min per IP
+ */
+export const publicLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: false,
+    keyGenerator: (req) => `${req.ip}`,
+    message: (req, res) => {
+        res.setHeader('Retry-After', Math.ceil(15 * 60));
+        return {
+            status: 429,
+            success: false,
+            message: 'Too many requests to public endpoints. Please try again later.'
+        };
+    }
+});
+
+/**
  * Phase 1 Media Upload Limiter
  * 20 uploads / hour per user (or IP)
  */

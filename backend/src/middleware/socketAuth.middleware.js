@@ -1,7 +1,6 @@
-import jwt from 'jsonwebtoken';
 import cookie from 'cookie';
 import UserModel from '../models/user.model.js';
-import { env } from '../config/env.js';
+import { verifyClientJwtWithRotation } from '../utils/jwtVerify.js';
 
 /**
  * SocketAuth Middleware — Middleware 12
@@ -46,28 +45,8 @@ export const socketAuth = async (socket, next) => {
             return next(new Error("Socket Authentication Failed: Invalid token format"));
         }
 
-        // Verify with env.JWT_SECRET and strict algorithm enforcement
-        let decoded;
-        try {
-            decoded = jwt.verify(token, env.JWT_SECRET, {
-                algorithms: ['HS256'],
-                issuer: 'weechat-auth',
-                audience: 'weechat-client'
-            });
-        } catch (err) {
-            try {
-                decoded = jwt.verify(token, env.JWT_SECRET, {
-                    algorithms: ['HS256'],
-                    issuer: 'nexus-auth',
-                    audience: 'nexus-client'
-                });
-            } catch (e) {
-                // Fallback for legacy tokens during transition
-                decoded = jwt.verify(token, env.JWT_SECRET, {
-                    algorithms: ['HS256']
-                });
-            }
-        }
+        // Verify with active/previous JWT secrets (zero-downtime rotation) and strict HS256 enforcement
+        const decoded = verifyClientJwtWithRotation(token);
 
         if (!decoded || !decoded._id) {
             return next(new Error("Socket Authentication Failed: Invalid token claims"));

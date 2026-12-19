@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import app from './src/app.js';
 import { initSocketServer } from './src/sockets/index.js';
 import { env } from './src/config/env.js';
+import { reportServerError } from './src/utils/monitoring.js';
 
 const port = env.PORT || 3002;
 
@@ -69,11 +70,17 @@ process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 process.on('uncaughtException', (error) => {
+    reportServerError(error, { method: 'PROCESS', path: 'uncaughtException', statusCode: 500 });
     console.error('💥 UNCAUGHT EXCEPTION! Shutting down...', error);
     gracefulShutdown('uncaughtException');
 });
 
 process.on('unhandledRejection', (reason, promise) => {
+    reportServerError(reason instanceof Error ? reason : new Error(String(reason)), {
+        method: 'PROCESS',
+        path: 'unhandledRejection',
+        statusCode: 500
+    });
     console.error('💥 UNHANDLED REJECTION! Shutting down...', reason);
     gracefulShutdown('unhandledRejection');
 });

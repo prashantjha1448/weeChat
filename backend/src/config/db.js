@@ -9,7 +9,11 @@ export const connectDB = async()=>{
         return
     }
 try {
-    const res =  await mongoose.connect(`${MONGODB_URL}`)
+    const res = await mongoose.connect(`${MONGODB_URL}`, {
+        serverSelectionTimeoutMS: 10000,
+        socketTimeoutMS: 45000,
+        maxPoolSize: 20
+    });
     console.log("✅ MongoDB connect Sucessfully ");
     
     

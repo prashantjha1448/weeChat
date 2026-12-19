@@ -7,11 +7,11 @@ import { env, isLocalOrigin } from './config/env.js';
 import errorHandler from './middleware/error.middleware.js';
 import { notFound } from './middleware/notFound.middleware.js';
 import { requestLogger } from './middleware/requestLogger.middleware.js';
-import { helmetSecurity } from './middleware/security.middleware.js';
+import { helmetSecurity, hppProtection } from './middleware/security.middleware.js';
 import { sanitizeInput } from './middleware/sanitizer.middleware.js';
 import { csrfProtection } from './middleware/csrf.middleware.js';
 import { checkBanned } from './middleware/checkBanned.middleware.js';
-import { apiLimiter, authLimiter, otpLimiter, uploadLimiter } from './middleware/rateLimiter.middleware.js';
+import { apiLimiter, authLimiter, otpLimiter, publicLimiter, uploadLimiter } from './middleware/rateLimiter.middleware.js';
 
 // Route Imports
 import healthRoutes from './routes/health.routes.js';
@@ -82,8 +82,9 @@ app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use(cookieparser());
 app.use(requestLogger);
 
-// 5. Express 5 Non-Mutating Sanitizer
+// 5. Express 5 Non-Mutating Sanitizer & HPP Protection
 app.use(sanitizeInput);
+app.use(hppProtection);
 
 // 6. Un-rate-limited & Un-logged Health Check Endpoints
 app.use('/', healthRoutes);
@@ -113,6 +114,9 @@ app.use('/auth/verify-reset-otp', otpLimiter);
 app.use('/auth/reset-password', authLimiter);
 app.use('/api/data-deletion', authLimiter);
 app.use('/api/public/data-deletion', authLimiter);
+app.use('/api/public/', publicLimiter);
+app.use('/api/stats/', publicLimiter);
+app.use('/api/ads/', publicLimiter);
 app.use('/api/upload/', uploadLimiter);
 
 // 8. API Endpoint Registrations

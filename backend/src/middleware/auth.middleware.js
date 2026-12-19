@@ -1,7 +1,6 @@
 import UserModel from "../models/user.model.js";
 import ApiError from "../utils/ApiError.js";
-import jwt from 'jsonwebtoken';
-import { env } from '../config/env.js';
+import { verifyClientJwtWithRotation } from '../utils/jwtVerify.js';
 
 const authMiddleware = async (req, res, next) => {
     try {
@@ -11,25 +10,7 @@ const authMiddleware = async (req, res, next) => {
             throw new ApiError(401, "Unauthorized request - Token missing");
         }
 
-        let decoded;
-        try {
-            decoded = jwt.verify(token, env.JWT_SECRET, {
-                algorithms: ['HS256'],
-                issuer: 'weechat-auth',
-                audience: 'weechat-client'
-            });
-        } catch (err) {
-            try {
-                decoded = jwt.verify(token, env.JWT_SECRET, {
-                    algorithms: ['HS256'],
-                    issuer: 'nexus-auth',
-                    audience: 'nexus-client'
-                });
-            } catch (e) {
-                // Fallback for legacy tokens during transition
-                decoded = jwt.verify(token, env.JWT_SECRET);
-            }
-        }
+        const decoded = verifyClientJwtWithRotation(token);
 
         const user = await UserModel.findById(decoded?._id).select("-password -refreshToken");
 

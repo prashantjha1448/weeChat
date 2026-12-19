@@ -1,4 +1,5 @@
 import { env } from '../config/env.js';
+import { reportServerError } from '../utils/monitoring.js';
 
 const errorHandler = (err, req, res, next) => {
     let statusCode = err.statusCode || 500;
@@ -17,6 +18,16 @@ const errorHandler = (err, req, res, next) => {
         } else {
             message = 'Duplicate account credential already exists.';
         }
+    }
+
+    if (statusCode >= 500) {
+        reportServerError(err, {
+            statusCode,
+            requestId,
+            method: req.method,
+            path: req.originalUrl,
+            userId: req.user?._id
+        });
     }
 
     const responsePayload = {

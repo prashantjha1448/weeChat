@@ -27,6 +27,7 @@ const envSchema = z.object({
     PORT: z.string().default('3002'),
     MONGO_URI: z.string().min(1, 'MONGO_URI or MONGODB_URL is required').catch(() => process.env.MONGODB_URL || ''),
     JWT_SECRET: z.string().min(32, 'JWT_SECRET or ACCESS_TOKEN_SECRET must be at least 32 characters long').catch(() => process.env.ACCESS_TOKEN_SECRET || 'default_jwt_secret_min_32_characters_long_key_12345'),
+    JWT_SECRET_PREVIOUS: z.string().optional(),
     REFRESH_TOKEN_SECRET: z.string().optional().default(process.env.REFRESH_TOKEN_SECRET || 'default_refresh_secret_min_32_characters_long_key_67890'),
     CLIENT_URLS: z.string().min(1, 'CLIENT_URLS comma-separated list of origins is required').default(defaultClientUrls),
     COOKIE_SAMESITE: z.enum(['lax', 'strict', 'none']).default('lax'),
