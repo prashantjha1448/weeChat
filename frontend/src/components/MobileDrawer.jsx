@@ -62,10 +62,10 @@ const MobileDrawer = ({ isOpen, onClose }) => {
                         >
                             <img
                                 src="/weechat-logo.png"
-                                alt="weeChat Logo"
+                                alt="Wizz-Me Logo"
                                 className="w-8 h-8 rounded-xl object-cover border border-neutral-200"
                             />
-                            <span className="text-lg font-bold tracking-tight text-[#1D1D1F]">weeChat</span>
+                            <span className="text-lg font-bold tracking-tight text-[#1D1D1F]">Wizz-Me</span>
                         </button>
                         <button
                             type="button"

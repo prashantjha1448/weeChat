@@ -21,11 +21,11 @@ const AuthLayout = () => {
                     type="button"
                     onClick={() => navigate('/')}
                     className="flex items-center gap-2 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-full px-1"
-                    aria-label="weeChat home"
+                    aria-label="Wizz-Me home"
                 >
-                    <img src="/weechat-logo.png" alt="weeChat Logo" className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" />
+                    <img src="/weechat-logo.png" alt="Wizz-Me Logo" className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" />
                     <span className="text-base font-bold tracking-tight text-neutral-900 group-hover:text-black transition-colors">
-                        weeChat
+                        Wizz-Me
                     </span>
                 </button>
             </header>

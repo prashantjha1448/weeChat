@@ -1,0 +1,668 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../config/app_config.dart';
+import '../../config/app_theme.dart';
+import '../../providers/auth_provider.dart';
+
+int _calculateAge(DateTime dob) {
+  final now = DateTime.now();
+  int age = now.year - dob.year;
+  if (now.month < dob.month || (now.month == dob.month && now.day < dob.day)) {
+    age--;
+  }
+  return age;
+}
+
+String _formatIsoDate(DateTime d) {
+  final m = d.month.toString().padLeft(2, '0');
+  final day = d.day.toString().padLeft(2, '0');
+  return '${d.year}-$m-$day';
+}
+
+Future<void> _openWebUrl(String path) async {
+  final uri = Uri.parse('${AppConfig.productionWebOrigin}$path');
+  await launchUrl(uri, mode: LaunchMode.externalApplication);
+}
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _identifierController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _obscure = true;
+
+  @override
+  void dispose() {
+    _identifierController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final identifier = _identifierController.text.trim();
+    final password = _passwordController.text;
+    if (identifier.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter your email/username/mobile and password.')),
+      );
+      return;
+    }
+
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.login(identifier: identifier, password: password);
+    if (!ok && mounted && auth.error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(auth.error!)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(26),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.asset(
+                              'assets/images/weechat_logo.png',
+                              width: 36,
+                              height: 36,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          const Text(
+                            'Wizz-Me',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.5,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Chat • Connect • Belong',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.accentBlue,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'Sign In',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'TO ACCESS YOUR ACCOUNT',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.4,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Email, Username or Mobile Number',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _identifierController,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          hintText: 'Enter email, username or mobile number',
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Password',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _passwordController,
+                        obscureText: _obscure,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _submit(),
+                        decoration: InputDecoration(
+                          hintText: 'Enter password',
+                          suffixIcon: TextButton(
+                            onPressed: () => setState(() => _obscure = !_obscure),
+                            child: Text(
+                              _obscure ? 'Show' : 'Hide',
+                              style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      ElevatedButton(
+                        onPressed: auth.isBusy ? null : _submit,
+                        child: Text(auth.isBusy ? 'Signing in...' : 'Continue'),
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            "Don't have an account? ",
+                            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                              );
+                            },
+                            child: const Text(
+                              'Create one now',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class RegisterScreen extends StatefulWidget {
+  const RegisterScreen({super.key});
+
+  @override
+  State<RegisterScreen> createState() => _RegisterScreenState();
+}
+
+class _RegisterScreenState extends State<RegisterScreen> {
+  final _nameController = TextEditingController();
+  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  DateTime? _dob;
+  String _gender = 'male';
+  bool _ageConsentAccepted = false;
+  bool _obscure = true;
+  String? _validationError;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _usernameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDob() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _dob ?? DateTime(now.year - 20, now.month, now.day),
+      firstDate: DateTime(1920),
+      lastDate: now,
+    );
+    if (picked != null) {
+      setState(() {
+        _dob = picked;
+        _validationError = null;
+      });
+    }
+  }
+
+  Future<void> _submit() async {
+    setState(() => _validationError = null);
+
+    if (_dob == null) {
+      setState(() => _validationError = 'Please enter your date of birth.');
+      return;
+    }
+    if (_calculateAge(_dob!) < 18) {
+      setState(() => _validationError = 'You must be at least 18 years old to use Wizz-Me.');
+      return;
+    }
+    if (!_ageConsentAccepted) {
+      setState(() => _validationError = 'You must accept the Terms & Privacy Policy to continue.');
+      return;
+    }
+
+    if (_nameController.text.trim().length < 3 ||
+        _usernameController.text.trim().length < 3 ||
+        !_emailController.text.trim().contains('@') ||
+        _passwordController.text.length < 6) {
+      setState(() => _validationError = 'Please complete all fields (password min 6 characters).');
+      return;
+    }
+
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.register(
+      name: _nameController.text,
+      username: _usernameController.text,
+      email: _emailController.text,
+      dob: _formatIsoDate(_dob!),
+      gender: _gender,
+      password: _passwordController.text,
+      ageConsentAccepted: true,
+    );
+
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } else if (auth.error != null) {
+      setState(() => _validationError = auth.error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Create Account')),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Join Wizz-Me (18+)',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text('Full Name', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _nameController,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(hintText: 'Full Name'),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('Username', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _usernameController,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(hintText: 'Unique username'),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('Email Address', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(hintText: 'you@example.com'),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('Date of Birth', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  InkWell(
+                    onTap: _pickDob,
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.borderLight),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            _dob != null ? _formatIsoDate(_dob!) : 'Select date of birth (18+ required)',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: _dob != null ? AppColors.textPrimary : AppColors.textSecondary,
+                            ),
+                          ),
+                          const Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.textSecondary),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('Gender', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  DropdownButtonFormField<String>(
+                    initialValue: _gender,
+                    items: const [
+                      DropdownMenuItem(value: 'male', child: Text('Male')),
+                      DropdownMenuItem(value: 'female', child: Text('Female')),
+                      DropdownMenuItem(value: 'other', child: Text('Other')),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => _gender = v);
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('Password', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _passwordController,
+                    obscureText: _obscure,
+                    decoration: InputDecoration(
+                      hintText: 'Minimum 6 characters',
+                      suffixIcon: TextButton(
+                        onPressed: () => setState(() => _obscure = !_obscure),
+                        child: Text(_obscure ? 'Show' : 'Hide'),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  CheckboxListTile(
+                    value: _ageConsentAccepted,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    activeColor: AppColors.textPrimary,
+                    onChanged: (val) => setState(() => _ageConsentAccepted = val == true),
+                    title: const Text(
+                      'I confirm I am 18 years or older and I accept the Terms & Conditions and Privacy Policy.',
+                      style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
+                    ),
+                  ),
+                  Wrap(
+                    spacing: 14,
+                    children: [
+                      TextButton(
+                        onPressed: () => _openWebUrl('/terms'),
+                        child: const Text('Terms & Conditions'),
+                      ),
+                      TextButton(
+                        onPressed: () => _openWebUrl('/privacy'),
+                        child: const Text('Privacy Policy'),
+                      ),
+                      TextButton(
+                        onPressed: () => _openWebUrl('/child-safety'),
+                        child: const Text('CSAE Safety Policy'),
+                      ),
+                    ],
+                  ),
+                  if (_validationError != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _validationError!,
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.danger),
+                    ),
+                  ],
+                  const SizedBox(height: 14),
+                  ElevatedButton(
+                    onPressed: auth.isBusy ? null : _submit,
+                    child: Text(auth.isBusy ? 'Creating account...' : 'Create Account'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class OtpVerificationScreen extends StatefulWidget {
+  const OtpVerificationScreen({super.key});
+
+  @override
+  State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
+}
+
+class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
+  final _otpController = TextEditingController();
+  bool _resending = false;
+
+  @override
+  void dispose() {
+    _otpController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _verify() async {
+    final otp = _otpController.text.trim();
+    if (otp.length != 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter the 6-digit verification code.')),
+      );
+      return;
+    }
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.verifyEmailOtp(otp);
+    if (!ok && mounted && auth.error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(auth.error!)));
+    }
+  }
+
+  Future<void> _resend() async {
+    setState(() => _resending = true);
+    final err = await context.read<AuthProvider>().resendOtp();
+    if (!mounted) return;
+    setState(() => _resending = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(err ?? 'Verification code sent to your email.')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Icon(Icons.mark_email_read_outlined, size: 44, color: AppColors.accentBlue),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Verify Your Email',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Enter the 6-digit OTP sent to ${auth.user?.email ?? 'your email'}.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: 20),
+                    TextField(
+                      controller: _otpController,
+                      maxLength: 6,
+                      keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 22, letterSpacing: 8, fontWeight: FontWeight.w700),
+                      decoration: const InputDecoration(hintText: '000000', counterText: ''),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: auth.isBusy ? null : _verify,
+                      child: Text(auth.isBusy ? 'Verifying...' : 'Verify Email'),
+                    ),
+                    const SizedBox(height: 10),
+                    TextButton(
+                      onPressed: _resending ? null : _resend,
+                      child: Text(_resending ? 'Sending...' : 'Resend OTP'),
+                    ),
+                    TextButton(
+                      onPressed: () => auth.logout(),
+                      child: const Text('Sign out', style: TextStyle(color: AppColors.textSecondary)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AgeConsentScreen extends StatefulWidget {
+  const AgeConsentScreen({super.key});
+
+  @override
+  State<AgeConsentScreen> createState() => _AgeConsentScreenState();
+}
+
+class _AgeConsentScreenState extends State<AgeConsentScreen> {
+  DateTime? _dob;
+  bool _accepted = false;
+  String? _error;
+
+  Future<void> _pickDob() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _dob ?? DateTime(now.year - 20, now.month, now.day),
+      firstDate: DateTime(1920),
+      lastDate: now,
+    );
+    if (picked != null) setState(() => _dob = picked);
+  }
+
+  Future<void> _submit() async {
+    if (_dob == null) {
+      setState(() => _error = 'Please enter your date of birth.');
+      return;
+    }
+    if (_calculateAge(_dob!) < 18) {
+      setState(() => _error = 'You must be at least 18 years old to use Wizz-Me.');
+      return;
+    }
+    if (!_accepted) {
+      setState(() => _error = 'You must accept the Terms & Privacy Policy to continue.');
+      return;
+    }
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.completeAgeConsent(dob: _formatIsoDate(_dob!));
+    if (!ok && mounted) {
+      setState(() => _error = auth.error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Before you continue',
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'We need to confirm your age to use Wizz-Me.',
+                      style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: 18),
+                    const Text('Date of Birth', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 6),
+                    InkWell(
+                      onTap: _pickDob,
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceMuted,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.borderLight),
+                        ),
+                        child: Text(_dob != null ? _formatIsoDate(_dob!) : 'Select date of birth'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    CheckboxListTile(
+                      value: _accepted,
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      onChanged: (v) => setState(() => _accepted = v == true),
+                      title: const Text(
+                        'I confirm I am 18 years or older and I accept the Terms & Conditions and Privacy Policy.',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    if (_error != null) ...[
+                      const SizedBox(height: 8),
+                      Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
+                    ],
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: auth.isBusy ? null : _submit,
+                      child: Text(auth.isBusy ? 'Saving...' : 'Continue'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

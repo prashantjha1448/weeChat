@@ -8,7 +8,7 @@
 
 export const AGE_CONSENT_ERRORS = {
     DOB_REQUIRED: 'Please enter your date of birth.',
-    UNDER_18: 'You must be at least 18 years old to use weeChat.',
+    UNDER_18: 'You must be at least 18 years old to use Wizz-Me.',
     CONSENT_REQUIRED: 'You must accept the Terms & Privacy Policy to continue.'
 };
 

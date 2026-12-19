@@ -89,7 +89,7 @@ const AgeConsentModal = ({ isOpen }) => {
                             Before you continue
                         </h2>
                         <p id="oauth-age-modal-subtext" className="text-xs sm:text-sm text-neutral-600 mt-0.5">
-                            We need to confirm your age to use weeChat.
+                            We need to confirm your age to use Wizz-Me.
                         </p>
                     </div>
                 </div>

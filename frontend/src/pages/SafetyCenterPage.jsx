@@ -72,7 +72,7 @@ const SafetyCenterPage = () => {
                         </div>
                         <h2 className="text-lg font-bold text-[#1D1D1F]">18+ &amp; respectful conduct</h2>
                         <p className="text-xs sm:text-sm text-[#52525B] mt-2 leading-relaxed">
-                            weeChat is strictly for adults 18 and older. Harassment, hate speech, non-consensual nudity, scams, and underage accounts are zero-tolerance violations.
+                            Wizz-Me is strictly for adults 18 and older. Harassment, hate speech, non-consensual nudity, scams, and underage accounts are zero-tolerance violations.
                         </p>
                     </div>
 

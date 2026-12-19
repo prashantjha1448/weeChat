@@ -27,7 +27,7 @@ import {
 } from './api/admin.api.js';
 
 /**
- * App — weeChat Dedicated Admin Console
+ * App — Wizz-Me Dedicated Admin Console
  * Clean sidebar navigation (icons + labels) backed by real-time MongoDB analytics.
  */
 function App() {
@@ -101,7 +101,7 @@ function App() {
         localStorage.removeItem('token');
         setAdminUser(null);
         setIsLoginOpen(true);
-        toast.info('Signed out from weeChat Admin');
+        toast.info('Signed out from Wizz-Me Admin');
     };
 
     const handleBroadcastSubmit = async (e) => {
@@ -160,7 +160,7 @@ function App() {
                             W
                         </div>
                         <span className="text-sm font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50">
-                            weeChat Admin
+                            Wizz-Me Admin
                         </span>
                     </div>
 

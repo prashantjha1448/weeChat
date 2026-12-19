@@ -1,7 +1,7 @@
 import api from '../api/axios.js';
 
 /**
- * Admin API Client — weeChat Admin Control Panel
+ * Admin API Client — Wizz-Me Admin Control Panel
  */
 
 // 1. Analytics & Demographics

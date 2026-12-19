@@ -90,7 +90,7 @@ const CreateRoomModal = ({ isOpen, onClose, onRoomCreated }) => {
                         <input
                             type="text"
                             required
-                            placeholder="e.g. weeChat Lounge & Chill"
+                            placeholder="e.g. Wizz-Me Lounge & Chill"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             className="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm font-medium text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-black focus:ring-2 focus:ring-black/10 transition-all"

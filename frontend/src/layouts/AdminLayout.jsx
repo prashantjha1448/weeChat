@@ -33,7 +33,7 @@ const AdminLayout = () => {
                             <div className="w-2 h-2 rounded-full bg-white dark:bg-black" />
                         </div>
                         <span className="text-sm font-extrabold tracking-tight text-neutral-900 dark:text-neutral-100">
-                            weeChat
+                            Wizz-Me
                         </span>
                     </button>
 

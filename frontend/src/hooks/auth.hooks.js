@@ -118,7 +118,7 @@ const useAuthentication = () => {
             }
 
             toast.success("Google Sign-In Successful", {
-                description: response.message || "Welcome to weeChat!"
+                description: response.message || "Welcome to Wizz-Me!"
             });
             handlePostAuthRedirect();
         } catch (error) {
@@ -136,7 +136,7 @@ const useAuthentication = () => {
                 dispatch(login_user(response.data.user));
             }
             toast.success("Age & Consent Confirmed", {
-                description: "Welcome to weeChat!"
+                description: "Welcome to Wizz-Me!"
             });
             handlePostAuthRedirect();
             return response.data;

@@ -22,11 +22,11 @@ const PrivacyPolicyPage = () => {
                     >
                         <img 
                             src="/weechat-logo.png" 
-                            alt="weeChat Logo" 
+                            alt="Wizz-Me Logo" 
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" 
                         />
                         <span className="text-sm font-semibold tracking-tight text-[#1D1D1F]">
-                            weeChat Legal
+                            Wizz-Me Legal
                         </span>
                     </button>
 
@@ -50,7 +50,7 @@ const PrivacyPolicyPage = () => {
                         <span>Privacy & Data Protection</span>
                     </div>
                     <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1D1D1F]">
-                        weeChat Privacy Policy
+                        Wizz-Me Privacy Policy
                     </h1>
                     <p className="text-xs sm:text-sm text-neutral-500 mt-2">
                         Last Updated: November 20, 2026 • Effective Immediately
@@ -93,7 +93,7 @@ const PrivacyPolicyPage = () => {
                             <span>1. Introduction & Our Core Privacy Promise</span>
                         </h2>
                         <p className="mb-3">
-                            At weeChat ("we," "our," or "the platform"), we believe meaningful real-time communication should never come at the expense of your personal privacy. Unlike ad-tracking networks, weeChat operates on a minimalist data architecture: <strong>we only collect data that is strictly necessary to connect your video calls and safeguard our community from abuse.</strong>
+                            At Wizz-Me ("we," "our," or "the platform"), we believe meaningful real-time communication should never come at the expense of your personal privacy. Unlike ad-tracking networks, Wizz-Me operates on a minimalist data architecture: <strong>we only collect data that is strictly necessary to connect your video calls and safeguard our community from abuse.</strong>
                         </p>
                         <p>
                             This Privacy Policy explains what information we collect, what we deliberately do NOT collect, how your data is protected, and how you retain full control over your profile.
@@ -139,7 +139,7 @@ const PrivacyPolicyPage = () => {
                             ⚠️ We never record, tap, monitor, or store your 1-on-1 video streams or microphone audio.
                         </div>
                         <p className="mb-3">
-                            weeChat uses <strong>WebRTC (Web Real-Time Communication)</strong> technology. When you connect with a stranger in 1-on-1 video chat:
+                            Wizz-Me uses <strong>WebRTC (Web Real-Time Communication)</strong> technology. When you connect with a stranger in 1-on-1 video chat:
                         </p>
                         <ul className="list-disc pl-5 space-y-2 text-neutral-700">
                             <li>The video and audio packets flow directly from your device to the stranger's device peer-to-peer.</li>
@@ -224,7 +224,7 @@ const PrivacyPolicyPage = () => {
                             or submit a ticket via <a href="/home/settings/help/tickets" className="text-blue-700 underline font-medium">Support Tickets</a>.
                         </p>
                         <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/70 text-xs text-neutral-700 space-y-1">
-                            <p><strong>Operator:</strong> weeChat Inc.</p>
+                            <p><strong>Operator:</strong> Wizz-Me Inc.</p>
                             <p><strong>Support Email:</strong> support@weechat.app</p>
                             <p><strong>Location:</strong> New Delhi, India</p>
                             <p><strong>Governing Law:</strong> Laws of India (Jurisdiction: New Delhi)</p>
@@ -238,7 +238,7 @@ const PrivacyPolicyPage = () => {
             {/* Footer */}
             <footer className="border-t border-neutral-200 py-10 bg-white text-center text-xs text-neutral-600">
                 <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <span>© {new Date().getFullYear()} weeChat Inc. • support@weechat.app</span>
+                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • support@weechat.app</span>
                     <div className="flex flex-wrap justify-center gap-4">
                         <button type="button" onClick={() => navigate('/')} className="hover:text-black cursor-pointer">Home</button>
                         <span>•</span>

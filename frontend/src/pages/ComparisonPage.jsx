@@ -25,11 +25,11 @@ const ComparisonPage = () => {
                     >
                         <img 
                             src="/weechat-logo.png" 
-                            alt="weeChat Logo" 
+                            alt="Wizz-Me Logo" 
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" 
                         />
                         <span className="text-sm font-semibold tracking-tight text-[#1D1D1F]">
-                            weeChat
+                            Wizz-Me
                         </span>
                     </button>
 
@@ -62,11 +62,11 @@ const ComparisonPage = () => {
                     </div>
 
                     <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#1D1D1F] mb-6 leading-tight">
-                        Why weeChat is the Best Modern Random Video Chat
+                        Why Wizz-Me is the Best Modern Random Video Chat
                     </h1>
 
                     <p className="text-neutral-600 text-base sm:text-lg leading-relaxed">
-                        A detailed side-by-side comparison of how weeChat’s low-latency WebRTC technology outperforms legacy platforms like Omegle, OmeTV, and other random chat services.
+                        A detailed side-by-side comparison of how Wizz-Me’s low-latency WebRTC technology outperforms legacy platforms like Omegle, OmeTV, and other random chat services.
                     </p>
                 </div>
 
@@ -87,7 +87,7 @@ const ComparisonPage = () => {
                             <thead>
                                 <tr className="border-b border-neutral-200 bg-neutral-50/70">
                                     <th className="p-4 sm:p-5 font-bold text-neutral-900 w-1/4">Feature</th>
-                                    <th className="p-4 sm:p-5 font-bold text-blue-700 w-1/4 bg-blue-50/30">weeChat</th>
+                                    <th className="p-4 sm:p-5 font-bold text-blue-700 w-1/4 bg-blue-50/30">Wizz-Me</th>
                                     <th className="p-4 sm:p-5 font-bold text-neutral-700 w-1/4">Old Omegle (Discontinued)</th>
                                     <th className="p-4 sm:p-5 font-bold text-neutral-700 w-1/4">Other Alternatives</th>
                                 </tr>
@@ -201,7 +201,7 @@ const ComparisonPage = () => {
                         </div>
                         <h3 className="text-lg font-bold text-neutral-900 mb-2">Direct WebRTC P2P Connections</h3>
                         <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                            weeChat establishes peer-to-peer WebRTC connections directly between participants after exchanging signaling offers and ICE candidates.
+                            Wizz-Me establishes peer-to-peer WebRTC connections directly between participants after exchanging signaling offers and ICE candidates.
                         </p>
                     </div>
 
@@ -211,7 +211,7 @@ const ComparisonPage = () => {
                         </div>
                         <h3 className="text-lg font-bold text-neutral-900 mb-2">Community Safety & Moderation</h3>
                         <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                            One of the reasons Omegle was discontinued was the lack of effective moderation. weeChat implements real-time shield reporting, automated abuse flagging, and instantaneous user blocking to keep the community welcoming and safe.
+                            One of the reasons Omegle was discontinued was the lack of effective moderation. Wizz-Me implements real-time shield reporting, automated abuse flagging, and instantaneous user blocking to keep the community welcoming and safe.
                         </p>
                     </div>
 
@@ -221,7 +221,7 @@ const ComparisonPage = () => {
                         </div>
                         <h3 className="text-lg font-bold text-neutral-900 mb-2">Group Lounges Up to 100 People</h3>
                         <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                            Don't want to chat with just one person? With weeChat Custom Rooms, you can host interactive lounges for up to 100 participants. Share your screen, collaborate on projects, or host live audio panels.
+                            Don't want to chat with just one person? With Wizz-Me Custom Rooms, you can host interactive lounges for up to 100 participants. Share your screen, collaborate on projects, or host live audio panels.
                         </p>
                     </div>
 
@@ -231,7 +231,7 @@ const ComparisonPage = () => {
                         </div>
                         <h3 className="text-lg font-bold text-neutral-900 mb-2">No App Install Required</h3>
                         <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                            Unlike apps that demand device permissions and invasive tracking, weeChat works directly in mobile Safari, Chrome, Edge, and Firefox. You get a clean, Apple-inspired interface without taking up phone storage.
+                            Unlike apps that demand device permissions and invasive tracking, Wizz-Me works directly in mobile Safari, Chrome, Edge, and Firefox. You get a clean, Apple-inspired interface without taking up phone storage.
                         </p>
                     </div>
                 </div>
@@ -239,7 +239,7 @@ const ComparisonPage = () => {
                 {/* Bottom Call to Action Card */}
                 <div className="p-10 sm:p-14 rounded-3xl bg-[#1D1D1F] text-white text-center flex flex-col items-center justify-center gap-6 shadow-2xl">
                     <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight max-w-xl">
-                        Experience weeChat in Your Browser
+                        Experience Wizz-Me in Your Browser
                     </h2>
                     <p className="text-sm text-neutral-300 max-w-md">
                         Create a free account in seconds and connect through 1-on-1 video chat or custom group rooms.
@@ -259,7 +259,7 @@ const ComparisonPage = () => {
             {/* Footer */}
             <footer className="border-t border-neutral-200 py-10 bg-white text-center text-xs text-neutral-500">
                 <div className="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <span>© {new Date().getFullYear()} weeChat Inc. The modern, free Omegle alternative.</span>
+                    <span>© {new Date().getFullYear()} Wizz-Me Inc. The modern, free Omegle alternative.</span>
                     <div className="flex gap-4">
                         <button onClick={() => navigate('/')} className="hover:text-black cursor-pointer">Home</button>
                         <span>•</span>

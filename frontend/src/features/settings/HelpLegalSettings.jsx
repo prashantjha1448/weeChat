@@ -76,10 +76,10 @@ const HelpLegalSettings = () => {
                 />
             </AppleGroupedList>
 
-            {/* 3. About weeChat */}
+            {/* 3. About Wizz-Me */}
             <AppleGroupedList header="ABOUT">
                 <AppleGroupedRow
-                    label="weeChat Web Application"
+                    label="Wizz-Me Web Application"
                     subtitle="Version 2.0.0 (Apple Glass Edition)"
                     control={
                         <span className="px-2.5 py-1 rounded-full bg-neutral-100 text-[#1D1D1F] text-xs font-semibold">

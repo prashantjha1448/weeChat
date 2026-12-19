@@ -20,10 +20,10 @@ const ChildSafetyPage = () => {
                     >
                         <img
                             src="/weechat-logo.png"
-                            alt="weeChat Logo"
+                            alt="Wizz-Me Logo"
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform"
                         />
-                        <span className="text-sm font-semibold tracking-tight text-neutral-900">weeChat</span>
+                        <span className="text-sm font-semibold tracking-tight text-neutral-900">Wizz-Me</span>
                     </button>
 
                     <button
@@ -47,7 +47,7 @@ const ChildSafetyPage = () => {
                         Child Safety &amp; CSAE Policy
                     </h1>
                     <p className="text-sm text-[#52525B]">
-                        Published by <strong>weeChat Inc.</strong> • Last Updated: {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                        Published by <strong>Wizz-Me Inc.</strong> • Last Updated: {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                     </p>
                 </div>
 
@@ -57,7 +57,7 @@ const ChildSafetyPage = () => {
                         Published Child Sexual Abuse and Exploitation (CSAE) Standards
                     </h2>
                     <p>
-                        <strong>weeChat Inc.</strong> has zero tolerance for Child Sexual Abuse and Exploitation (CSAE). We prohibit any content or behavior that sexually exploits, abuses, endangers, or grooms a child.
+                        <strong>Wizz-Me Inc.</strong> has zero tolerance for Child Sexual Abuse and Exploitation (CSAE). We prohibit any content or behavior that sexually exploits, abuses, endangers, or grooms a child.
                     </p>
                     <p>
                         Users who violate this policy will be permanently banned and reported to the <strong>National Center for Missing &amp; Exploited Children (NCMEC)</strong> and relevant law enforcement authorities, including those in India under the <strong>POCSO Act, 2012</strong> and the Information Technology Act, 2000.
@@ -76,7 +76,7 @@ const ChildSafetyPage = () => {
                     </h2>
                     <ul className="list-disc pl-5 space-y-2 text-neutral-700">
                         <li>
-                            <strong>Strict 18+ Policy:</strong> weeChat is restricted strictly to adults aged 18 and older. Account creation requires date-of-birth verification and explicit age consent on both web forms and Google OAuth sign-ups, enforced server-side.
+                            <strong>Strict 18+ Policy:</strong> Wizz-Me is restricted strictly to adults aged 18 and older. Account creation requires date-of-birth verification and explicit age consent on both web forms and Google OAuth sign-ups, enforced server-side.
                         </li>
                         <li>
                             <strong>Immediate Match Disconnect &amp; Auto-Suspension:</strong> Selecting <em>&quot;Underage user&quot;</em> or <em>&quot;Nudity or sexual content&quot;</em> in the in-app Report modal immediately disconnects the call, permanently blocks future matchmaking between the parties, places the reported account under immediate suspension, and prioritizes the report at the top of the moderation queue.
@@ -97,7 +97,7 @@ const ChildSafetyPage = () => {
                         Every 1-on-1 video call screen includes an accessible <strong>Report</strong> button and <strong>Block</strong> button. Reports submitted under child-safety categories are flagged as critical priority for urgent review by our Trust &amp; Safety team.
                     </p>
                     <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/70 text-xs sm:text-sm text-neutral-700 space-y-1.5">
-                        <p><strong>Organization:</strong> weeChat Inc.</p>
+                        <p><strong>Organization:</strong> Wizz-Me Inc.</p>
                         <p className="flex items-center gap-1.5">
                             <Mail className="w-3.5 h-3.5 text-neutral-500" />
                             <span>
@@ -114,7 +114,7 @@ const ChildSafetyPage = () => {
 
             <footer className="border-t border-neutral-200 py-10 bg-white text-center text-xs text-neutral-600">
                 <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <span>© {new Date().getFullYear()} weeChat Inc. • support@weechat.app</span>
+                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • support@weechat.app</span>
                     <div className="flex flex-wrap justify-center gap-4">
                         <button type="button" onClick={() => navigate('/')} className="hover:text-black cursor-pointer">Home</button>
                         <span>•</span>

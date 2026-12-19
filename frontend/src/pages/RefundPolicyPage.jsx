@@ -20,11 +20,11 @@ const RefundPolicyPage = () => {
                     >
                         <img
                             src="/weechat-logo.png"
-                            alt="weeChat Logo"
+                            alt="Wizz-Me Logo"
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform"
                         />
                         <span className="text-sm font-semibold tracking-tight text-[#1D1D1F]">
-                            weeChat Legal
+                            Wizz-Me Legal
                         </span>
                     </button>
 
@@ -56,7 +56,7 @@ const RefundPolicyPage = () => {
                 <section className="bg-white p-6 sm:p-8 rounded-3xl border border-neutral-200/80 shadow-xs space-y-4">
                     <h2 className="text-lg font-bold text-neutral-900">Free Service &amp; Payment Terms</h2>
                     <p className="text-sm sm:text-base text-neutral-700 leading-relaxed">
-                        weeChat is currently offered free of charge. We do not process payments at this time. If paid plans are introduced in the future, this policy will be updated with applicable refund terms.
+                        Wizz-Me is currently offered free of charge. We do not process payments at this time. If paid plans are introduced in the future, this policy will be updated with applicable refund terms.
                     </p>
                 </section>
 
@@ -68,7 +68,7 @@ const RefundPolicyPage = () => {
                     <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-neutral-700">
                         <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200/70">
                             <dt className="font-bold text-neutral-900">Business Name</dt>
-                            <dd>weeChat Inc.</dd>
+                            <dd>Wizz-Me Inc.</dd>
                         </div>
                         <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200/70">
                             <dt className="font-bold text-neutral-900">Support Email</dt>
@@ -92,7 +92,7 @@ const RefundPolicyPage = () => {
 
             <footer className="border-t border-neutral-200 py-8 bg-white text-center text-xs text-neutral-600">
                 <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
-                    <span>© {new Date().getFullYear()} weeChat Inc. • Support: support@weechat.app</span>
+                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • Support: support@weechat.app</span>
                     <div className="flex gap-4">
                         <button type="button" onClick={() => navigate('/privacy')} className="hover:text-black cursor-pointer">Privacy Policy</button>
                         <button type="button" onClick={() => navigate('/terms')} className="hover:text-black cursor-pointer">Terms of Service</button>

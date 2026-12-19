@@ -1,7 +1,7 @@
 import api from './axios.js';
 
 /**
- * Admin API Client — weeChat Dedicated Standalone Admin Portal
+ * Admin API Client — Wizz-Me Dedicated Standalone Admin Portal
  */
 
 // 1. Auth & Current Admin Profile

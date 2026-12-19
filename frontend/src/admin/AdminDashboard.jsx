@@ -19,7 +19,7 @@ import { getAdminStats } from './admin.api.js';
 import { toast } from 'sonner';
 
 /**
- * AdminDashboard — Master weeChat Admin & Moderation Command Center
+ * AdminDashboard — Master Wizz-Me Admin & Moderation Command Center
  * Mode: Full Admin Glassmorphic Web App
  */
 const AdminDashboard = () => {
@@ -67,7 +67,7 @@ const AdminDashboard = () => {
                     <div>
                         <div className="flex items-center gap-2">
                             <h1 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
-                                weeChat Admin Web
+                                Wizz-Me Admin Web
                             </h1>
                             <span className="px-2.5 py-0.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[10px] font-bold uppercase tracking-wider">
                                 {user?.role || 'admin'}

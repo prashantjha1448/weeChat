@@ -29,11 +29,11 @@ const CookiePolicyPage = () => {
                     >
                         <img
                             src="/weechat-logo.png"
-                            alt="weeChat Logo"
+                            alt="Wizz-Me Logo"
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform"
                         />
                         <span className="text-sm font-semibold tracking-tight text-[#1D1D1F]">
-                            weeChat Legal
+                            Wizz-Me Legal
                         </span>
                     </button>
 
@@ -58,7 +58,7 @@ const CookiePolicyPage = () => {
                         Cookie Policy
                     </h1>
                     <p className="text-xs sm:text-sm text-neutral-600 mt-2">
-                        Last Updated: December 19, 2026 • weeChat Inc.
+                        Last Updated: December 19, 2026 • Wizz-Me Inc.
                     </p>
                 </div>
 
@@ -157,7 +157,7 @@ const CookiePolicyPage = () => {
 
             <footer className="border-t border-neutral-200 py-8 bg-white text-center text-xs text-neutral-600">
                 <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
-                    <span>© {new Date().getFullYear()} weeChat Inc. • Support: support@weechat.app</span>
+                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • Support: support@weechat.app</span>
                     <div className="flex gap-4">
                         <button type="button" onClick={() => navigate('/privacy')} className="hover:text-black cursor-pointer">Privacy Policy</button>
                         <button type="button" onClick={() => navigate('/terms')} className="hover:text-black cursor-pointer">Terms of Service</button>

@@ -109,7 +109,7 @@ const AdsTab = () => {
                         Website Ad Placements Manager
                     </h3>
                     <p className="text-xs text-neutral-500 mt-0.5">
-                        Control exactly where ads appear across weeChat (Top Banner, Video Call, Rooms, Dock)
+                        Control exactly where ads appear across Wizz-Me (Top Banner, Video Call, Rooms, Dock)
                     </p>
                 </div>
 
@@ -268,7 +268,7 @@ const AdsTab = () => {
                                                 type="text"
                                                 value={currentAd.title || ''}
                                                 onChange={(e) => handleFieldChange('title', e.target.value)}
-                                                placeholder="e.g. Join weeChat Creators"
+                                                placeholder="e.g. Join Wizz-Me Creators"
                                                 className="w-full px-3.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 focus:outline-none"
                                             />
                                         </div>

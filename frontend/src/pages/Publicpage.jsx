@@ -99,24 +99,24 @@ const Publicpage = () => {
 
     const faqs = [
         {
-            q: "What is weeChat and how does random video matching work?",
-            a: "weeChat is a next-generation random video chat platform and Omegle alternative. When you click 'Start 1-on-1 Matchmaking', our ultra-fast matchmaking engine instantly pairs you with another active user anywhere in the world. Calls are connected directly peer-to-peer using WebRTC technology for sub-150ms latency and crystal-clear video."
+            q: "What is Wizz-Me and how does random video matching work?",
+            a: "Wizz-Me is a next-generation random video chat platform and Omegle alternative. When you click 'Start 1-on-1 Matchmaking', our ultra-fast matchmaking engine instantly pairs you with another active user anywhere in the world. Calls are connected directly peer-to-peer using WebRTC technology for sub-150ms latency and crystal-clear video."
         },
         {
-            q: "Is weeChat really 100% free with no hidden fees?",
-            a: "Yes! weeChat is completely free to use. You can engage in unlimited 1-on-1 random video calls, text chats, and join group lounges for up to 100 participants without any subscription or payment requirement."
+            q: "Is Wizz-Me really 100% free with no hidden fees?",
+            a: "Yes! Wizz-Me is completely free to use. You can engage in unlimited 1-on-1 random video calls, text chats, and join group lounges for up to 100 participants without any subscription or payment requirement."
         },
         {
             q: "Do I need to download an application on mobile or desktop?",
-            a: "No downloads or app installs are needed. weeChat runs natively in your browser—including Safari on iOS, Chrome on Android, and all desktop browsers (macOS, Windows, Linux). Simply open the URL and start talking."
+            a: "No downloads or app installs are needed. Wizz-Me runs natively in your browser—including Safari on iOS, Chrome on Android, and all desktop browsers (macOS, Windows, Linux). Simply open the URL and start talking."
         },
         {
-            q: "How does weeChat protect user privacy and safety?",
-            a: "All 1-on-1 calls use encrypted WebRTC peer-to-peer connections (DTLS/SRTP), meaning your video and audio feeds are not routed through or recorded on external media servers. Additionally, weeChat provides instant one-tap user reporting, skip controls, and active community moderation to maintain a safe and respectful environment."
+            q: "How does Wizz-Me protect user privacy and safety?",
+            a: "All 1-on-1 calls use encrypted WebRTC peer-to-peer connections (DTLS/SRTP), meaning your video and audio feeds are not routed through or recorded on external media servers. Additionally, Wizz-Me provides instant one-tap user reporting, skip controls, and active community moderation to maintain a safe and respectful environment."
         },
         {
             q: "Can I filter video matches by location or specific interests?",
-            a: "Yes. In your weeChat profile settings, you can specify location preferences (such as city, state, or pincode) as well as custom interest tags like #gaming, #coding, or #music to connect with like-minded individuals."
+            a: "Yes. In your Wizz-Me profile settings, you can specify location preferences (such as city, state, or pincode) as well as custom interest tags like #gaming, #coding, or #music to connect with like-minded individuals."
         },
         {
             q: "What are Custom Rooms and how many participants can join?",
@@ -131,19 +131,19 @@ const Publicpage = () => {
             <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-white/80 border-b border-black/[0.08]">
                 <nav className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between" aria-label="Main Navigation">
                     
-                    {/* Minimalist weeChat Brand Logo */}
+                    {/* Minimalist Wizz-Me Brand Logo */}
                     <button
                         type="button"
                         onClick={() => navigate('/')}
                         className="flex items-center gap-2 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black rounded-lg"
                     >
                         <img 
-                            src="/weechat-logo.png" 
-                            alt="weeChat Logo - Free Random Video Chat" 
+                            src="/wizz-me-logo.png" 
+                            alt="Wizz-Me Logo - Free Random Video Chat" 
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" 
                         />
                         <span className="text-[15px] font-bold tracking-tight text-[#1D1D1F]">
-                            weeChat
+                            Wizz-Me
                         </span>
                     </button>
 
@@ -152,7 +152,7 @@ const Publicpage = () => {
                         <button type="button" onClick={() => scrollToSection('how-it-works')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">How It Works</button>
                         <button type="button" onClick={() => scrollToSection('service-video')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">Random Video</button>
                         <button type="button" onClick={() => scrollToSection('service-rooms')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">Group Rooms</button>
-                        <button type="button" onClick={() => navigate('/comparison')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">Why weeChat</button>
+                        <button type="button" onClick={() => navigate('/comparison')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">Why Wizz-Me</button>
                         <button type="button" onClick={() => scrollToSection('faq')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">FAQ</button>
                     </div>
 
@@ -184,7 +184,7 @@ const Publicpage = () => {
                 <section className="pt-32 pb-20 px-6 max-w-6xl mx-auto flex flex-col justify-center items-center text-center relative">
                     <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-black/[0.08] text-[11px] font-bold uppercase tracking-[0.12em] text-[#0071E3] mb-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                         <Video className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>FREE RANDOM VIDEO CHAT • 18+</span>
+                        <span>CHAT • CONNECT • BELONG · 18+</span>
                     </span>
 
                     {/* Primary H1 Heading matching WebApp Apple Display Typography */}
@@ -195,7 +195,7 @@ const Publicpage = () => {
 
                     {/* Keyword-Rich Value Proposition Subtitle */}
                     <p className="text-[#52525B] text-sm sm:text-base max-w-2xl mx-auto mb-9 leading-relaxed font-normal">
-                        weeChat is the modern, fast, and secure Omegle alternative. Connect directly with strangers in 1-on-1 WebRTC video calls, create group lounges for up to 100 people, and chat right in your browser.
+                        Wizz-Me is the modern, fast, and secure Omegle alternative. Connect directly with strangers in 1-on-1 WebRTC video calls, create group lounges for up to 100 people, and chat right in your browser.
                     </p>
 
                     {/* Primary Call to Action Buttons */}
@@ -302,7 +302,7 @@ const Publicpage = () => {
                     <div className="text-center max-w-2xl mx-auto mb-14">
                         <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0071E3]">Simple &amp; Fast</span>
                         <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-[-0.025em] text-[#1D1D1F] mt-2">
-                            How weeChat Works in 3 Steps
+                            How Wizz-Me Works in 3 Steps
                         </h2>
                         <p className="text-sm sm:text-[15px] text-[#52525B] mt-2 leading-relaxed">
                             Start chatting with random people online in seconds without complicated setup.
@@ -316,7 +316,7 @@ const Publicpage = () => {
                             </span>
                             <h3 className="text-lg font-bold tracking-tight text-[#1D1D1F]">Open in Browser</h3>
                             <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
-                                No APK or App Store download needed. weeChat works natively on your iPhone, Android, or laptop browser with one tap.
+                                No APK or App Store download needed. Wizz-Me works natively on your iPhone, Android, or laptop browser with one tap.
                             </p>
                         </div>
 
@@ -356,7 +356,7 @@ const Publicpage = () => {
                                 Instant 1-on-1 Random Video Chat.
                             </h2>
                             <p className="text-[#52525B] text-sm sm:text-base leading-relaxed mb-7 font-normal">
-                                Missing Omegle? weeChat offers a significantly faster and safer stranger video experience. Featuring hardware-accelerated WebRTC P2P streams, adaptive bitrates, background camera pre-warming, and instant skip controls.
+                                Missing Omegle? Wizz-Me offers a significantly faster and safer stranger video experience. Featuring hardware-accelerated WebRTC P2P streams, adaptive bitrates, background camera pre-warming, and instant skip controls.
                             </p>
                             
                             <div className="space-y-3 mb-8">
@@ -484,10 +484,10 @@ const Publicpage = () => {
                                 Omegle Alternative Comparison
                             </span>
                             <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#1D1D1F] mb-2.5">
-                                Why weeChat is the Best Modern Random Video Chat
+                                Why Wizz-Me is the Best Modern Random Video Chat
                             </h2>
                             <p className="text-sm sm:text-[15px] text-[#52525B] leading-relaxed">
-                                See our full feature-by-feature comparison showing weeChat alongside legacy Omegle, OmeTV, and other stranger chat platforms.
+                                See our full feature-by-feature comparison showing Wizz-Me alongside legacy Omegle, OmeTV, and other stranger chat platforms.
                             </p>
                         </div>
                         <button
@@ -507,7 +507,7 @@ const Publicpage = () => {
                     <div className="text-center mb-12">
                         <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0071E3]">Frequently Asked Questions</span>
                         <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-[-0.025em] text-[#1D1D1F] mt-2">
-                            Everything You Need to Know About weeChat
+                            Everything You Need to Know About Wizz-Me
                         </h2>
                         <p className="text-sm sm:text-[15px] text-[#52525B] mt-2">
                             Answers to common questions about random video chat, privacy, and custom rooms.
@@ -582,7 +582,7 @@ const Publicpage = () => {
                                         We&apos;re coming soon to Play Store and App Store
                                     </h2>
                                     <p className="text-xs sm:text-sm text-neutral-300 mt-1 leading-relaxed font-normal">
-                                        Get the weeChat app for a faster, on-the-go experience — we&apos;ll announce it here the moment it&apos;s live.
+                                        Get the Wizz-Me app for a faster, on-the-go experience — we&apos;ll announce it here the moment it&apos;s live.
                                     </p>
                                 </div>
                             </div>
@@ -683,7 +683,7 @@ const Publicpage = () => {
                         <div>
                             <h4 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#52525B] mb-4">Business Details</h4>
                             <ul className="space-y-2.5 text-xs text-[#52525B]">
-                                <li className="font-semibold text-[#1D1D1F]">weeChat Inc.</li>
+                                <li className="font-semibold text-[#1D1D1F]">Wizz-Me Inc.</li>
                                 <li>
                                     Support:{' '}
                                     <a href="mailto:support@weechat.app" className="text-[#0071E3] font-medium hover:underline">
@@ -697,7 +697,7 @@ const Publicpage = () => {
                     </div>
 
                     <div className="pt-8 border-t border-black/[0.06] flex flex-col sm:flex-row justify-between items-center text-xs text-[#52525B] gap-4">
-                        <span>© {new Date().getFullYear()} weeChat Inc. All rights reserved. • 18+ Only</span>
+                        <span>© {new Date().getFullYear()} Wizz-Me Inc. All rights reserved. • 18+ Only</span>
                         <div className="flex flex-wrap gap-4">
                             <span>Encrypted WebRTC P2P</span>
                             <span>•</span>

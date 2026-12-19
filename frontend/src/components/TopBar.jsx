@@ -47,10 +47,10 @@ const TopBar = ({ onOpenDrawer }) => {
                     >
                         <img
                             src="/weechat-logo.png"
-                            alt="weeChat Logo"
+                            alt="Wizz-Me Logo"
                             className="w-7 h-7 rounded-lg object-cover border border-neutral-200"
                         />
-                        <span className="text-base font-bold tracking-tight text-[#1D1D1F]">weeChat</span>
+                        <span className="text-base font-bold tracking-tight text-[#1D1D1F]">Wizz-Me</span>
                     </button>
 
                     {/* Desktop Breadcrumb */}

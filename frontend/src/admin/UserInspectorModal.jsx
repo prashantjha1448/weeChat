@@ -393,7 +393,7 @@ const UserInspectorModal = ({ userId, isOpen, onClose }) => {
 
                 {/* Footer */}
                 <div className="px-6 py-3.5 border-t border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/50 flex justify-between items-center text-xs text-neutral-500">
-                    <span>weeChat Admin Inspection Mode • Encrypted WebRTC Session Audit</span>
+                    <span>Wizz-Me Admin Inspection Mode • Encrypted WebRTC Session Audit</span>
                     <button
                         onClick={onClose}
                         className="px-4 py-1.5 rounded-full bg-black text-white dark:bg-white dark:text-black font-semibold hover:opacity-90 transition-opacity cursor-pointer"

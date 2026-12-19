@@ -67,7 +67,7 @@ const Home = () => {
                 <div className="relative w-full h-56 sm:h-64 lg:h-full lg:w-[50%] shrink-0 overflow-hidden">
                     <img
                         src="/figma-assets/hero-portrait.png"
-                        alt="Friend smiling during a weeChat live video conversation"
+                        alt="Friend smiling during a Wizz-Me live video conversation"
                         className="w-full h-full object-cover object-center"
                     />
                     <span className="absolute top-4 right-4 inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-[#1D1D1F]/90 backdrop-blur-md text-white text-[11px] font-semibold tracking-wide">

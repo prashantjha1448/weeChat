@@ -22,11 +22,11 @@ const TermsOfServicePage = () => {
                     >
                         <img 
                             src="/weechat-logo.png" 
-                            alt="weeChat Logo" 
+                            alt="Wizz-Me Logo" 
                             className="w-6 h-6 rounded-lg object-cover group-hover:scale-105 transition-transform" 
                         />
                         <span className="text-sm font-semibold tracking-tight text-[#1D1D1F]">
-                            weeChat Legal
+                            Wizz-Me Legal
                         </span>
                     </button>
 
@@ -53,7 +53,7 @@ const TermsOfServicePage = () => {
                         Terms of Service & Fair Use Policy
                     </h1>
                     <p className="text-xs sm:text-sm text-neutral-500 mt-2">
-                        Last Updated: November 20, 2026 • Governs All weeChat Services & Rooms
+                        Last Updated: November 20, 2026 • Governs All Wizz-Me Services & Rooms
                     </p>
                 </div>
 
@@ -62,7 +62,7 @@ const TermsOfServicePage = () => {
                     <AlertTriangle className="w-8 h-8 text-amber-600 shrink-0" />
                     <div className="text-xs sm:text-sm leading-relaxed">
                         <strong className="block text-sm font-bold text-amber-950 mb-0.5">Important Safety Summary:</strong>
-                        weeChat maintains a strict <strong>Zero Tolerance Policy</strong> against nudity, harassment, hate speech, and illegal activities during video calls. Violators will face immediate session termination, account suspension, and permanent hardware/IP bans.
+                        Wizz-Me maintains a strict <strong>Zero Tolerance Policy</strong> against nudity, harassment, hate speech, and illegal activities during video calls. Violators will face immediate session termination, account suspension, and permanent hardware/IP bans.
                     </div>
                 </div>
 
@@ -75,10 +75,10 @@ const TermsOfServicePage = () => {
                             <span>1. Agreement to Terms & Minimum Age Requirement</span>
                         </h2>
                         <p className="mb-3">
-                            By creating an account, browsing, or using any feature on weeChat (including 1-on-1 random video chat and custom group lounges), you acknowledge that you have read, understood, and agreed to be bound by these Terms of Service.
+                            By creating an account, browsing, or using any feature on Wizz-Me (including 1-on-1 random video chat and custom group lounges), you acknowledge that you have read, understood, and agreed to be bound by these Terms of Service.
                         </p>
                         <p>
-                            <strong>Age Requirement:</strong> You must be at least <strong>18 years of age</strong> (or the legal age of majority in your jurisdiction) to use weeChat. If you are under 18, you are strictly prohibited from using or creating an account on this platform.
+                            <strong>Age Requirement:</strong> You must be at least <strong>18 years of age</strong> (or the legal age of majority in your jurisdiction) to use Wizz-Me. If you are under 18, you are strictly prohibited from using or creating an account on this platform.
                         </p>
                     </section>
 
@@ -89,7 +89,7 @@ const TermsOfServicePage = () => {
                             <span>2. Fair Use & Prohibited Conduct (Zero Tolerance)</span>
                         </h2>
                         <p className="mb-4">
-                            You agree to use weeChat exclusively for lawful, respectful, and consensual communication. You strictly agree NOT to:
+                            You agree to use Wizz-Me exclusively for lawful, respectful, and consensual communication. You strictly agree NOT to:
                         </p>
                         <ul className="space-y-3 pl-2">
                             <li className="flex items-start gap-2.5">
@@ -132,7 +132,7 @@ const TermsOfServicePage = () => {
                             <span>3. Reporting & Enforcement Mechanisms</span>
                         </h2>
                         <p className="mb-3">
-                            weeChat provides an in-call <strong>Shield / Report User</strong> button accessible during any active video call or room. When a report is submitted:
+                            Wizz-Me provides an in-call <strong>Shield / Report User</strong> button accessible during any active video call or room. When a report is submitted:
                         </p>
                         <ul className="list-disc pl-5 space-y-2 text-neutral-700 mb-4">
                             <li>An internal audit log is automatically dispatched with timestamp and encrypted session identifiers.</li>
@@ -151,7 +151,7 @@ const TermsOfServicePage = () => {
                             <span>Child Safety &amp; CSAE Policy</span>
                         </h2>
                         <p>
-                            weeChat Inc. has zero tolerance for Child Sexual Abuse and Exploitation (CSAE). We prohibit any content or behavior that sexually exploits, abuses, endangers, or grooms a child. Users who violate this policy will be permanently banned and reported to the National Center for Missing &amp; Exploited Children (NCMEC) and relevant law enforcement authorities, including those in India under the POCSO Act, 2012.
+                            Wizz-Me Inc. has zero tolerance for Child Sexual Abuse and Exploitation (CSAE). We prohibit any content or behavior that sexually exploits, abuses, endangers, or grooms a child. Users who violate this policy will be permanently banned and reported to the National Center for Missing &amp; Exploited Children (NCMEC) and relevant law enforcement authorities, including those in India under the POCSO Act, 2012.
                         </p>
                         <p>
                             To report suspected CSAE, use the in-app <strong>Report</strong> button or email{' '}
@@ -181,7 +181,7 @@ const TermsOfServicePage = () => {
                         <ul className="list-disc pl-5 space-y-2 text-neutral-700">
                             <li>Hosts must ensure that discussions, screen shares, and video feeds within their room comply with this Fair Use Policy.</li>
                             <li>Hosts of private rooms are responsible for managing passcode access and evicting disruptive participants.</li>
-                            <li>weeChat reserves the right to close any public or private room that facilitates prohibited content.</li>
+                            <li>Wizz-Me reserves the right to close any public or private room that facilitates prohibited content.</li>
                         </ul>
                     </section>
 
@@ -192,13 +192,13 @@ const TermsOfServicePage = () => {
                             <span>5. Disclaimer of Warranties & Limitation of Liability</span>
                         </h2>
                         <p className="mb-3">
-                            weeChat is provided on an <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong> basis without warranties of any kind, whether express or implied.
+                            Wizz-Me is provided on an <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong> basis without warranties of any kind, whether express or implied.
                         </p>
                         <p className="mb-3">
-                            Because video chats connect you with random strangers across the Internet, weeChat cannot guarantee the conduct, identity, or statements of users you encounter. <strong>You interact with strangers at your own discretion and risk.</strong>
+                            Because video chats connect you with random strangers across the Internet, Wizz-Me cannot guarantee the conduct, identity, or statements of users you encounter. <strong>You interact with strangers at your own discretion and risk.</strong>
                         </p>
                         <p>
-                            To the maximum extent permitted by applicable law, weeChat Inc. and its operators shall not be liable for any indirect, incidental, punitive, or consequential damages resulting from your use of or inability to use the platform.
+                            To the maximum extent permitted by applicable law, Wizz-Me Inc. and its operators shall not be liable for any indirect, incidental, punitive, or consequential damages resulting from your use of or inability to use the platform.
                         </p>
                     </section>
 
@@ -211,7 +211,7 @@ const TermsOfServicePage = () => {
                             You may terminate these terms at any time by simply ceasing use of the platform or permanently deleting your account in <em>Settings → Account &amp; Security → Delete account</em>.
                         </p>
                         <p>
-                            weeChat reserves the right to suspend or terminate any user&apos;s access immediately and without notice if these terms are breached.
+                            Wizz-Me reserves the right to suspend or terminate any user&apos;s access immediately and without notice if these terms are breached.
                         </p>
                     </section>
 
@@ -221,7 +221,7 @@ const TermsOfServicePage = () => {
                             <span>7. Business Details &amp; Governing Law</span>
                         </h2>
                         <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/70 text-xs sm:text-sm text-neutral-700 space-y-1">
-                            <p><strong>Business Name:</strong> weeChat Inc.</p>
+                            <p><strong>Business Name:</strong> Wizz-Me Inc.</p>
                             <p><strong>Support Email:</strong>{' '}
                                 <a href="mailto:support@weechat.app" className="text-blue-700 underline">support@weechat.app</a>
                             </p>
@@ -237,7 +237,7 @@ const TermsOfServicePage = () => {
             {/* Footer */}
             <footer className="border-t border-neutral-200 py-10 bg-white text-center text-xs text-neutral-600">
                 <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <span>© {new Date().getFullYear()} weeChat Inc. • support@weechat.app</span>
+                    <span>© {new Date().getFullYear()} Wizz-Me Inc. • support@weechat.app</span>
                     <div className="flex flex-wrap justify-center gap-4">
                         <button type="button" onClick={() => navigate('/')} className="hover:text-black cursor-pointer">Home</button>
                         <span>•</span>
