@@ -29,6 +29,10 @@ class AppConfig {
 
   static const String appName = 'Wizz-Me';
   static const String supportEmail = 'support@wizz-me.app';
+  static const String googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+    defaultValue: '688354520370-361b7iokn0jsar81er54lrvt6lmd4v56.apps.googleusercontent.com',
+  );
 
   static const List<String> reportReasons = [
     'Nudity or sexual content',

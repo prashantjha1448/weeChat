@@ -1,9 +1,9 @@
-# weeChat Mobile (Flutter · Android)
+# Wizz-Me Mobile (Flutter · Android)
 
-Native Android application for **weeChat**, connected to the existing weeChat Node.js + Express + Socket.IO + WebRTC backend.
+Native Android application for **Wizz-Me**, connected to the existing Wizz-Me Node.js + Express + Socket.IO + WebRTC backend.
 
 ## Features
-- **Auth & 18+ Compliance:** Sign In (email, username, or 10-digit mobile), Sign Up with mandatory 18+ DOB & Terms/Privacy check, Email OTP verification, and Age Consent gate.
+- **Auth & 18+ Compliance:** Sign In (email, username, or 10-digit mobile), **Continue with Google / Sign up with Google**, Sign Up with mandatory 18+ DOB & Terms/Privacy check, Email OTP verification, and Age Consent gate.
 - **Home & Navigation:** `Home`, `Random` (Globe icon), `Rooms`, `Messages`, `Profile`, plus Settings & Safety Center.
 - **Random 1:1 WebRTC Video:** Camera/mic permissions, live preview, Minimize/Maximize, circular Mic & Camera toggles, camera switch, dark-green `Start matching` CTA, live P2P video call, in-call chat, `Next`, `End`, `Report`, and `Block`.
 - **Group Rooms:** Active rooms directory, Create public/private rooms, passcode join, live room chat, audio/video controls.
@@ -17,6 +17,15 @@ flutter pub get
 flutter run --dart-define=USE_LOCAL_API=true
 ```
 (Or specify a custom LAN IP for physical USB device testing: `--dart-define=API_HOST=http://<YOUR_MAC_IP>:3002`.)
+
+## Google Sign-In Setup (Android)
+1. In Google Cloud Console (`APIs & Services -> Credentials`, same project as your Web Client ID `688354520370-361b7iokn0jsar81er54lrvt6lmd4v56.apps.googleusercontent.com`), create an **OAuth client ID** -> **Application type: Android**:
+   - **Package name:** `app.weechat.weechat_mobile`
+   - **SHA-1 certificate fingerprint** (for local debug/test APKs):
+     ```bash
+     keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep SHA1
+     ```
+   - Also add your **Release Upload Keystore SHA-1** (and Google Play App Signing SHA-1 from Play Console -> App integrity) before publishing.
 
 ## Play Store Release Build (`.aab`)
 1. Generate an upload keystore (one-time, keep safe & NEVER commit to Git):

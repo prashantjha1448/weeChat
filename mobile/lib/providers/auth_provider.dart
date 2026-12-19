@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import '../config/app_config.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
 import '../services/socket_service.dart';
@@ -7,6 +9,7 @@ class AuthProvider extends ChangeNotifier {
   UserAccount? _user;
   bool _initializing = true;
   bool _busy = false;
+  bool _googleInitialized = false;
   String? _error;
 
   UserAccount? get user => _user;
@@ -180,9 +183,90 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _ensureGoogleInitialized() async {
+    if (_googleInitialized) return;
+    await GoogleSignIn.instance.initialize(
+      serverClientId: AppConfig.googleWebClientId,
+    );
+    _googleInitialized = true;
+  }
+
+  Future<bool> signInWithGoogle() async {
+    _busy = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _ensureGoogleInitialized();
+      if (!GoogleSignIn.instance.supportsAuthenticate()) {
+        _error = 'Google Sign-In is not supported on this device.';
+        return false;
+      }
+
+      final GoogleSignInAccount account = await GoogleSignIn.instance.authenticate(
+        scopeHint: const ['email', 'profile'],
+      );
+      final String? idToken = account.authentication.idToken;
+      String? accessToken;
+      if (idToken == null || idToken.isEmpty) {
+        final authz = await account.authorizationClient.authorizationForScopes(
+          const ['email', 'profile'],
+        );
+        accessToken = authz?.accessToken;
+      }
+
+      if ((idToken == null || idToken.isEmpty) && (accessToken == null || accessToken.isEmpty)) {
+        _error = 'Google did not return a valid token. Please check OAuth configuration.';
+        return false;
+      }
+
+      final payload = <String, dynamic>{};
+      if (idToken != null && idToken.isNotEmpty) {
+        payload['credential'] = idToken;
+      }
+      if (accessToken != null && accessToken.isNotEmpty) {
+        payload['accessToken'] = accessToken;
+      }
+
+      final res = await ApiClient.instance.dio.post('auth/google', data: payload);
+      final userMap = res.data?['data']?['user'];
+      if (userMap is Map<String, dynamic>) {
+        _user = UserAccount.fromJson(userMap);
+        await SocketService.instance.connect();
+        return true;
+      }
+      _error = 'Unexpected Google sign-in response';
+      return false;
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        _error = null;
+        return false;
+      }
+      if (e.code == GoogleSignInExceptionCode.clientConfigurationError) {
+        _error = 'Google Sign-In is not configured for this Android build (check Android OAuth SHA-1).';
+        return false;
+      }
+      final detail = e.description?.trim();
+      _error = (detail != null && detail.isNotEmpty)
+          ? detail
+          : 'Google Sign-In failed (${e.code.name})';
+      return false;
+    } catch (e) {
+      _error = ApiClient.extractErrorMessage(e, fallback: 'Google Sign-In failed');
+      return false;
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> logout() async {
     try {
       await ApiClient.instance.dio.post('auth/logout');
+    } catch (_) {}
+    try {
+      await _ensureGoogleInitialized();
+      await GoogleSignIn.instance.signOut();
     } catch (_) {}
     SocketService.instance.disconnect();
     await ApiClient.instance.clearCookies();
@@ -197,6 +281,10 @@ class AuthProvider extends ChangeNotifier {
         'profile',
         data: password != null && password.isNotEmpty ? {'password': password} : {},
       );
+      try {
+        await _ensureGoogleInitialized();
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {}
       SocketService.instance.disconnect();
       await ApiClient.instance.clearCookies();
       _user = null;

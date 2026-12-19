@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -23,6 +24,122 @@ String _formatIsoDate(DateTime d) {
 Future<void> _openWebUrl(String path) async {
   final uri = Uri.parse('${AppConfig.productionWebOrigin}$path');
   await launchUrl(uri, mode: LaunchMode.externalApplication);
+}
+
+class _OrDivider extends StatelessWidget {
+  const _OrDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Divider(color: AppColors.borderLight, height: 1)),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            'OR',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.0,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+        Expanded(child: Divider(color: AppColors.borderLight, height: 1)),
+      ],
+    );
+  }
+}
+
+class _GoogleAuthButton extends StatelessWidget {
+  final String label;
+  final bool busy;
+  final VoidCallback onPressed;
+
+  const _GoogleAuthButton({
+    required this.label,
+    required this.busy,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: busy ? null : onPressed,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: Colors.white,
+        foregroundColor: AppColors.textPrimary,
+        minimumSize: const Size.fromHeight(48),
+        side: const BorderSide(color: AppColors.borderLight, width: 1.2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CustomPaint(
+            size: const Size(18, 18),
+            painter: _GoogleLogoPainter(),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            busy ? 'Please wait...' : label,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GoogleLogoPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width * 0.39;
+    final stroke = size.width * 0.21;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.butt;
+
+    // Red top arc
+    paint.color = const Color(0xFFEA4335);
+    canvas.drawArc(rect, -math.pi * 0.85, math.pi * 0.62, false, paint);
+
+    // Yellow left arc
+    paint.color = const Color(0xFFFBBC05);
+    canvas.drawArc(rect, math.pi * 0.78, math.pi * 0.39, false, paint);
+
+    // Green bottom arc
+    paint.color = const Color(0xFF34A853);
+    canvas.drawArc(rect, math.pi * 0.16, math.pi * 0.63, false, paint);
+
+    // Blue right arc
+    paint.color = const Color(0xFF4285F4);
+    canvas.drawArc(rect, -math.pi * 0.02, math.pi * 0.22, false, paint);
+
+    // Blue horizontal crossbar
+    final barPaint = Paint()
+      ..color = const Color(0xFF4285F4)
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.butt;
+    canvas.drawLine(
+      Offset(center.dx, center.dy + stroke * 0.02),
+      Offset(center.dx + radius + stroke * 0.45, center.dy + stroke * 0.02),
+      barPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class LoginScreen extends StatefulWidget {
@@ -56,6 +173,16 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final auth = context.read<AuthProvider>();
     final ok = await auth.login(identifier: identifier, password: password);
+    if (!ok && mounted && auth.error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(auth.error!)),
+      );
+    }
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.signInWithGoogle();
     if (!ok && mounted && auth.error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(auth.error!)),
@@ -176,6 +303,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       ElevatedButton(
                         onPressed: auth.isBusy ? null : _submit,
                         child: Text(auth.isBusy ? 'Signing in...' : 'Continue'),
+                      ),
+                      const SizedBox(height: 16),
+                      const _OrDivider(),
+                      const SizedBox(height: 16),
+                      _GoogleAuthButton(
+                        label: 'Continue with Google',
+                        busy: auth.isBusy,
+                        onPressed: _handleGoogleSignIn,
                       ),
                       const SizedBox(height: 18),
                       Row(
@@ -300,6 +435,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  Future<void> _handleGoogleSignUp() async {
+    setState(() => _validationError = null);
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.signInWithGoogle();
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } else if (auth.error != null) {
+      setState(() => _validationError = auth.error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -319,6 +466,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     'Join Wizz-Me (18+)',
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                   ),
+                  const SizedBox(height: 14),
+                  _GoogleAuthButton(
+                    label: 'Sign up with Google',
+                    busy: auth.isBusy,
+                    onPressed: _handleGoogleSignUp,
+                  ),
+                  const SizedBox(height: 14),
+                  const _OrDivider(),
                   const SizedBox(height: 16),
                   const Text('Full Name', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
