@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { getBestMediaStream } from '../../../utils/mediaQuality';
 
 export const useMediaPreview = (selectedCameraId, selectedMicId) => {
     const [previewState, setPreviewState] = useState('idle'); // 'idle' | 'requesting' | 'live' | 'denied' | 'no-device' | 'error'
@@ -72,12 +73,12 @@ export const useMediaPreview = (selectedCameraId, selectedMicId) => {
         setAutoStoppedNotice(false);
 
         try {
-            const constraints = {
-                video: selectedCameraId ? { deviceId: { exact: selectedCameraId } } : true,
-                audio: selectedMicId ? { deviceId: { exact: selectedMicId } } : true
-            };
-
-            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+            const stream = await getBestMediaStream({
+                video: true,
+                audio: true,
+                cameraDeviceId: selectedCameraId || null,
+                micDeviceId: selectedMicId || null
+            });
 
             // React StrictMode & Async Safety: If unmounted or stop requested while getUserMedia was pending
             if (currentRequestIdRef.current !== requestId) {

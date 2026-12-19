@@ -5,6 +5,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../config/app_theme.dart';
 import '../../services/api_client.dart';
 import '../../services/socket_service.dart';
+import '../../utils/media_quality.dart';
 import '../../widgets/report_sheet.dart';
 
 class RandomMatchScreen extends StatefulWidget {
@@ -79,17 +80,11 @@ class _RandomMatchScreenState extends State<RandomMatchScreen> {
     }
 
     try {
-      final stream = await navigator.mediaDevices.getUserMedia({
-        'audio': micOk,
-        'video': camOk
-            ? {
-                'facingMode': 'user',
-                'width': {'ideal': 640},
-                'height': {'ideal': 480},
-                'frameRate': {'ideal': 24},
-              }
-            : false,
-      });
+      final stream = await captureBestCameraStream(
+        audio: micOk,
+        video: camOk,
+        facingMode: 'user',
+      );
 
       if (!mounted) {
         _disposeMediaStream(stream);
@@ -339,6 +334,8 @@ class _RandomMatchScreenState extends State<RandomMatchScreen> {
         init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
       );
     }
+
+    await tunePeerVideoQuality(pc);
 
     pc.onTrack = (RTCTrackEvent event) async {
       if (!mounted || _callEpoch != epoch) return;

@@ -3,6 +3,7 @@ import { io } from 'socket.io-client';
 import { toast } from 'sonner';
 import { getIceServers } from '../services/iceServers.service';
 import { getSocketServerUrl } from '../utils/networkConfig';
+import { getBestMediaStream, optimizePeerVideoQuality } from '../utils/mediaQuality';
 
 const SOCKET_SERVER_URL = getSocketServerUrl();
 const iceServers = [
@@ -43,14 +44,14 @@ export const useCustomRoom = (roomId, currentUser) => {
         let isMounted = true;
         const initLocalStream = async () => {
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                const stream = await getBestMediaStream({ video: true, audio: true });
                 if (isMounted) {
                     localStreamRef.current = stream;
                 }
             } catch (err) {
                 console.warn('[MEDIA ACCESS WARN]', err.message);
                 try {
-                    const audioOnly = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                    const audioOnly = await getBestMediaStream({ audio: true, video: false });
                     if (isMounted) {
                         localStreamRef.current = audioOnly;
                         setIsCameraOff(true);
@@ -88,6 +89,7 @@ export const useCustomRoom = (roomId, currentUser) => {
             activeStream.getTracks().forEach(track => {
                 pc.addTrack(track, activeStream);
             });
+            optimizePeerVideoQuality(pc, { maxBitrate: 1800000, maxFramerate: 30 });
         }
 
         // ICE candidate handler

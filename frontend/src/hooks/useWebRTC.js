@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { getSocket } from '../services/socket.service';
 import { getIceServers } from '../services/iceServers.service';
+import { getBestMediaStream, optimizePeerVideoQuality } from '../utils/mediaQuality';
 
 const ICE_SERVERS = {
     iceServers: [
@@ -68,16 +69,7 @@ export const prewarmMedia = async ({ video = true, audio = true } = {}) => {
     }
     try {
         if (!video && !audio) return persistentLocalStream;
-        const stream = await navigator.mediaDevices.getUserMedia({
-            video: video
-                ? {
-                      width: { ideal: 640 },
-                      height: { ideal: 360 },
-                      frameRate: { ideal: 24 }
-                  }
-                : false,
-            audio
-        });
+        const stream = await getBestMediaStream({ video, audio });
 
         // If releasePrewarmMedia() ran while getUserMedia prompt/device was opening, release immediately
         if (startEpoch !== prewarmEpoch) {
@@ -236,6 +228,8 @@ export const useWebRTC = (roomId, isCaller, onPeerLeft) => {
                     pc.addTransceiver('audio', { direction: 'recvonly' });
                     pc.addTransceiver('video', { direction: 'recvonly' });
                 }
+
+                await optimizePeerVideoQuality(pc);
 
                 // Handle incoming remote media track (merge into fresh MediaStream so <video> updates when video follows audio)
                 const inboundStream = new MediaStream();

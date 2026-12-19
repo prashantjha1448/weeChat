@@ -7,6 +7,7 @@ import '../../models/models.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/api_client.dart';
 import '../../services/socket_service.dart';
+import '../../utils/media_quality.dart';
 
 class RoomsScreen extends StatefulWidget {
   const RoomsScreen({super.key});
@@ -350,10 +351,11 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     if (widget.room.roomType != 'text') {
       await [Permission.camera, Permission.microphone].request();
       try {
-        final stream = await navigator.mediaDevices.getUserMedia({
-          'audio': true,
-          'video': widget.room.roomType == 'video' ? {'facingMode': 'user'} : false,
-        });
+        final stream = await captureBestCameraStream(
+          audio: true,
+          video: widget.room.roomType == 'video',
+          facingMode: 'user',
+        );
         if (mounted) {
           _localStream = stream;
           _localRenderer.srcObject = stream;
