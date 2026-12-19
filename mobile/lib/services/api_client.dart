@@ -2,8 +2,59 @@ import 'dart:io';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import '../config/app_config.dart';
+
+/// Encrypted Android Keystore / Keychain-backed Storage for PersistCookieJar.
+/// Prevents plain-text auth cookies/JWTs from ever touching disk.
+class _SecureCookieStorage implements Storage {
+  static const String _keyPrefix = 'wizzme_cookie_';
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+
+  String _scopedKey(String key) => '$_keyPrefix$key';
+
+  @override
+  Future<void> init(bool persistSession, bool ignoreExpires) async {}
+
+  @override
+  Future<String?> read(String key) async {
+    try {
+      return await _secureStorage.read(key: _scopedKey(key));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> write(String key, String value) async {
+    try {
+      await _secureStorage.write(key: _scopedKey(key), value: value);
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    try {
+      await _secureStorage.delete(key: _scopedKey(key));
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAll(List<String> keys) async {
+    try {
+      for (final key in keys) {
+        await _secureStorage.delete(key: _scopedKey(key));
+      }
+      final all = await _secureStorage.readAll();
+      for (final entryKey in all.keys) {
+        if (entryKey.startsWith(_keyPrefix)) {
+          await _secureStorage.delete(key: entryKey);
+        }
+      }
+    } catch (_) {}
+  }
+}
 
 class ApiClient {
   ApiClient._();
@@ -11,20 +62,27 @@ class ApiClient {
 
   late final Dio dio;
   late final PersistCookieJar cookieJar;
+  final _SecureCookieStorage _secureStorage = _SecureCookieStorage();
   bool _initialized = false;
+
+  Future<void> _removeLegacyPlaintextCookies() async {
+    try {
+      final dir = await getApplicationSupportDirectory();
+      final legacyDir = Directory('${dir.path}/weechat_cookies');
+      if (await legacyDir.exists()) {
+        await legacyDir.delete(recursive: true);
+      }
+    } catch (_) {}
+  }
 
   Future<void> init() async {
     if (_initialized) return;
 
-    final dir = await getApplicationSupportDirectory();
-    final cookieDir = Directory('${dir.path}/weechat_cookies');
-    if (!await cookieDir.exists()) {
-      await cookieDir.create(recursive: true);
-    }
+    await _removeLegacyPlaintextCookies();
 
     cookieJar = PersistCookieJar(
       ignoreExpires: false,
-      storage: FileStorage(cookieDir.path),
+      storage: _secureStorage,
     );
 
     dio = Dio(
